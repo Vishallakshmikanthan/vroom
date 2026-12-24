@@ -16,15 +16,26 @@ export function createWorld(canvas){
  const {car,update}=sportsCar(scene)
  car.rotation.order='YXZ'
  let follow=0,lean=0,yaw=0
+ let quality=1,elapsed=0,frames=0
  function resize(){
  const w=innerWidth,h=innerHeight
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2450000/(w*h))))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2450000/(w*h)))*quality)
  renderer.setSize(w,h,false)
  camera.aspect=w/h;camera.updateProjectionMatrix()
  }
  resize()
  window.addEventListener('resize',resize)
  return (r,keys,t,dt)=>{
+ // React to sustained GPU load instead of changing resolution on a single hitch.
+ if(r.state==='running'){
+ elapsed+=dt;frames++
+ if(elapsed>=2){
+ const fps=frames/elapsed
+ const next=fps<36?Math.max(.65,quality-.125):fps>56?Math.min(1,quality+.0625):quality
+ if(next!==quality){quality=next;resize()}
+ frames=0;elapsed=0
+ }
+ }
  const p=road(r.s,r.offset)
  const grade=(road(r.s+2).y-road(r.s-2).y)/4
  const pace=r.speed/56
@@ -42,7 +53,8 @@ export function createWorld(canvas){
  camera.position.set(behind.x,behind.y+2.49+pace*.18,behind.z)
  const portrait=T.MathUtils.clamp(1.35-camera.aspect,0,1)
  const aim=Math.atan2(p.x-behind.x,behind.z-p.z)
- camera.rotation.set(-.147+grade,-T.MathUtils.lerp(yaw,aim,portrait*.78),lean,'YXZ')
+ camera.rotation.set(-.147+grade,-T.MathUtils.lerp(yaw,aim,.25+portrait*.59),lean,'YXZ')
+ camera.position.y+=.051*(r.impact/.45)**2*Math.sin(t*92)
  camera.fov=55+pace*5+Math.max(0,1-camera.aspect)*22
  camera.updateProjectionMatrix()
  update(r,keys.brake)
