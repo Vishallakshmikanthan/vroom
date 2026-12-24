@@ -16,7 +16,7 @@ export function combatState() {
     unseen: 0,
     backup: 0,
     serial: 0,
-    quiet: 0,
+
     down: 0,
     disabled: 0,
   }
@@ -35,7 +35,7 @@ export function escalate(r, amount) {
   const c = r.combat
   c.heat = Math.min(100, c.heat + amount)
   c.level = Math.ceil(c.heat / 20)
-  c.quiet = c.unseen = 0
+  c.unseen = 0
   r.cruise = null
 }
 export function mount(r) {
@@ -177,10 +177,7 @@ export function weapons(r, keys, dt) {
   c.hit = Math.max(0, c.hit - dt)
   if (c.traces.length) c.traces = c.traces.filter((t) => (t.life -= dt) > 0)
   if (c.pulse && (c.pulse.age += dt) > 0.61) c.pulse = null
-  if (c.disabled > 0) {
-    c.disabled -= dt
-    return
-  }
+  if (c.disabled > 0) return
   if (!r.walking && r.damage >= 100) return
   if (keys.fire && !c.cooldown) shoot(r)
   if (keys.pulse && !c.emp) {

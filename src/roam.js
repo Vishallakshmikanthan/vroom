@@ -1,4 +1,5 @@
-import { combatState, weapons } from './combat.js'
+import { pursuit, endChase } from './pursuit.js'
+import { combatState, weapons, escalate } from './combat.js'
 import { vehicle, integrate } from './vehicle.js'
 import {
   roads,
@@ -119,6 +120,12 @@ export function saveDrive(r) {
 }
 export function service(r, action) {
   r.cruise = null
+  if (r.combat.level && action !== 'route' && action !== 'foot') {
+    if (action !== 'tow') return 'Lose the police first · Tow to surrender'
+    endChase(r, true)
+    release(r)
+    return 'Busted · Released at Cedar Vale'
+  }
   if (!['repair', 'fuel'].includes(action)) {
     if (r.job) r.waypoint = null
     r.job = r.result = null
@@ -194,6 +201,15 @@ export function service(r, action) {
       ? 'Back at Cedar Vale'
       : 'Towed to the road'
 }
+function release(r) {
+  const outcome = r.result
+  service(r, 'home')
+  r.result = outcome
+  r.damage = 0
+  r.fuel = 100
+  r.impactFx = null
+  r.state = 'ready'
+}
 function completeTow(r) {
   const { garage, goal } = r.tow
   r.tow = null
@@ -201,6 +217,7 @@ function completeTow(r) {
   return service(r, garage ? 'delivered' : 'road')
 }
 export function cruise(r) {
+  if (r.combat.level) return 'Cruise unavailable during pursuit'
   if (r.tow) return completeTow(r)
   if (r.walking || ['air', 'boat'].includes(fleet[r.model].kind))
     return 'Cruise needs a road vehicle'
@@ -362,6 +379,15 @@ function tick(r, keys) {
   if (flooded || actor || contact) {
     r.x = r.previous.x
     r.z = r.previous.z
+    if (
+      actor &&
+      !actor.walk &&
+      r.speed > 17 &&
+      !r.cruise &&
+      r.impact <= 0 &&
+      Math.abs(r.speed - actor.speed * Math.cos(actor.heading - r.heading)) > 16
+    )
+      escalate(r, 8)
     if (!flooded && !actor?.walk) impact(r, actor, actor ? null : contact)
     else {
       r.speed = 0
@@ -374,7 +400,11 @@ function tick(r, keys) {
   }
   verticalStep(r, step)
   // Pull up beside a depot at walking pace for a complimentary pit stop.
-  if (Math.abs(r.speed) < 1.1 && nearestStation(r.x, r.z).distance < 28) {
+  if (
+    !r.combat.level &&
+    Math.abs(r.speed) < 1.1 &&
+    nearestStation(r.x, r.z).distance < 28
+  ) {
     r.fuel = Math.min(100, r.fuel + step * 30)
     r.damage = Math.max(0, r.damage - step * 25)
   }
@@ -403,6 +433,7 @@ export function drive(r, keys, dt) {
     r.accumulator = Math.max(0, r.accumulator - step)
     if (r.impactFx && (r.impactFx.age += step) > 4.3) r.impactFx = null
     if (r.result && (r.result.seconds -= step) <= 0) r.result = null
+    r.combat.disabled = Math.max(0, r.combat.disabled - step)
     forecast(r.climate, step)
     traffic(r, step)
     if (r.tow) {
@@ -411,6 +442,7 @@ export function drive(r, keys, dt) {
     } else if (r.state === 'running') {
       tick(r, keys)
       weapons(r, keys, step)
+      if (pursuit(r, step)) release(r)
       updateJob(r, step)
     }
   }
