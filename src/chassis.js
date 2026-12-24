@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { mesh, box } from './art.js'
+import { mesh, box, glow } from './art.js'
 import { shell, tube, badge } from './coachwork.js'
 
 export const bespoke = new Set([
@@ -40,6 +40,10 @@ export function chassis({
       z,
     )
   if (id === 'tank') {
+    const tracks = []
+    const turret = new T.Group()
+    car.add(turret)
+
     for (const s of sides) {
       part(rubber, 0.6, 0.97, 4.97, s * 1.11, 0.516, 0, 0.315)
       for (let n = -3; n <= 3; n++) {
@@ -47,6 +51,8 @@ export function chassis({
         drum(paint, s * 1.382, y, n * 0.652, 0.312, 0.15)
         drum(rubber, s * 1.452, y, n * 0.652, 0.23, 0.046)
         drum(trim, s * 1.479, y, n * 0.652, 0.097, 0.027)
+        const spoke = bar(paint, 0.019, 0.066, 0.427, s * 1.482, y, n * 0.652)
+        tracks.push({ spoke, s })
       }
       for (let n = -10; n <= 10; n++)
         bar(
@@ -63,7 +69,10 @@ export function chassis({
           s * 0.13
       part(lamp, 0.24, 0.116, 0.06, s * 1.18, 1.14, 2.31)
       part(beam, 0.285, 0.13, 0.078, s * 1.16, 1.13, -2.31)
-      pipe(trim, 0.017, [s * 0.69, 1.95, 0.98], [s * 0.76, 3.3, 1.26])
+      tube(turret, trim, 0.017, [
+        [s * 0.69, 1.95, 0.98],
+        [s * 0.76, 3.3, 1.26],
+      ])
     }
     skin(
       paint,
@@ -72,28 +81,48 @@ export function chassis({
       [1.9, 1.16, 0.48, 1.43, 0.26],
       [2.44, 0.9, 0.81, 1.3],
     )
-    skin(
-      paint,
+    shell(turret, paint, [
       [-1.59, 0.44, 1.48, 1.78],
       [-0.71, 1.07, 1.39, 2.24, 0.32],
       [0.97, 1.03, 1.4, 2.23, 0.28],
       [1.4, 0.86, 1.56, 2.12, 0.29],
-    )
-    pipe(paint, 0.132, [0, 1.87, -0.87], [0, 2.12, -4.23])
-    pipe(rubber, 0.167, [0, 2.09, -3.84], [0, 2.13, -4.32])
+    ])
+    const barrel = new T.Group()
+    turret.add(barrel)
+    barrel.position.y = 1.86
+    tube(barrel, paint, 0.132, [
+      [0, 0, -0.87],
+      [0, 0, -4.23],
+    ])
+    tube(barrel, rubber, 0.167, [
+      [0, 0, -3.84],
+      [0, 0, -4.32],
+    ])
+    const flash = glow(barrel, 0, 0, -4.38, 2.95, 2.95, 0xff9828, 0)
     mesh(
-      car,
+      turret,
       new T.CylinderGeometry(0.44, 0.47, 0.14, 24),
       paint,
       -0.29,
       2.28,
       0.23,
     )
-    part(glass, 0.37, 0.165, 0.21, 0.43, 2.285, -0.31)
+    box(turret, glass, 0.37, 0.165, 0.21, 0.43, 2.285, -0.31)
     for (let i = 0; i < 7; i++)
       bar(rubber, 1.31, 0.05, 0.042, 0, 1.446, 1.45 + i * 0.074)
-    badge(car, 'A  04', 0, 1.83, 1.41, 0.53, 0.17)
-    return
+    badge(turret, 'A  04', 0, 1.83, 1.41, 0.53, 0.17)
+    return (r) => {
+      const { aim, cooldown } = r.combat
+      const recoil = r.walking ? 0 : Math.max(0, (cooldown - 0.77) / 0.19)
+      turret.rotation.y = aim && cooldown > 0 ? r.heading - aim.heading : 0
+      barrel.rotation.x =
+        aim && cooldown > 0 ? Math.min(1.12, Math.max(-0.17, aim.pitch)) : 0.072
+      barrel.position.z = recoil * 0.31
+      flash.material.opacity = 2.9 * recoil ** 3
+      for (const { spoke, s } of tracks)
+        spoke.rotation.x =
+          (-r.wheelAngle * 0.445 + s * 1.11 * r.heading) / 0.312
+    }
   }
   const tractor = id === 'tractor',
     bug = id === 'buggy',

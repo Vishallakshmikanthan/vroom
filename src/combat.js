@@ -16,7 +16,7 @@ export function combatState() {
     unseen: 0,
     backup: 0,
     serial: 0,
-
+    aim: null,
     down: 0,
     disabled: 0,
   }
@@ -143,6 +143,18 @@ function shoot(r) {
     target = { u, point, cop }
   }
   const heavy = w === cannon
+  if (r.model === 'tank' && !r.walking) {
+    const point = target?.point
+    c.aim = point
+      ? {
+          heading: Math.atan2(point.x - from.x, from.z - point.z),
+          pitch: Math.atan2(
+            point.y - from.y,
+            Math.hypot(point.x - from.x, point.z - from.z),
+          ),
+        }
+      : null
+  }
   if (target) {
     const { point, u, cop } = target
     trace(c, from, point, false, heavy)

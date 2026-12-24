@@ -29,7 +29,7 @@ export function build(scene, spec) {
   }
   const wheels = [],
     blinks = []
-  let rotor
+  let rotor, animateChassis
   const bike = kind === 'bike',
     big = kind === 'truck',
     water = kind === 'boat',
@@ -157,7 +157,7 @@ export function build(scene, spec) {
         part(glass, 0.17, 0.71, 0.28, s * 0.339, 0.86, 0.12).rotation.x = 0.4
       }
     } else if (bespoke.has(id)) {
-      chassis({
+      animateChassis = chassis({
         id,
         car,
         paint,
@@ -206,6 +206,7 @@ export function build(scene, spec) {
   return {
     car,
     update(r) {
+      animateChassis?.(r)
       if (rotor) rotor(r.climate.elapsed)
       wheels.forEach((w, i) => {
         w.position.y = radius * w.scale.y + r.suspension[i].travel / scale
