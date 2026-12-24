@@ -26,7 +26,7 @@ let r,
   noticeTimer,
   saveTime = 0
 function save() {
-  if (!r?.roam) return
+  if (!r?.roam || r.tow) return
   try {
     localStorage.setItem('vroom.valley', JSON.stringify(saveDrive(r)))
   } catch {}
@@ -81,6 +81,7 @@ function assist(key) {
 }
 $('services').onclick = () => {
   if (!active() || !r.roam) return
+  if (r.tow) return assist('tow')
   input.clear()
   engine.pause()
   showMap(r)
@@ -194,7 +195,7 @@ function frame(now) {
       saveTime = now
     }
   } else advance(r, keys, dt)
-  if (r.state === 'running') {
+  if (r.state === 'running' && !r.tow) {
     engine.volume = (r.gear < 0 ? keys.brake : keys.gas) ? 0.53 : 0.27
     engine.playbackRate = 0.52 + r.rpm / 5900
   } else engine.pause()

@@ -59,13 +59,18 @@ try {
   await request('tow')
   await step(16)
   assert.equal(await read('speed'), '000')
+  for (let i = 0; i < 3; i++) await step(2000)
+  await page.keyboard.press('t')
+  await step(20)
   for (const key of ['repair', 'fuel', 'route', 'garage']) {
     await click('services')
     await request(key)
     await step(20)
+    if (key === 'garage') await page.keyboard.press('t')
   }
   await click('services')
   const origin = await read('district')
+  await page.selectOption('#mapScale', '1800')
   await page.locator('#atlas').evaluate((canvas) => {
     const bounds = canvas.getBoundingClientRect()
     canvas.dispatchEvent(

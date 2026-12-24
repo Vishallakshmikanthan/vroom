@@ -176,7 +176,11 @@ export function driveHUD(r, force) {
   lastZ = r.z
   drawMap(r, false)
   $('cruise').setAttribute('aria-pressed', String(!!r.cruise))
-  $('cruiseLabel').textContent = r.cruise ? 'Cruising' : 'Cruise'
+  $('cruiseLabel').textContent = r.tow
+    ? 'Skip tow'
+    : r.cruise
+      ? 'Cruising'
+      : 'Cruise'
   $('district').textContent = district(r.x, r.z)
   $('journey').textContent = (r.s / 1000).toFixed(1) + ' KM'
   $('tank').textContent = 'Fuel ' + Math.ceil(r.fuel) + '%'
@@ -201,7 +205,11 @@ export function driveHUD(r, force) {
         : 'STOP FOR SERVICE'
       : 'FREE DRIVE'
   const warning = $('notice')
-  if (r.damage >= 100 || r.fuel === 0) {
+  if (r.tow) {
+    warning.textContent = r.tow.phase
+    warning.hidden = false
+    warning.dataset.warning = 'true'
+  } else if (r.damage >= 100 || r.fuel === 0) {
     warning.textContent =
       (r.fuel === 0 ? 'Out of fuel' : 'Engine disabled') + ' · Open services'
     warning.hidden = false

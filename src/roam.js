@@ -10,6 +10,7 @@ import {
   east,
 } from './valley.js'
 import { traffic, trafficState, trafficContact } from './traffic.js'
+import { dispatch, moveTow } from './recovery.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -72,6 +73,13 @@ export function saveDrive(r) {
 }
 export function service(r, action) {
   r.cruise = null
+  if (action === 'tow' || action === 'garage') {
+    if (r.tow) return completeTow(r)
+    dispatch(r, action === 'garage')
+    snapshot(r)
+    return 'Recovery dispatched'
+  }
+  if (r.tow) return 'Recovery in progress'
   if (action === 'repair') {
     r.damage = 0
     return 'Repairs complete'
@@ -90,7 +98,7 @@ export function service(r, action) {
     target = onRoad(r.waypoint.x, r.waypoint.z)
     r.waypoint = null
   }
-  if (action === 'garage') {
+  if (action === 'delivered') {
     target = onRoad(depot.x - 21, depot.z)
     r.fuel = 100
     r.damage = 0
@@ -103,13 +111,20 @@ export function service(r, action) {
   })
   snapshot(r)
   if (action === 'travel') return 'Arrived near waypoint'
-  return action === 'garage'
+  return action === 'delivered'
     ? 'Serviced at the garage'
     : action === 'home'
       ? 'Back at Cedar Vale'
       : 'Towed to the road'
 }
+function completeTow(r) {
+  const { garage, goal } = r.tow
+  r.tow = null
+  Object.assign(r, goal)
+  return service(r, garage ? 'delivered' : 'road')
+}
 export function cruise(r) {
+  if (r.tow) return completeTow(r)
   if (r.cruise) {
     r.cruise = null
     return 'Cruise off'
@@ -239,6 +254,9 @@ export function drive(r, keys, dt) {
   while (r.accumulator + 1e-12 >= step) {
     r.accumulator = Math.max(0, r.accumulator - step)
     traffic(r, step)
-    if (r.state === 'running') tick(r, keys)
+    if (r.tow) {
+      snapshot(r)
+      if (moveTow(r, step)) completeTow(r)
+    } else if (r.state === 'running') tick(r, keys)
   }
 }

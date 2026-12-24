@@ -4,6 +4,7 @@ import { height, roads, tileSize, nearby, north, urban } from './valley.js'
 import { sportsCar } from './car.js'
 import { damp } from './vehicle.js'
 
+import { flatbed } from './flatbed.js'
 import { street } from './street.js'
 import { highway } from './network.js'
 function alpineSky(scene) {
@@ -485,7 +486,8 @@ export function landscape(renderer) {
   car.traverse((o) => {
     if (o.isMesh && !o.material.transparent) o.castShadow = true
   })
-  const actors = street(scene)
+  const actors = street(scene),
+    recovery = flatbed(scene)
   const assets = kit(),
     ground = groundMaterial(),
     tiles = new Map()
@@ -617,6 +619,12 @@ export function landscape(renderer) {
     camera.fov =
       55 + (keys.reduced ? 0 : pace * 6) + Math.max(0, 1 - camera.aspect) * 22
     camera.updateProjectionMatrix()
+    if (r.tow) {
+      car.position.y += r.tow.lift
+      if (r.tow.lift > 0.95)
+        car.rotation.set(r.tow.truck.grade, -r.tow.truck.heading, 0, 'YXZ')
+    }
+    recovery(r.tow, camera)
     sky.position.copy(camera.position)
     renderer.render(scene, camera)
   }
