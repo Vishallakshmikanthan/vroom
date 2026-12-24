@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#060d1d">
+<title>Vroom | Midnight Coast</title>
+</head>
+<body>
+<canvas id="scene" aria-label="Vroom, a night race along the coast"></canvas>
+<div id="hud">
+<div id="brand"><div class="word"><i></i><i></i><i></i>VROOM</div><span>MIDNIGHT COAST</span></div>
+<div class="clock">
+<div class="label"><svg viewBox="0 0 24 24"><path d="M9 2h6M12 2v3m6 2 2-2M12 9v5l3 2"/><circle cx="12" cy="14" r="8.5"/></svg>TIME LEFT</div>
+<div class="digits"><span id="time">00:45</span><em id="ms">.00</em></div>
+<div id="bonus">+10 SEC</div>
+</div>
+<div class="actions"><div class="check"><svg viewBox="0 0 24 24"><path d="M4 22V3M4 4c6-5 10 4 17-1v11c-6 5-10-4-17 1"/></svg><div><div class="label">CHECKPOINTS</div><strong id="count">0</strong><small> / 6</small></div></div>
+<button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12"/></svg></button>
+</div>
+<div id="route"><canvas width="440" height="336" id="map"></canvas><div class="next"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg><span id="distance"></span><span id="target" class="label">CHECKPOINT</span></div></div>
+<div id="speedo">
+<svg id="dial" viewBox="0 0 220 195"></svg>
+<div class="readout"><div id="speed">000</div><span class="label">KM/H</span></div>
+<div id="gear">N</div>
+</div>
+<div id="prompt"><span class="keyboard">Hold <kbd>W</kbd> or <kbd>↑</kbd> to accelerate</span><span class="touch">Hold the accelerator to start</span></div>
+<div id="controls" class="touch">
+<div><button data-key="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-key="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div><button data-key="brake" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button><button data-key="gas" aria-label="Accelerate"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button></div>
+</div>
+</div>
+<div id="menu" hidden>
+<div class="label">MIDNIGHT COAST</div>
+<h1 id="title"></h1>
+<div id="result"></div>
+<div id="help">W / ↑ &nbsp; Accelerate &nbsp; · &nbsp; S / ↓ &nbsp; Brake<br>A D / ← → &nbsp; Steer &nbsp; · &nbsp; Esc &nbsp; Pause<br>Each checkpoint adds 10 seconds.</div>
+<button id="resume">Resume</button>
+<button id="restart">Restart</button>
+<button id="audio">Sound on</button>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body></html>
