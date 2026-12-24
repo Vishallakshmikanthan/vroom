@@ -25,7 +25,8 @@ try {
     await page.goto(server.resolvedUrls.local[0])
     await page.waitForFunction(() => !!window.firstDraw)
     await page.waitForTimeout(1000)
-    await page.keyboard.down('w')
+    // Cross multiple tile boundaries and keep the route repeatable.
+    await page.click('#cruise')
     const report = await page.evaluate(async () => {
       const canvas = document.querySelector('#scene'),
         gl = canvas.getContext('webgl2')
@@ -36,7 +37,7 @@ try {
         new Promise((resolve) => requestAnimationFrame(resolve))
       let last = await frame(),
         start = last
-      while (last - start < 6000) {
+      while (last - start < 15000) {
         const now = await frame()
         samples.push(now - last)
         last = now
@@ -48,6 +49,8 @@ try {
         frames: samples.length,
         fps: +((1000 * samples.length) / (last - start)).toFixed(1),
         p95FrameMs: Math.round(samples[Math.floor(samples.length * 0.95)]),
+        worstMs: Math.round(samples.at(-1)),
+        distance: document.querySelector('#journey').textContent,
         buffer: [canvas.width, canvas.height],
         heapMB: Math.round(performance.memory?.usedJSHeapSize / 1048576),
       }

@@ -37,3 +37,7 @@ The reference build is [aa089a0](https://github.com/Vishallakshmikanthan/vroom/t
 | 10 | Offline PWA, compatibility and static release | Install, reload offline, recover graphics context, profile thermal and memory behaviour on hardware |
 
 Run the automated suite, update limitations and record the same benchmark before advancing. See [validation](VALIDATION.md) and [assets and dependencies](ASSETS.md).
+
+## Open-world extension
+
+The [Simulation mode](SIMULATION.md) adds world-space driving, free exploration, streaming, a local map and roadside assistance in response to the expanded gameplay request. It runs alongside the road-relative Checkpoint Rush implementation. This advances selected gameplay and streaming work from the roadmap while asset conversion, weather, NPCs and release testing remain separate milestones.

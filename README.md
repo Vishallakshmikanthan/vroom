@@ -1,12 +1,26 @@
 # Vroom
 
-Drive **Checkpoint Rush** on Midnight Coast, a 3.92 km two-lane cliff road. This is the first playable milestone of the driving simulator. A WebGL 2 browser is required. The game runs locally with no backend.
+**Simulation** opens in Cedar Vale. Take an untimed drive through rolling hills, forests, villages and city districts. Follow the winding roads, turn at intersections or leave the pavement and choose your own path. More terrain appears as you travel in any direction. A WebGL 2 browser is required. The game runs locally with no backend.
+
+![Free driving in the valley](docs/cedar-vale.jpg)
+
+## Explore
+
+- Press **G** or tap **Cruise** on pavement to follow the current road through intersections. Steer, brake or pull the handbrake to take over. Cruise manages speed and gear shifts. It follows the road ahead independently of map pins.
+- Press **M**, click the minimap or tap **Services** to open the local map. Tap a point for a directional waypoint, then drive there or fast travel to a nearby road. Tap the player arrow to clear the pin.
+- Press **T** or **R** to recover on a nearby road. Services also offers mobile repairs, fuel delivery, a fuel stop locator, garage recovery with a full service and a return to the starting point. Recovery is instant. There is no fee or waiting for a tow truck.
+- Watch fuel and damage. Off-road driving uses more fuel and has less grip. Impacts can disable the engine. Stop within 28 metres of a **Fuel + Fix** garage for automatic refuelling and repair.
+- The browser saves your position, heading, odometer, fuel and damage every five seconds while driving and when leaving. A returning driver starts stationary. **New drive** starts fresh. The last selected mode is remembered.
+
+## Checkpoint Rush
+
+Switch at the starting view or from Pause to race the 3.92 km Midnight Coast course. Your Simulation trip is saved separately.
 
 ![Vroom's chase camera overlooking the bay](docs/midnight-coast.jpg)
 
-## Play
-
 Hold the accelerator to start the 45-second countdown. Each of the six cyan gates adds 10 seconds. Reach the gold finish gate before time runs out. The finish screen shows your remaining time.
+
+## Controls
 
 | Action | Keyboard | Touch | Standard gamepad |
 | --- | --- | --- | --- |
@@ -16,7 +30,7 @@ Hold the accelerator to start the 45-second countdown. Each of the six cyan gate
 | Handbrake | Space | Amber circle | Bottom face button |
 | Shift down / up in manual | Q / E | − / + | Left / right bumper |
 | Change chase view | C | Camera button | Top face button |
-| Recover at the same distance | R | — | Left face button |
+| Recover | R | Services in Simulation | Left face button |
 | Pause or resume | Esc or P | Pause or Resume | Start |
 
 Follow the chevrons and ease off the accelerator before a hairpin. Scraping the guardrail costs speed. In reverse, press the accelerator to brake and return to forward drive. Backtracking never awards a second checkpoint bonus.
@@ -42,7 +56,7 @@ Open the URL printed by Vite. To play on a phone on the same trusted network, us
 - `npm run test:browser` builds and runs a scripted race in headless Chrome, including touch, pause and restart checks. Install Google Chrome locally or set `BROWSER=msedge` to use installed Edge.
 - `npm run build` writes the static site to `dist/`. Serve the directory over HTTP. Relative asset URLs support hosting under a subpath.
 - `npm run preview` serves the production build locally.
-- `npm run benchmark` samples real frame intervals for desktop and touch viewports on the host GPU.
+- `npm run benchmark` samples 15 seconds of cruising for desktop and touch viewports on the host GPU.
 
 ## Implementation
 
@@ -50,4 +64,4 @@ Three.js renders a custom coupe, a sectioned road mesh, moving lights and a shad
 
 The simulation in `src/race.js` runs at 120 Hz and interpolates between poses. The force model in `src/vehicle.js` drives steering, engine RPM, gear changes, wheel load, body roll and collision feedback. Gate and finish times are resolved within each tick.
 
-See the [architecture and roadmap](docs/ARCHITECTURE.md), [asset and dependency review](docs/ASSETS.md), [rendering coverage](docs/RENDERING.md) and [benchmarks and testing checklist](docs/VALIDATION.md). Connected open-world driving, additional environments and offline installation are future milestones.
+See [free driving and world streaming](docs/SIMULATION.md), the [architecture and roadmap](docs/ARCHITECTURE.md), [coastal driving model](docs/DRIVING.md), [asset and dependency review](docs/ASSETS.md), [rendering coverage](docs/RENDERING.md) and [benchmarks](docs/VALIDATION.md). AI traffic, additional climates and offline installation remain future milestones.

@@ -26,3 +26,7 @@ The current build uses one WebGL 2 renderer and custom GLSL. Entries below separ
 | 20. ACES Filmic Tone Mapping | Mixed custom shader output and Three.js colour conversion | Unify linear scene output before ACES, test highlight retention | Single output transform with fixed exposure |
 
 Compare identical camera paths through the first gate, a hairpin and the finish. Confirm the clock, headlights, line contrast, water and reflections stay legible. Verify resource disposal, frame time and alpha depth order before promoting any effect.
+
+## Simulation additions
+
+The separate alpine scene adds GPU-instanced vegetation and buildings, generated facade textures, local directional shadows with PCF filtering and streamed terrain using the same height function as the vehicle. The sky is a golden-hour panorama with a shader sun. These additions address portions of rows 2, 3, 5 and 13. The full high-quality targets above remain open.

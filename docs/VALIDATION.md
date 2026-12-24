@@ -42,3 +42,14 @@ These are acceptance targets. Aim for under 2 s to first draw locally, no sectio
 | Phase 1 | 844 × 390 touch | 600 ms | 165 | 6 ms | 38 MiB |
 
 The same machine varied from 53.4 to 159.5 FPS at 720p across two preceding runs before the final HUD and overdraw changes. Short samples cannot establish a sustained improvement. The JS bundle is 609.62 kB minified and triggered the Vite size advisory. Android, iOS, physical controller, orientation prompts and long-duration memory testing remain open.
+
+## Simulation extension
+
+The current benchmark follows the first road under cruise control for 15 seconds to include terrain changes. It starts from a fresh save in each viewport. This is a different workload from the six-second coastal benchmark. Both runs covered approximately 300 m.
+
+| Viewport | First draw | FPS | p95 frame | Worst frame | JS heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1280 × 720 | 500 ms | 164.0 | 6 ms | 24 ms | 26 MiB |
+| 844 × 390 touch | 257 ms | 164.8 | 6 ms | 12 ms | 24 MiB |
+
+21 Node tests passed. The Chrome production test verified streaming, cruise cancellation, the roadside actions, fast travel, a reloaded trip, switching modes and the full timed race. The minified JS bundle is 638.41 kB and still triggers the 500 kB size advisory. The next profiling pass should measure long drives, GPU allocations after repeated travel and actual mobile devices.

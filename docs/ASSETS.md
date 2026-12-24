@@ -23,3 +23,7 @@ These are upstream references checked during Phase 0. Release tags identify cand
 - Author meshes in metres. Keep wheel, steering and suspension pivots and named attachment points. Export GLB, generate LODs, compare rendered silhouettes and fit against wheel contacts, then compress. Start with one actual vehicle and one cliff tile.
 - Use sRGB for base colour and emissive textures. Keep normals, roughness, AO and metalness linear. Generate mipmaps, benchmark KTX2/Basis and retain a WebP fallback until device validation passes.
 - Measure compressed transfer, decode time, GPU allocation and frame stalls for cold entry and repeat visits. Stream by section and travel direction with reference-counted shared materials. Ship a decoder only when a loaded asset uses it.
+
+## Simulation additions
+
+The alpine scene adds an original 215,280-byte ImageGen panorama in WebP. The terrain shader, procedural window and facade atlases, conifers, housing, towers and garages are generated in the browser. No new runtime dependency was introduced.
