@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { paint, mesh, flat, lit, rng } from './art.js'
 import { height, roads, tileSize, nearby, north, urban } from './valley.js'
-import { sportsCar } from './car.js'
+import { motorPool } from './models.js'
+import { fleet } from './fleet.js'
+import { depth } from './valley.js'
 import { damp } from './vehicle.js'
 
 import { flatbed } from './flatbed.js'
@@ -559,10 +561,7 @@ export function landscape(renderer) {
   sun.shadow.normalBias = 0.05
   scene.add(sun, sun.target, ambient)
   const sky = atmosphere(scene, sun, ambient)
-  const { car, update } = sportsCar(scene)
-  car.traverse((o) => {
-    if (o.isMesh && !o.material.transparent) o.castShadow = true
-  })
+  const pool = motorPool(scene)
   const actors = street(scene),
     recovery = flatbed(scene)
   const assets = kit(),
@@ -609,7 +608,16 @@ export function landscape(renderer) {
     stream(r)
     actors(r)
     const { x, z, heading } = r
-    const y = height(x, z),
+    const car = pool(r),
+      spec = fleet[r.model],
+      air = spec.kind === 'air',
+      boat = spec.kind === 'boat'
+    const liftY = air
+      ? r.altitude
+      : boat
+        ? depth(x, z) + r.altitude + 0.05 * Math.sin(r.climate.elapsed * 2.2)
+        : 0
+    const y = height(x, z) + liftY,
       dx = Math.sin(heading),
       dz = -Math.cos(heading)
     const grade = Math.atan(
@@ -622,7 +630,19 @@ export function landscape(renderer) {
     )
     car.position.set(x, y + 0.025, z)
     car.rotation.set(grade + r.pitch, -heading, bank + r.roll, 'YXZ')
-    update(r, r.brakeForce)
+    if (r.walking || air || boat)
+      car.rotation.set(r.pitch, -heading, r.roll, 'YXZ')
+    if (!r.walking && spec.kind === 'bike')
+      car.rotation.z -= r.steer * Math.min(0.41, Math.abs(r.speed) * 0.031)
+    const extra = r.walking
+      ? -1.8
+      : air
+        ? 9 * spec.scale
+        : spec.kind === 'truck'
+          ? 3 * spec.scale
+          : boat
+            ? 2
+            : spec.scale * 1.4 - 1.4
     sun.target.position.set(x, y, z)
     sun.position.set(x - 75, y + 61, z - 54)
     if (
@@ -636,14 +656,14 @@ export function landscape(renderer) {
     zoom = damp(zoom, [0, -1, 2.2][keys.camera], 6, dt)
     const pace = Math.abs(r.speed) / 56
     const desired =
-      6.95 + zoom + pace * 0.45 + Math.max(0, 1.2 - camera.aspect) * 3.1
+      6.95 + extra + zoom + pace * 0.45 + Math.max(0, 1.2 - camera.aspect) * 3.1
     let limit = desired
     // Sweep the boom towards the desired position. Retract immediately on
     // obstruction, then ease back out as the car clears the building or tree.
     const viewX = -Math.sin(angle),
       viewZ = Math.cos(angle)
     nearby(x, z, r.query, 24, (item) => {
-      if (item.kind === 'stone') return
+      if (air || boat || item.kind === 'stone') return
       const rx = item.x - x,
         rz = item.z - z
       if (item.kind === 'pine') {
@@ -682,7 +702,8 @@ export function landscape(renderer) {
       bz = z + Math.cos(angle) * distance
     const lift = Math.max(0, 5 - distance) * 0.65
     const cy =
-      Math.max(y - grade * distance, height(bx, bz)) +
+      Math.max(y - (air || boat ? 0 : grade) * distance, height(bx, bz)) +
+      Math.max(0, extra) * (air ? 0.46 : 0.53) +
       2.58 +
       pace * 0.24 +
       zoom * 0.39 +
@@ -697,6 +718,7 @@ export function landscape(renderer) {
     camera.fov =
       55 + (keys.reduced ? 0 : pace * 6) + Math.max(0, 1 - camera.aspect) * 22
     camera.updateProjectionMatrix()
+    if (air) camera.rotation.x = -0.42
     if (r.tow) {
       car.position.y += r.tow.lift
       if (r.tow.lift > 0.95)

@@ -13,6 +13,7 @@ import {
   service,
   cruise,
 } from './roam.js'
+import { fleet } from './fleet.js'
 import { showMap } from './navigation.js'
 
 const $ = (id) => document.getElementById(id)
@@ -62,6 +63,7 @@ addEventListener('pagehide', save)
 const rotating = matchMedia('(orientation: portrait) and (pointer: coarse)')
 const active = () =>
   !$('dispatch').open &&
+  !$('garage').open &&
   $('rotate').hidden &&
   (r.state === 'running' || r.state === 'ready')
 const input = controls(action, active)
@@ -78,6 +80,83 @@ function assist(key) {
     if (!label.dataset.warning) label.hidden = true
   }, 3000)
   save()
+}
+$('fleet').onclick = () => {
+  if (!active() || !r.roam || r.tow) return
+  input.clear()
+  engine.pause()
+  let selected = r.model
+  const render = () => {
+    const spec = fleet[selected]
+    const categories = [...new Set(Object.values(fleet).map((s) => s.category))]
+    $('categories').replaceChildren(
+      ...categories.map((name) => {
+        const b = document.createElement('button')
+        b.textContent = name
+        b.setAttribute('aria-pressed', spec.category === name)
+        b.onclick = () => {
+          selected = Object.values(fleet).find((s) => s.category === name).id
+          render()
+        }
+        return b
+      }),
+    )
+    $('roster').replaceChildren(
+      ...Object.values(fleet)
+        .filter((s) => s.category === spec.category)
+        .map((s) => {
+          const b = document.createElement('button')
+          b.dataset.id = s.id
+          b.setAttribute('aria-pressed', s.id === selected)
+          b.style.setProperty(
+            '--paint',
+            '#' + s.color.toString(16).padStart(6, '0'),
+          )
+          b.innerHTML =
+            '<b>' +
+            s.name +
+            '</b><small>' +
+            Math.round(s.limit * 3.6) +
+            ' KM/H &nbsp; · &nbsp; ' +
+            s.mass +
+            ' KG</small>'
+          b.onclick = () => {
+            selected = s.id
+            render()
+          }
+          return b
+        }),
+    )
+    $('tips').textContent =
+      spec.kind === 'air'
+        ? 'Accelerate to climb · Brake to descend · Handbrake to hover'
+        : spec.kind === 'boat'
+          ? 'Launch on a nearby lake · Steer and accelerate' +
+            (spec.id === 'sub' ? ' · Handbrake to dive' : '')
+          : 'Stop and press F to walk · Return beside your vehicle to get in'
+    $('take').textContent =
+      (spec.kind === 'air'
+        ? 'Fly '
+        : spec.kind === 'boat'
+          ? 'Launch '
+          : 'Drive ') + spec.name
+    $('foot').textContent = r.walking ? 'Get in · F' : 'Get out · F'
+    $('foot').hidden = ['air', 'boat'].includes(fleet[r.model].kind)
+  }
+  render()
+  $('take').onclick = () => {
+    assist('pick/' + selected)
+    $('garage').close()
+  }
+  $('garage').showModal()
+}
+$('foot').onclick = () => {
+  assist('foot')
+  $('garage').close()
+}
+$('closeFleet').onclick = () => $('garage').close()
+$('garage').onclose = () => {
+  if (r.state === 'running' && !r.walking) ignition()
 }
 $('services').onclick = () => {
   if (!active() || !r.roam) return
@@ -106,6 +185,7 @@ function ignition() {
   if (!settings.muted) engine.play().catch(() => {})
 }
 function pause() {
+  if ($('garage').open) return $('garage').close()
   if ($('dispatch').open) {
     $('dispatch').close()
     return
@@ -130,6 +210,8 @@ function interrupt() {
 function action(key) {
   if (key === 'pause') return pause()
   if (!active()) return
+  if (key === 'fleet') return $('fleet').click()
+  if (key === 'foot' && r.roam) return assist('foot')
   if (key === 'camera') $('camera').click()
   if (key === 'map' && r.roam) $('services').click()
   if (key === 'tow' && r.roam) assist('tow')
@@ -177,7 +259,7 @@ let prior = performance.now()
 function frame(now) {
   const dt = Math.max(0, (now - prior) / 1000)
   prior = now
-  if ($('dispatch').open) {
+  if ($('dispatch').open || $('garage').open) {
     requestAnimationFrame(frame)
     return
   }
@@ -195,7 +277,7 @@ function frame(now) {
       saveTime = now
     }
   } else advance(r, keys, dt)
-  if (r.state === 'running' && !r.tow) {
+  if (r.state === 'running' && !r.tow && !r.walking) {
     engine.volume = (r.gear < 0 ? keys.brake : keys.gas) ? 0.53 : 0.27
     engine.playbackRate = 0.52 + r.rpm / 5900
   } else engine.pause()

@@ -8,6 +8,7 @@ import {
   nearby,
   nearestStation,
 } from './valley.js'
+import { fleet } from './fleet.js'
 import { regionsNear } from './network.js'
 const $ = (id) => document.getElementById(id)
 const tint = '#63fbff'
@@ -211,22 +212,29 @@ export function driveHUD(r, force) {
   $('tank').classList.toggle('danger', r.fuel < 15)
   $('health').classList.toggle('danger', r.damage > 70)
   const service = nearestStation(r.x, r.z)
-  $('distance').textContent = r.waypoint
-    ? Math.round(Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z)) + ' M'
-    : roads(r.x, r.z).dirt &&
-        roads(r.x, r.z).d <= 5.6 &&
-        roads(r.x, r.z).primary > 5.6
-      ? 'TRAIL'
-      : roads(r.x, r.z).d > 5.6
-        ? 'OFF ROAD'
-        : 'ASPHALT'
+  $('distance').textContent = r.walking
+    ? 'ON FOOT'
+    : fleet[r.model].kind === 'air'
+      ? Math.round(r.altitude) + ' M AGL'
+      : fleet[r.model].kind === 'boat'
+        ? 'LAKE'
+        : r.waypoint
+          ? Math.round(Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z)) +
+            ' M'
+          : roads(r.x, r.z).dirt &&
+              roads(r.x, r.z).d <= 5.6 &&
+              roads(r.x, r.z).primary > 5.6
+            ? 'TRAIL'
+            : roads(r.x, r.z).d > 5.6
+              ? 'OFF ROAD'
+              : 'ASPHALT'
   $('target').textContent = r.waypoint
     ? 'WAYPOINT'
     : service.distance < 28
       ? Math.abs(r.speed) < 1.1
         ? 'PIT STOP'
         : 'STOP FOR SERVICE'
-      : 'FREE DRIVE'
+      : fleet[r.model].name
   const warning = $('notice')
   if (r.tow) {
     warning.textContent = r.tow.phase

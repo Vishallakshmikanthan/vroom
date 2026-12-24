@@ -36,6 +36,18 @@
       <div class="actions">
         <button
           class="openRoad"
+          id="fleet"
+          aria-label="Vehicle garage (V)"
+          title="Vehicle garage (V)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M3 17v-5l2-2 2-5h10l2 5 2 2v5H3ZM5 10h14M6 14h2m8 0h2M5 17v3m14-3v3"
+            /></svg
+          ><span>Garage</span>
+        </button>
+        <button
+          class="openRoad"
           id="services"
           title="Roadside services and map (M)"
           aria-label="Roadside services and map"
@@ -194,6 +206,21 @@
         </div>
       </section>
     </div>
+    <dialog id="garage">
+      <header>
+        <div>
+          <div class="label">VROOM &nbsp; / &nbsp; FREE DRIVE</div>
+          <h2>Garage</h2>
+        </div>
+        <button id="closeFleet" aria-label="Close garage">×</button>
+      </header>
+      <nav id="categories"></nav>
+      <section id="roster"></section>
+      <p id="tips"></p>
+      <footer>
+        <button id="foot">Get out · F</button><button id="take">Drive</button>
+      </footer>
+    </dialog>
     <dialog id="dispatch">
       <div id="serviceLayout">
         <div>

@@ -72,7 +72,7 @@ export function shift(r, delta) {
   r.gear = next
   r.shiftTime = 0.145
 }
-function suspension(r, road, dt) {
+function suspension(r, road, dt, mass) {
   // Sample the pavement below each wheel, subtract the tangent plane,
   // then react to local road displacement and load transfer with damped springs.
   const center = road(r.s, r.offset).y
@@ -111,6 +111,7 @@ function suspension(r, road, dt) {
   return grade
 }
 export function integrate(r, keys, road, dt) {
+  const mass = keys.mass ?? 1440
   const style = handling[keys.handling] ?? handling.arcade
   const gas = clamp(Number(keys.gas || 0), 0, 1),
     brake = clamp(Number(keys.brake || 0), 0, 1)
@@ -158,11 +159,14 @@ export function integrate(r, keys, road, dt) {
     ((torque(r.rpm) * ratio * 0.94 * throttle * clutch) / radius) *
     (keys.power ?? 1)
   const drive = (reverse ? -1 : 1) * (coupled > redline || pedal ? 0 : power)
-  const grade = suspension(r, road, dt)
+  const grade = suspension(r, road, dt, mass)
   const grip = style.grip * clamp(keys.grip ?? 1, 0.15, 1)
   const curve = road(r.s).curve
   const steeringAngle =
-    r.steer * Math.min(0.59, 11 / (speed + 4)) * style.steering
+    r.steer *
+    Math.min(0.59, 11 / (speed + 4)) *
+    style.steering *
+    (keys.turn ?? 1)
   const slipAngle = Math.atan2(r.slip, speed + 3)
   let longitudinal = 0,
     lateral = 0
@@ -191,7 +195,7 @@ export function integrate(r, keys, road, dt) {
   if ((pedal || hand) && next * r.speed <= 0) next = 0
   const resistance = (rolling / mass + hand * 2.4) * dt
   next = Math.sign(next) * Math.max(0, Math.abs(next) - resistance)
-  next = clamp(next, -10, 56)
+  next = clamp(next, -10, keys.limit ?? 56)
   r.accel = (next - r.speed) / dt
   r.speed = next
   if (r.roam) {

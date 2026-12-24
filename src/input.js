@@ -10,6 +10,8 @@ const bindings = {
   Space: 'handbrake',
 }
 const shortcuts = {
+  KeyV: 'fleet',
+  KeyF: 'foot',
   KeyM: 'map',
   KeyT: 'tow',
   KeyG: 'cruise',

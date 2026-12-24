@@ -1186,3 +1186,150 @@ body:not(.roaming) #event {
     letter-spacing: 0;
   }
 }
+
+#fleet {
+  gap: 9px;
+  padding: 0 14px;
+  width: auto;
+  align-items: center;
+  font: 700 12px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+#fleet svg {
+  width: 22px;
+  stroke: var(--a);
+}
+#garage {
+  width: min(760px, 95vw);
+  padding: clamp(14px, 3vw, 30px);
+  max-height: 93dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  background: linear-gradient(135deg, #152c3e, #07131f 67%);
+  border: 1px solid #536d80;
+  color: white;
+}
+#garage::backdrop {
+  background: #030b1699;
+  backdrop-filter: blur(6px);
+}
+#garage header,
+#garage footer,
+#categories {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#garage .label {
+  color: var(--a);
+}
+#garage h2 {
+  font: italic 800 34px Barlow;
+  text-transform: uppercase;
+  margin: 6px 0 12px;
+}
+#garage button {
+  border: 1px solid #344c5e;
+  background: #14293a;
+  padding: 10px 15px;
+  font: 600 15px Barlow;
+  min-height: 40px;
+}
+#garage button:hover,
+#garage [aria-pressed='true'] {
+  border-color: var(--a);
+  color: var(--a);
+  background: #123949;
+}
+#garage #closeFleet {
+  font-size: 24px;
+  border: none;
+}
+#categories button {
+  flex: 1;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+#roster {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 15px 0;
+  overflow: auto;
+  max-height: 45dvh;
+  touch-action: pan-y;
+}
+#roster button {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  text-align: left;
+  border-left: 5px solid var(--paint);
+  touch-action: pan-y;
+}
+#roster small,
+#tips {
+  font: 500 12px Barlow;
+  color: #a8c2d5;
+}
+#tips {
+  font-size: 14px;
+}
+#garage #take {
+  background: var(--a);
+  color: #052237;
+  font-weight: 800;
+  margin-left: auto;
+}
+@media (max-width: 830px), (max-height: 540px) {
+  #fleet span {
+    display: none;
+  }
+  #fleet {
+    padding: 5px;
+  }
+  #garage {
+    padding: 12px;
+  }
+  #garage h2 {
+    font-size: 19px;
+    margin: 4px 0;
+  }
+  #garage button {
+    font-size: 12px;
+    padding: 6px;
+    min-height: 30px;
+  }
+  #roster {
+    margin: 7px 0;
+    max-height: 40dvh;
+  }
+  #categories {
+    gap: 3px;
+  }
+  #tips {
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  #garage #closeFleet {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 560px) {
+  #roster {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #categories button {
+    letter-spacing: 0;
+    font-size: 10px;
+  }
+  #fleet svg {
+    width: 17px;
+  }
+  #fleet {
+    height: 32px;
+  }
+}

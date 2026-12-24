@@ -13,6 +13,7 @@ import {
 import { traffic, trafficState, trafficContact } from './traffic.js'
 import { dispatch, moveTow } from './recovery.js'
 import { climate, forecast } from './climate.js'
+import { fleet, choose, offroad, onFoot, specialMotion } from './fleet.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -40,6 +41,12 @@ export function freshDrive(saved) {
     ...vehicle(),
     ...trafficState(),
     climate: climate(saved),
+    model: 'coupe',
+    altitude: 0,
+    vertical: 0,
+    walking: false,
+    parked: null,
+    impactFx: null,
     roam: true,
     x: 2.35,
     z: 0,
@@ -66,15 +73,23 @@ export function freshDrive(saved) {
   ) {
     for (const k of ['x', 'z', 'heading', 's', 'fuel', 'damage'])
       r[k] = saved[k]
+    if (Object.hasOwn(fleet, saved.model)) r.model = saved.model
+    if (fleet[r.model].kind === 'air')
+      r.altitude = Math.max(12, Math.min(110, Number(saved.altitude) || 56))
+    if (fleet[r.model].kind === 'boat' && depth(r.x, r.z) < 0.7)
+      r.model = 'coupe'
   }
   snapshot(r)
   return r
 }
 export function saveDrive(r) {
-  const { x, z, heading, s, fuel, damage } = r
+  const { x, z, heading } = r.parked ?? r
+  const { s, fuel, damage, model, altitude } = r
   const { elapsed, hour, preset, rate } = r.climate
   return {
     version: 1,
+    model,
+    altitude,
     x,
     z,
     heading,
@@ -86,6 +101,18 @@ export function saveDrive(r) {
 }
 export function service(r, action) {
   r.cruise = null
+  if (action === 'foot' || action.startsWith('pick/')) {
+    const result = action === 'foot' ? onFoot(r) : choose(r, action.slice(5))
+    snapshot(r)
+    return result
+  }
+  if (
+    ['tow', 'garage', 'home', 'travel'].includes(action) &&
+    (r.walking || ['air', 'boat'].includes(fleet[r.model].kind))
+  ) {
+    choose(r, 'coupe')
+    snapshot(r)
+  }
   if (action === 'tow' || action === 'garage') {
     if (r.tow) return completeTow(r)
     dispatch(r, action === 'garage')
@@ -138,6 +165,8 @@ function completeTow(r) {
 }
 export function cruise(r) {
   if (r.tow) return completeTow(r)
+  if (r.walking || ['air', 'boat'].includes(fleet[r.model].kind))
+    return 'Cruise needs a road vehicle'
   if (r.cruise) {
     r.cruise = null
     return 'Cruise off'
@@ -210,6 +239,9 @@ function collision(r) {
 function tick(r, keys) {
   keys = pilot(r, keys)
   snapshot(r)
+  const spec = fleet[r.model]
+  if (r.walking || ['air', 'boat'].includes(spec.kind))
+    return specialMotion(r, keys, spec, step, collision)
   const surface = roads(r.x, r.z)
   const rough = surface.d > 5.6
   const dir = Math.sin(r.heading),
@@ -227,10 +259,19 @@ function tick(r, keys) {
     {
       ...keys,
       grip:
-        (rough ? 0.62 : surface.dirt && surface.primary > 5.6 ? 0.79 : 1) *
+        (rough
+          ? offroad.has(r.model)
+            ? 0.91
+            : 0.62
+          : surface.dirt && surface.primary > 5.6
+            ? 0.79
+            : 1) *
         (1 - r.climate.wet * 0.17),
-      resistance: rough ? 19 : 0,
-      power,
+      resistance: rough ? (offroad.has(r.model) ? 5 : 19) : 0,
+      power: power * spec.power,
+      mass: spec.mass,
+      limit: spec.limit,
+      turn: spec.turn,
     },
     probe,
     step,
@@ -263,7 +304,13 @@ function tick(r, keys) {
     r.waypoint = null
 }
 export function drive(r, keys, dt) {
-  if (r.state === 'ready' && (keys.gas || keys.brake || r.cruise))
+  if (
+    r.state === 'ready' &&
+    (keys.gas ||
+      keys.brake ||
+      r.cruise ||
+      (r.walking && (keys.left || keys.right)))
+  )
     r.state = 'running'
   if (r.state === 'paused' || dt <= 0 || !Number.isFinite(dt)) return
   r.accumulator += Math.min(dt, 4)
