@@ -1,0 +1,421 @@
+import * as T from 'three'
+import { paint, mesh, flat, lit, rng } from './art.js'
+import { height, roads, tileSize, nearby, north, east } from './valley.js'
+import { sportsCar } from './car.js'
+import { damp, clamp } from './vehicle.js'
+
+function alpineSky(scene) {
+  const texture = new T.TextureLoader().load(
+    import.meta.env.BASE_URL + 'alps.webp',
+  )
+  texture.colorSpace = T.SRGBColorSpace
+  texture.wrapS = T.MirroredRepeatWrapping
+  const sky = mesh(
+    scene,
+    new T.SphereGeometry(750, 56, 32),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: { alps: { value: texture } },
+      vertexShader: `varying vec3 dir;
+ void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `uniform sampler2D alps;
+ varying vec3 dir;
+ void main(){
+ vec3 ray=normalize(dir);
+ float az=atan(ray.x,-ray.z),e=asin(ray.y);
+ vec3 col=texture2D(alps,vec2(.44+az*.31831,.134+e*1.29)).rgb;
+ float d=length(vec2(az+.35,e-.16));
+ col+=vec3(1.,.51,.13)*(.33*exp(-4.*d)+1.4*exp(-17.*d)+3.*(1.-smoothstep(.029,.031,d)));
+ col=mix(col,vec3(.43,.55,.71),1.-smoothstep(-.11,.025,e));
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+ }`,
+    }),
+  )
+  sky.renderOrder = 10
+  return sky
+}
+function groundMaterial() {
+  const grain = paint(512, 512, (c, w, h) => {
+    const r = rng(432)
+    const pixels = c.createImageData(w, h)
+    for (let i = 0; i < w * h; i++) {
+      const n = r() * 255
+      pixels.data.set([n, n, n, 255], i * 4)
+    }
+    c.putImageData(pixels, 0, 0)
+  })
+  grain.wrapS = grain.wrapT = T.RepeatWrapping
+  grain.colorSpace = T.NoColorSpace
+  const mat = lit(0xffffff)
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.grain = { value: grain }
+    shader.vertexShader =
+      'varying vec2 terrainCoord; varying vec2 lanes;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+ lanes=uv;terrainCoord=position.xz;`,
+      )
+    shader.fragmentShader =
+      'uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+ vec2 lane=abs(mod(lanes+256.,512.)-256.);
+ float d=min(lane.x,lane.y);
+ float along=lane.x<lane.y?terrainCoord.y:terrainCoord.x;
+ float noise1=texture2D(grain,terrainCoord*.12).r;
+ float noise2=texture2D(grain,terrainCoord*.012).r;
+ float noise3=texture2D(grain,terrainCoord*.00046).r;
+ float noise4=texture2D(grain,terrainCoord*.00008).r;
+ float flecks=.6*noise1+.4*noise2;
+ vec3 grass=mix(vec3(.034,.086,.033),vec3(.39,.385,.085),noise3*.48+noise4*.61);
+ grass*=.42+flecks*1.04;
+ vec3 rock=mix(vec3(.24,.15,.076),grass,smoothstep(5.7,7.8,d+noise2*1.8));
+ vec3 tar=vec3(.094,.103,.12)*(.60+flecks*.63+noise3*.16);
+ tar*=1.-.17*exp(-abs(abs(d-2.38)-.85)*3.);
+ float aa=clamp(fwidth(d)*.6,.01,.38);
+ float edge=1.-smoothstep(.065-aa,.065+aa,abs(d-4.58));
+ float dash=(1.-smoothstep(.09-aa,.09+aa,d))*step(4.,mod(along,9.));
+ float junction=smoothstep(5.,6.,max(lane.x,lane.y));
+ tar=mix(tar,vec3(.87,.83,.68),junction*max(edge,dash)*(.68+.35*flecks));
+ diffuseColor.rgb=mix(tar,rock,smoothstep(5.06,5.38,d+flecks*.21));
+ `,
+      )
+  }
+  return mat
+}
+function land(i, j, material) {
+  const divisions = 48
+  const geo = new T.PlaneGeometry(tileSize, tileSize, divisions, divisions)
+  const { position, uv } = geo.attributes
+  for (let n = 0; n < position.count; n++) {
+    const x = (i + 0.5) * tileSize + position.getX(n),
+      z = (j + 0.5) * tileSize - position.getY(n)
+    position.setXYZ(n, x, height(x, z), z)
+    uv.setXY(n, x - north(z), z - east(x))
+  }
+  geo.computeVertexNormals()
+  const ground = new T.Mesh(geo, material)
+  ground.receiveShadow = true
+  return ground
+}
+
+function trees() {
+  // A layered conifer, with irregular drooping tips around each whorl.
+  const pos = [],
+    color = [],
+    rand = rng(765)
+  for (let l = 0; l < 7; l++) {
+    const y = 0.14 + 0.113 * l,
+      rad = 0.212 - l * 0.023
+    const ring = Array.from({ length: 21 }, (_, k) => {
+      const a = (k * Math.PI * 2) / 21 + l * 3.24,
+        r = rad * (0.75 + rand() * 0.33)
+      return [Math.sin(a) * r, y + rand() * 0.075, Math.cos(a) * r]
+    })
+    for (let k = 0; k < 21; k++) {
+      const p = ring[k],
+        q = ring[(k + 1) % 21]
+      pos.push(...p, ...q, 0, Math.min(1, y + 0.3), 0)
+      const tone = 0.48 + 0.35 * rand() + l * 0.04
+      for (let j = 0; j < 3; j++) color.push(tone, tone, tone)
+    }
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
+  geo.setAttribute('color', new T.Float32BufferAttribute(color, 3))
+  geo.computeVertexNormals()
+  return geo
+}
+function kit() {
+  const panel = paint(512, 128, (c) => {
+    c.fillStyle = '#103450'
+    c.fillRect(0, 0, 512, 128)
+    c.fillStyle = '#47f9ff'
+    c.fillRect(0, 117, 512, 11)
+    c.font = 'italic 900 72px Arial'
+    c.textAlign = 'center'
+    c.fillText('FUEL  +  FIX', 256, 87)
+  })
+  return {
+    box: [new T.BoxGeometry(), lit(0xffffff)],
+    light: [new T.BoxGeometry(), flat(0xffffff)],
+    pine: [trees(), lit(0xffffff, { vertexColors: true, side: T.DoubleSide })],
+    rock: [new T.DodecahedronGeometry(1), lit(0xffffff, { flatShading: true })],
+    roof: [
+      new T.ConeGeometry(1, 1, 4).rotateY(Math.PI / 4),
+      lit(0xffffff, { flatShading: true }),
+    ],
+    sign: [
+      new T.PlaneGeometry(1, 1),
+      flat(0xffffff, { map: panel, side: T.DoubleSide }),
+    ],
+  }
+}
+
+function props(group, assets, items, i, j) {
+  const parts = {}
+  const transform = new T.Object3D()
+  function put(type, color, x, y, z, w, h, d, angle = 0) {
+    transform.position.set(x, y, z)
+    transform.rotation.y = angle
+    transform.scale.set(w, h, d)
+    transform.updateMatrix()
+    ;(parts[type] ??= []).push([transform.matrix.clone(), color])
+  }
+  for (const { kind, x, z, y, size: h, shade } of items) {
+    if (kind === 'pine') {
+      put('box', 0x553b29, x, y + h * 0.2 - 0.4, z, 0.31, h * 0.48 + 0.6, 0.31)
+      put(
+        'pine',
+        [0x224d38, 0x325937, 0x173f38, 0x4a613a, 0x264936][
+          Math.floor(shade * 5)
+        ],
+        x,
+        y - 0.1,
+        z,
+        h,
+        h,
+        h,
+        shade * 6,
+      )
+    } else if (kind === 'stone') {
+      put('rock', 0x88837a, x, y, z, h * 0.85, h * 0.68, h, shade * 5)
+    } else if (kind === 'house') {
+      const wall = [0xe6d6bc, 0xb77149, 0xc9c5ad, 0xdbac72, 0x9a5739][
+        Math.floor(shade * 5)
+      ]
+      const levels = shade > 0.45 ? 2 : 1
+      const top = levels * 3 * h + 0.92
+      put('box', 0x837468, x, y - 0.45, z, 10 * h, 2.6, 8.6 * h)
+      put('box', wall, x, y + top * 0.5, z, 9.8 * h, top, 8.4 * h)
+      put('box', 0x5c3927, x, y + top, z, 10.7 * h, 0.38, 9.3 * h)
+      put(
+        'roof',
+        shade > 0.64 ? 0x46424a : 0x994832,
+        x,
+        y + top + 1.57 * h,
+        z,
+        7.75 * h,
+        3.2 * h,
+        6.65 * h,
+      )
+      put(
+        'box',
+        0x75574c,
+        x - 2.8 * h,
+        y + top + 1.8 * h,
+        z,
+        0.78,
+        3.6 * h,
+        0.81,
+      )
+      for (const sign of [-1, 1]) {
+        for (let level = 0; level < levels; level++) {
+          for (const side of [-1, 1]) {
+            for (const axis of [0, 1]) {
+              const dx = (axis ? side * 2.88 : sign * 4.94) * h
+              const dz = (axis ? sign * 4.24 : side * 2.15) * h
+              const yp = y + (2.12 + level * 3) * h
+              put(
+                'box',
+                0x433a31,
+                x + dx,
+                yp,
+                z + dz,
+                axis ? 1.83 : 0.18,
+                1.86,
+                axis ? 0.18 : 1.83,
+              )
+              put(
+                'box',
+                shade > 0.54 ? 0xffc077 : 0x384957,
+                x + dx * 1.016,
+                yp,
+                z + dz * 1.016,
+                axis ? 1.52 : 0.15,
+                1.5,
+                axis ? 0.15 : 1.52,
+              )
+            }
+          }
+        }
+        put('box', 0x593a2c, x, y + 1.43, z + sign * 4.25 * h, 1.6, 2.9, 0.24)
+      }
+    } else {
+      put('box', 0x354959, x, y + 1.45, z, 13.6, 6.7, 11.6)
+      put('box', 0x19334e, x, y + 4.85, z, 15, 0.86, 12.8)
+      put('light', 0x41ffff, x, y + 4.5, z, 15.1, 0.15, 13)
+      for (const s of [-1, 1]) {
+        put('box', 0xb5c7cd, x + s * 3.42, y + 1.15, z + 5.83, 5.2, 5.4, 0.15)
+        for (let k = 0; k < 4; k++)
+          put(
+            'box',
+            0x738194,
+            x + s * 3.42,
+            y + k + 0.56,
+            z + 5.94,
+            5.2,
+            0.07,
+            0.12,
+          )
+      }
+      put('sign', 0xffffff, x, y + 5.4, z + 6.56, 10.5, 2.61, 1)
+      put('sign', 0xffffff, x - 7.65, y + 5.4, z, 10.5, 2.61, 1, -Math.PI / 2)
+    }
+  }
+  // Reflector posts flank the main roads and stop short of junctions.
+  for (let z = j * tileSize + 5; z < (j + 1) * tileSize; z += 16) {
+    const x =
+      Math.round(((i + 0.5) * tileSize - north(z)) / 512) * 512 + north(z)
+    if (
+      x < i * tileSize ||
+      x >= (i + 1) * tileSize ||
+      Math.abs(roads(x, z).v) < 13
+    )
+      continue
+    for (const side of [-1, 1]) {
+      const px = x + side * 6
+      const y = height(px, z)
+      put('box', 0xd9dbcf, px, y + 0.34, z, 0.14, 0.94, 0.14)
+      put('box', 0x1a232e, px, y + 0.74, z, 0.15, 0.25, 0.15)
+      put('light', 0xffbf50, px, y + 0.76, z, 0.155, 0.083, 0.155)
+    }
+  }
+  for (const [type, records] of Object.entries(parts)) {
+    const [geometry, mat] = assets[type]
+    const obj = new T.InstancedMesh(geometry, mat, records.length)
+    records.forEach(([matrix, color], n) => {
+      obj.setMatrixAt(n, matrix)
+      obj.setColorAt(n, new T.Color(color))
+    })
+    obj.castShadow = type !== 'light' && type !== 'sign'
+    obj.receiveShadow = true
+    group.add(obj)
+  }
+}
+
+export function landscape(renderer) {
+  const scene = new T.Scene()
+  scene.fog = new T.FogExp2(0xadc4dc, 0.00485)
+  const sky = alpineSky(scene)
+  const sun = new T.DirectionalLight(0xffdcaa, 2.55)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(1536, 1536)
+  Object.assign(sun.shadow.camera, {
+    left: -52,
+    right: 52,
+    bottom: -52,
+    top: 52,
+    near: 1,
+    far: 260,
+  })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.bias = -0.00024
+  sun.shadow.normalBias = 0.05
+  scene.add(sun, sun.target, new T.HemisphereLight(0xc4ddff, 0x88745e, 1.58))
+  const { car, update } = sportsCar(scene)
+  car.traverse((o) => {
+    if (o.isMesh && !o.material.transparent) o.castShadow = true
+  })
+  const assets = kit(),
+    ground = groundMaterial(),
+    tiles = new Map()
+  let lastTile,
+    angle,
+    lean = 0,
+    zoom = 0
+  function stream(r) {
+    const cx = Math.floor(r.x / tileSize),
+      cz = Math.floor(r.z / tileSize)
+    const current = cx + ',' + cz
+    if (current === lastTile) return
+    lastTile = current
+    for (const [key, group] of tiles) {
+      if (
+        Math.abs(group.userData.i - cx) <= 3 &&
+        Math.abs(group.userData.j - cz) <= 3
+      )
+        continue
+      group.removeFromParent()
+      for (const mesh of group.children) {
+        if (mesh.isInstancedMesh) mesh.dispose()
+        else mesh.geometry.dispose()
+      }
+      tiles.delete(key)
+    }
+    for (let i = cx - 3; i <= cx + 3; i++)
+      for (let j = cz - 3; j <= cz + 3; j++) {
+        const key = i + ',' + j
+        if (tiles.has(key)) continue
+        const group = new T.Group()
+        group.userData = { i, j }
+        group.add(land(i, j, ground))
+        props(group, assets, r.query(i, j), i, j)
+        scene.add(group)
+        tiles.set(key, group)
+      }
+  }
+  return (r, keys, t, dt, camera) => {
+    stream(r)
+    const { x, z, heading } = r
+    const y = height(x, z),
+      dx = Math.sin(heading),
+      dz = -Math.cos(heading)
+    const grade = Math.atan(
+      (height(x + dx * 1.5, z + dz * 1.5) -
+        height(x - dx * 1.5, z - dz * 1.5)) /
+        3,
+    )
+    const bank = Math.atan(
+      (height(x - dz, z + dx) - height(x + dz, z - dx)) / 2,
+    )
+    car.position.set(x, y + 0.025, z)
+    car.rotation.set(grade + r.pitch, -heading, bank + r.roll, 'YXZ')
+    update(r, r.brakeForce)
+    sun.target.position.set(x, y, z)
+    sun.position.set(x - 75, y + 61, z - 54)
+    if (
+      angle === undefined ||
+      r.state === 'ready' ||
+      Math.abs(angle - heading) > 1
+    )
+      angle = heading
+    angle = damp(angle, heading, keys.reduced ? 18 : 8, dt)
+    lean = damp(lean, keys.reduced ? 0 : r.yawRate * 0.053, 6, dt)
+    zoom = damp(zoom, [0, -1, 2.2][keys.camera], 6, dt)
+    const pace = Math.abs(r.speed) / 56
+    const distance =
+      6.95 + zoom + pace * 0.45 + Math.max(0, 1.2 - camera.aspect) * 3.1
+    const bx = x - Math.sin(angle) * distance,
+      bz = z + Math.cos(angle) * distance
+    let lift = 0
+    // Lift over buildings and tree crowns when backing into a tight space.
+    nearby(bx, bz, r.query, 12, (item) => {
+      const radius = item.kind === 'pine' ? item.size * 0.19 : item.r + 1
+      if (Math.hypot(item.x - bx, item.z - bz) < radius)
+        lift = Math.max(lift, item.kind === 'pine' ? item.size : 9)
+    })
+    const cy =
+      Math.max(y - grade * distance, height(bx, bz)) +
+      2.58 +
+      pace * 0.24 +
+      zoom * 0.39 +
+      lift
+    camera.position.set(bx, cy, bz)
+    camera.rotation.set(
+      -Math.atan2(cy - y - 1.45, distance),
+      -angle,
+      lean,
+      'YXZ',
+    )
+    camera.fov =
+      55 + (keys.reduced ? 0 : pace * 6) + Math.max(0, 1 - camera.aspect) * 22
+    camera.updateProjectionMatrix()
+    sky.position.copy(camera.position)
+    renderer.render(scene, camera)
+  }
+}

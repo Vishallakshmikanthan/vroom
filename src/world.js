@@ -3,6 +3,7 @@ import { track } from './track.js'
 import { coast } from './coast.js'
 import { sportsCar } from './car.js'
 import { road, damp } from './race.js'
+import { landscape } from './landscape.js'
 
 // Closed-form critically damped spring. Stable across frame rates and hitches.
 function spring(frequency) {
@@ -34,10 +35,8 @@ export function createWorld(canvas) {
   const moon = new T.DirectionalLight(0xbad5ff, 1.43)
   moon.position.set(-7, 7, -5)
   scene.add(moon, new T.HemisphereLight(0xaacaff, 0x524361, 1.04))
-  const panorama = coast(scene),
-    course = track(scene)
-  const { car, update } = sportsCar(scene)
-  car.rotation.order = 'YXZ'
+  let panorama, course, car, update, valley
+  renderer.shadowMap.type = T.PCFShadowMap
   const followSpring = spring(14),
     rollSpring = spring(10)
   let yaw = 0,
@@ -77,6 +76,16 @@ export function createWorld(canvas) {
         frames = 0
         elapsed = 0
       }
+    }
+    renderer.shadowMap.enabled = !!r.roam
+    if (r.roam) {
+      valley ??= landscape(renderer)
+      return valley(r, keys, t, dt, camera)
+    }
+    if (!course) {
+      panorama = coast(scene)
+      course = track(scene)
+      ;({ car, update } = sportsCar(scene))
     }
     const p = road(r.s, r.offset)
     const grade = (road(r.s + 2).y - road(r.s - 2).y) / 4
