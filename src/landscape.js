@@ -2,7 +2,7 @@ import * as T from 'three'
 import { paint, mesh, flat, lit, rng } from './art.js'
 import { height, roads, tileSize, nearby, north, east } from './valley.js'
 import { sportsCar } from './car.js'
-import { damp, clamp } from './vehicle.js'
+import { damp } from './vehicle.js'
 
 function alpineSky(scene) {
   const texture = new T.TextureLoader().load(
@@ -74,6 +74,11 @@ function groundMaterial() {
  vec3 grass=mix(vec3(.034,.086,.033),vec3(.39,.385,.085),noise3*.48+noise4*.61);
  grass*=.42+flecks*1.04;
  vec3 rock=mix(vec3(.24,.15,.076),grass,smoothstep(5.7,7.8,d+noise2*1.8));
+ vec2 block=floor((lanes+256.)/512.);
+ float city=(1.-step(.5,mod(block.x+block.y*2.-1.,5.)))*(1.-smoothstep(95.,125.,max(lane.x,lane.y)));
+ vec2 joint=abs(fract(terrainCoord*.44)-.5);
+ vec3 paving=vec3(.29,.295,.312)*(.86+flecks*.23-.20*smoothstep(.47,.5,max(joint.x,joint.y)));
+ rock=mix(rock,paving,city);
  vec3 tar=vec3(.094,.103,.12)*(.60+flecks*.63+noise3*.16);
  tar*=1.-.17*exp(-abs(abs(d-2.38)-.85)*3.);
  float aa=clamp(fwidth(d)*.6,.01,.38);
@@ -81,6 +86,8 @@ function groundMaterial() {
  float dash=(1.-smoothstep(.09-aa,.09+aa,d))*step(4.,mod(along,9.));
  float junction=smoothstep(5.,6.,max(lane.x,lane.y));
  tar=mix(tar,vec3(.87,.83,.68),junction*max(edge,dash)*(.68+.35*flecks));
+ float crossing=step(7.,max(lane.x,lane.y))*(1.-step(10.,max(lane.x,lane.y)))*step(.48,fract(d));
+ tar=mix(tar,vec3(.81,.78,.68),city*crossing*.85);
  diffuseColor.rgb=mix(tar,rock,smoothstep(5.06,5.38,d+flecks*.21));
  `,
       )
@@ -131,6 +138,34 @@ function trees() {
   return geo
 }
 function kit() {
+  const windows = paint(128, 128, (c) => {
+    c.fillStyle = '#fff'
+    c.fillRect(0, 0, 128, 128)
+    const glass = c.createLinearGradient(0, 0, 0, 128)
+    glass.addColorStop(0, '#fafbff')
+    glass.addColorStop(0.45, '#a4b5cb')
+    glass.addColorStop(0.48, '#8691a3')
+    glass.addColorStop(1, '#515663')
+    c.fillStyle = glass
+    c.fillRect(0, 0, 128, 128)
+    c.fillStyle = '#242630'
+    c.fillRect(61, 0, 6, 128)
+    c.fillRect(0, 42, 128, 5)
+  })
+  const facade = paint(256, 512, (c) => {
+    const random = rng(456)
+    c.fillStyle = '#45576a'
+    c.fillRect(0, 0, 256, 512)
+    for (let y = 0; y < 512; y += 32) {
+      c.fillStyle = '#283847'
+      c.fillRect(0, y, 256, 4)
+      for (let x = 0; x < 256; x += 32) {
+        c.fillStyle =
+          random() > 0.76 ? '#ffdba2' : random() > 0.5 ? '#829eb1' : '#637b97'
+        c.fillRect(x + 3, y + 6, 27, 22)
+      }
+    }
+  })
   const panel = paint(512, 128, (c) => {
     c.fillStyle = '#103450'
     c.fillRect(0, 0, 512, 128)
@@ -141,6 +176,8 @@ function kit() {
     c.fillText('FUEL  +  FIX', 256, 87)
   })
   return {
+    pane: [new T.BoxGeometry(), lit(0xffffff, { map: windows })],
+    facade: [new T.BoxGeometry(), lit(0xffffff, { map: facade })],
     box: [new T.BoxGeometry(), lit(0xffffff)],
     light: [new T.BoxGeometry(), flat(0xffffff)],
     pine: [trees(), lit(0xffffff, { vertexColors: true, side: T.DoubleSide })],
@@ -168,6 +205,37 @@ function props(group, assets, items, i, j) {
   }
   for (const { kind, x, z, y, size: h, shade } of items) {
     if (kind === 'pine') {
+      if (
+        Math.sin(x / 91 + z / 143) + Math.cos(x / 78 - z / 122) > 0.67 &&
+        shade > 0.22
+      ) {
+        const tint =
+          shade > 0.76 ? 0xb75322 : shade > 0.49 ? 0xe29a30 : 0x899636
+        put(
+          'box',
+          0x61422c,
+          x,
+          y + h * 0.28 - 0.45,
+          z,
+          0.47,
+          h * 0.6 + 0.9,
+          0.47,
+        )
+        for (let k = 0; k < 4; k++) {
+          put(
+            'rock',
+            tint,
+            x + Math.sin(k * 2) * h * 0.12,
+            y + h * (0.46 + 0.079 * k),
+            z + Math.cos(k * 2) * h * 0.12,
+            h * 0.18,
+            h * 0.23,
+            h * 0.19,
+            k,
+          )
+        }
+        continue
+      }
       put('box', 0x553b29, x, y + h * 0.2 - 0.4, z, 0.31, h * 0.48 + 0.6, 0.31)
       put(
         'pine',
@@ -184,6 +252,60 @@ function props(group, assets, items, i, j) {
       )
     } else if (kind === 'stone') {
       put('rock', 0x88837a, x, y, z, h * 0.85, h * 0.68, h, shade * 5)
+    } else if (kind === 'tower') {
+      put('box', 0x48525c, x, y + 1, z, 12.7, 6, 10.7)
+      for (const side of [-1, 1]) {
+        for (let j = -2; j <= 2; j++) {
+          const tint = j === 0 ? 0x9fbedd : shade > 0.51 ? 0xffcd91 : 0x649fc7
+          put(
+            'pane',
+            tint,
+            x + j * 2.32,
+            y + 1.81,
+            z + side * 5.37,
+            2.19,
+            3.37,
+            0.16,
+          )
+          put(
+            'pane',
+            tint,
+            x + side * 6.37,
+            y + 1.81,
+            z + j * 1.93,
+            0.16,
+            3.37,
+            1.8,
+          )
+        }
+        put('box', 0x233244, x, y + 3.56, z + side * 5.8, 5, 0.2, 1.42)
+      }
+      put(
+        'facade',
+        shade > 0.55 ? 0xd5e7ff : 0xffffff,
+        x,
+        y + h * 0.5 + 2,
+        z,
+        11.9,
+        h,
+        10.15,
+      )
+      put('box', 0x343949, x, y + h + 2, z, 12.15, 0.6, 10.4)
+      put('box', 0x8e959f, x, y + h + 2.9, z, 6, 1.9, 5)
+      put(
+        'light',
+        shade > 0.55 ? 0xffb74a : 0x75f9ff,
+        x,
+        y + 3.93,
+        z,
+        12.91,
+        0.23,
+        10.88,
+      )
+      if (shade > 0.6) {
+        put('box', 0xb6b7bc, x, y + h + 5, z, 0.25, 6, 0.25)
+        put('light', 0xff3528, x, y + h + 8, z, 0.4, 0.4, 0.4)
+      }
     } else if (kind === 'house') {
       const wall = [0xe6d6bc, 0xb77149, 0xc9c5ad, 0xdbac72, 0x9a5739][
         Math.floor(shade * 5)
@@ -193,6 +315,20 @@ function props(group, assets, items, i, j) {
       put('box', 0x837468, x, y - 0.45, z, 10 * h, 2.6, 8.6 * h)
       put('box', wall, x, y + top * 0.5, z, 9.8 * h, top, 8.4 * h)
       put('box', 0x5c3927, x, y + top, z, 10.7 * h, 0.38, 9.3 * h)
+      if (levels === 2)
+        put('box', 0x664536, x, y + 3.6 * h, z, 9.98 * h, 0.19, 8.53 * h)
+      for (const a of [-1, 1])
+        for (const b of [-1, 1])
+          put(
+            'box',
+            0x664536,
+            x + a * 4.87 * h,
+            y + top * 0.5,
+            z + b * 4.17 * h,
+            0.22,
+            top,
+            0.22,
+          )
       put(
         'roof',
         shade > 0.64 ? 0x46424a : 0x994832,
@@ -231,8 +367,8 @@ function props(group, assets, items, i, j) {
                 axis ? 0.18 : 1.83,
               )
               put(
-                'box',
-                shade > 0.54 ? 0xffc077 : 0x384957,
+                'pane',
+                shade > 0.54 ? 0xffd497 : 0x92adc0,
                 x + dx * 1.016,
                 yp,
                 z + dz * 1.016,
@@ -244,6 +380,17 @@ function props(group, assets, items, i, j) {
           }
         }
         put('box', 0x593a2c, x, y + 1.43, z + sign * 4.25 * h, 1.6, 2.9, 0.24)
+        put('box', 0x51362b, x, y + 2.94, z + sign * 4.61 * h, 2.48, 0.22, 1.26)
+        put(
+          'light',
+          0xffbe66,
+          x + 0.99,
+          y + 2.29,
+          z + sign * 4.29 * h,
+          0.17,
+          0.32,
+          0.18,
+        )
       }
     } else {
       put('box', 0x354959, x, y + 1.45, z, 13.6, 6.7, 11.6)
@@ -327,7 +474,8 @@ export function landscape(renderer) {
   let lastTile,
     angle,
     lean = 0,
-    zoom = 0
+    zoom = 0,
+    clearance = 12
   function stream(r) {
     const cx = Math.floor(r.x / tileSize),
       cz = Math.floor(r.z / tileSize)
@@ -388,17 +536,52 @@ export function landscape(renderer) {
     lean = damp(lean, keys.reduced ? 0 : r.yawRate * 0.053, 6, dt)
     zoom = damp(zoom, [0, -1, 2.2][keys.camera], 6, dt)
     const pace = Math.abs(r.speed) / 56
-    const distance =
+    const desired =
       6.95 + zoom + pace * 0.45 + Math.max(0, 1.2 - camera.aspect) * 3.1
+    let limit = desired
+    // Sweep the boom towards the desired position. Retract immediately on
+    // obstruction, then ease back out as the car clears the building or tree.
+    const viewX = -Math.sin(angle),
+      viewZ = Math.cos(angle)
+    nearby(x, z, r.query, 24, (item) => {
+      if (item.kind === 'stone') return
+      const rx = item.x - x,
+        rz = item.z - z
+      if (item.kind === 'pine') {
+        const along = rx * viewX + rz * viewZ,
+          side = rx * viewZ - rz * viewX
+        const rad = Math.max(0.65, item.size * 0.14)
+        if (along > 0 && Math.abs(side) < rad)
+          limit = Math.min(limit, along - Math.sqrt(rad * rad - side * side))
+      } else {
+        const w =
+          item.kind === 'house'
+            ? 5 * item.size
+            : item.kind === 'tower'
+              ? 6.5
+              : 6.9
+        const d =
+          item.kind === 'house'
+            ? 4.4 * item.size
+            : item.kind === 'tower'
+              ? 5.5
+              : 5.9
+        for (let a = 1; a < limit; a += 0.4) {
+          if (
+            Math.abs(rx - viewX * a) < w + 0.4 &&
+            Math.abs(rz - viewZ * a) < d + 0.4
+          ) {
+            limit = a - 0.4
+            break
+          }
+        }
+      }
+    })
+    clearance = Math.max(0.35, Math.min(limit, damp(clearance, desired, 5, dt)))
+    const distance = clearance
     const bx = x - Math.sin(angle) * distance,
       bz = z + Math.cos(angle) * distance
-    let lift = 0
-    // Lift over buildings and tree crowns when backing into a tight space.
-    nearby(bx, bz, r.query, 12, (item) => {
-      const radius = item.kind === 'pine' ? item.size * 0.19 : item.r + 1
-      if (Math.hypot(item.x - bx, item.z - bz) < radius)
-        lift = Math.max(lift, item.kind === 'pine' ? item.size : 9)
-    })
+    const lift = Math.max(0, 5 - distance) * 0.65
     const cy =
       Math.max(y - grade * distance, height(bx, bz)) +
       2.58 +

@@ -14,9 +14,9 @@ export function roads(x, z) {
 export function height(x, z) {
   const { d } = roads(x, z)
   const hills =
-    10 * sin(x / 147) +
-    9 * sin(z / 165) +
-    6 * sin((x + z) / 104) +
+    7 * sin(x / 147) +
+    10 * sin(z / 165) +
+    4 * sin((x + z) / 104) +
     3 * cos((z - x) / 76)
   const t = Math.min(1, Math.max(0, (d - 10) / 125))
   return (
@@ -57,6 +57,11 @@ export function nearestStation(x, z) {
     }
   return best
 }
+export function urban(x, z) {
+  const col = Math.round((x - north(z)) / spacing),
+    row = Math.round((z - east(x)) / spacing)
+  return (col + row * 2 - 1) % 5 === 0
+}
 export function district(x, z) {
   const i = Math.round((x - north(z)) / spacing),
     j = Math.round((z - east(x)) / spacing)
@@ -80,6 +85,7 @@ export function district(x, z) {
     'Glen',
     'Meadows',
   ]
+  if (urban(x, z)) return names[(i * 13 + j * 7) & 7] + ' City'
   return (
     names[(i * 13 + j * 7) & 7] + ' ' + places[(i * 3 + j * 5 + (i >> 2)) & 7]
   )
@@ -120,6 +126,10 @@ export function features(i, j) {
       const distance = Math.hypot(x - depot.x, z - depot.z)
       if (d < 14 || distance < 25 || Math.hypot(x, z) < 19) continue
       const inTown = Math.max(abs(u), abs(v)) < 112
+      if (inTown && urban(x, z) && rand() < 0.68) {
+        add('tower', x, z, 7, 14 + rand() * 31)
+        continue
+      }
       if ((inTown && d < 55 && rand() < 0.65) || (d < 26 && rand() < 0.12)) {
         add('house', x, z, 7, 0.83 + rand() * 0.34)
         continue

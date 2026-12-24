@@ -77,6 +77,7 @@ function suspension(r, road, dt) {
   // then react to local road displacement and load transfer with damped springs.
   const center = road(r.s, r.offset).y
   const grade = (road(r.s + 1, r.offset).y - road(r.s - 1, r.offset).y) * 0.5
+  const bank = r.roam ? (road(r.s, 1).y - road(r.s, -1).y) * 0.5 : 0
   const weight = mass * gravity + 1.05 * r.speed * r.speed
   let pitch = 0,
     roll = 0
@@ -85,7 +86,10 @@ function suspension(r, road, dt) {
       (-Math.sign(w.axle) * mass * r.accel * 0.48) / (2 * 2.89)
     const transverse = (-w.side * mass * r.lateral * 0.48) / (2 * 1.872)
     const height =
-      road(r.s + w.axle, r.offset + w.side * 0.936).y - center - w.axle * grade
+      road(r.s + w.axle, r.offset + w.side * 0.936).y -
+      center -
+      w.axle * grade -
+      bank * w.side * 0.936
     const stiffness = 37500,
       damping = 3700
     const force =
