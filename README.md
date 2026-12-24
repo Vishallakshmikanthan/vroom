@@ -19,6 +19,18 @@
 
 Position, vehicle, fuel, damage, clock, job records and longest jump save in the browser. Returning players begin at rest. Google login and cross-device saves are opt-in and need [Firebase setup](docs/GOOGLE.md). **New drive** clears the current drive and its records.
 
+## Combat and pursuits
+
+In Simulation, tap **J** to start a pursuit. Hold to keep firing. Auto-aim prioritises visible police units in range, including those behind you. A shot at traffic can briefly stop a car. Pedestrians are never targets. Switch to a tank or Rocket sprint for the cannon, a fighter or gunship for rotary fire, or go on foot for the blaster.
+
+- **K** sends out an EMP. It stuns police within 38 metres for 3.8 seconds and recharges in seven seconds. Stunned vehicles still have mass.
+- **B** looks behind you. Drag across the scene to inspect the vehicle from any angle, then release to recenter.
+- Firing, using the EMP and hard collisions with traffic raise your wanted level. Watch for up to five stars, armored vans and police helicopters. Helicopters can also respond on lakes and in flight.
+- To escape, stop firing and break sight lines or outrun the police until the escape countdown ends. Keep moving when surrounded. Four seconds pinned or disabled gets you busted.
+- During a pursuit, **T / R** or **Tow** surrenders and returns you to Cedar Vale. Service, garage swaps and cruise resume after the pursuit. Live pursuits end on reload.
+
+![A patrol car approaching in Cedar Vale](docs/pursuit.jpg)
+
 ## Checkpoint Rush
 
 Switch at the starting view or from Pause to race the 3.92 km Midnight Coast course. Your Simulation trip is saved separately.
@@ -36,6 +48,9 @@ Hold the accelerator to start the 45-second countdown. Each of the six cyan gate
 | Steer | A / D or ← / → | Arrows or optional tilt | Left stick |
 | Handbrake | Space | Amber circle | Bottom face button |
 | Shift down / up in manual | Q / E | − / + | Left / right bumper |
+| Fire in Simulation | J | Crosshair | Right face button |
+| EMP | K | Lightning bolt | D-pad up |
+| Look behind | B | Mirror | Left stick click |
 | Change chase view | C | Camera button | Top face button |
 | Recover | R | Services in Simulation | Left face button |
 | Pause or resume | Esc or P | Pause or Resume | Start |
