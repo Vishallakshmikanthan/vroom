@@ -8,6 +8,9 @@ const bindings = {
   KeyS: 'brake',
   ArrowDown: 'brake',
   Space: 'handbrake',
+  KeyJ: 'fire',
+  KeyK: 'pulse',
+  KeyB: 'rear',
 }
 const shortcuts = {
   KeyV: 'fleet',
@@ -101,6 +104,9 @@ export function readPad(pad, previous, action) {
     if (pressed && !previous[key] && key !== 'handbrake') action(key)
     state[key] = pressed
   }
+  state.fire = !!pad.buttons[1]?.pressed
+  state.pulse = !!pad.buttons[12]?.pressed
+  state.rear = !!pad.buttons[10]?.pressed
   const steer = pad.axes[0] || 0
   const amount = Math.max(0, (Math.abs(steer) - 0.12) / 0.88)
   state.right = steer > 0 ? amount : 0
@@ -113,6 +119,11 @@ export function readPad(pad, previous, action) {
 export function controls(action, active) {
   // Keys and pointers own separate entries, including simultaneous W and ↑.
   const held = new Map()
+  const taps = new Set()
+  function hold(id, key) {
+    held.set(id, key)
+    if (key === 'fire' || key === 'pulse') taps.add(key)
+  }
   const tilt = tiltSteering()
   let padEnabled = !!navigator.getGamepads
   let lastPad = {}
@@ -126,7 +137,7 @@ export function controls(action, active) {
     }
     if (!active() || !bindings[e.code]) return
     e.preventDefault()
-    if (!e.repeat) held.set(e.code, bindings[e.code])
+    if (!e.repeat) hold(e.code, bindings[e.code])
   })
   addEventListener('keyup', (e) => held.delete(e.code))
   for (const b of document.querySelectorAll('[data-key]')) {
@@ -134,7 +145,7 @@ export function controls(action, active) {
       if (!active()) return
       e.preventDefault()
       b.setPointerCapture(e.pointerId)
-      held.set(e.pointerId, b.dataset.key)
+      hold(e.pointerId, b.dataset.key)
     }
     b.onlostpointercapture =
       b.onpointercancel =
@@ -147,6 +158,7 @@ export function controls(action, active) {
   return {
     clear() {
       held.clear()
+      taps.clear()
     },
     sample(settings) {
       let pad
@@ -163,8 +175,19 @@ export function controls(action, active) {
       lastPad = readPad(pad, lastPad, action)
       const keys = { ...settings }
       if (!active()) return keys
-      for (const key of ['left', 'right', 'gas', 'brake', 'handbrake'])
+      for (const key of [
+        'left',
+        'right',
+        'gas',
+        'brake',
+        'handbrake',
+        'fire',
+        'pulse',
+        'rear',
+      ])
         keys[key] = lastPad[key] || 0
+      for (const key of taps) keys[key] = 1
+      taps.clear()
       for (const key of held.values()) keys[key] = 1
       if (!keys.left && !keys.right) {
         const axis = tilt()

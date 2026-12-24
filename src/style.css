@@ -1426,3 +1426,67 @@ body:not(.roaming) #event {
     font-size: 10px;
   }
 }
+#combat {
+  position: absolute;
+  right: var(--edge);
+  top: calc(var(--edge) + 93px);
+  gap: 5px;
+}
+#combat button {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 5px;
+  padding: 0 10px;
+  font: 700 11px Barlow;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  touch-action: none;
+  backdrop-filter: blur(10px);
+}
+#combat svg {
+  color: #5bf5ff;
+  width: 19px;
+  height: 19px;
+}
+#combat kbd {
+  height: 18px;
+  width: 18px;
+  font-size: 10px;
+  box-shadow: none;
+}
+#combat.hit button:first-child svg {
+  color: #ffac57;
+}
+#combat button:active {
+  background: #186275;
+}
+@media (max-width: 900px), (max-height: 540px) {
+  #combat {
+    top: calc(var(--edge) + 66px);
+  }
+  #combat button {
+    height: 34px;
+    padding: 0 8px;
+  }
+  #combat kbd {
+    display: none;
+  }
+}
+@media (pointer: coarse), (max-width: 650px) {
+  #combat kbd,
+  #weapon {
+    display: none;
+  }
+  #combat button {
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+  }
+}
+@media (orientation: portrait) and (max-width: 740px) {
+  #combat {
+    top: 152px;
+  }
+}

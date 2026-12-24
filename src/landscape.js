@@ -12,6 +12,7 @@ import { highway } from './network.js'
 import { effects } from './effects.js'
 import { orchard } from './orchard.js'
 import { marker } from './markers.js'
+import { tracers } from './tracers.js'
 import { debris } from './debris.js'
 import { atmosphere } from './sky.js'
 function groundMaterial() {
@@ -572,6 +573,7 @@ export function landscape(renderer) {
   const sky = atmosphere(scene, sun, ambient)
   const pool = motorPool(scene),
     fragments = debris(scene),
+    shots = tracers(scene),
     mark = marker(scene)
   const actors = street(scene),
     recovery = flatbed(scene)
@@ -629,6 +631,7 @@ export function landscape(renderer) {
     stream(r)
     actors(r)
     fragments(r, keys.reduced)
+    shots(r, keys.reduced)
     mark(r)
     const { x, z, heading } = r
     const car = pool(r),
@@ -688,8 +691,9 @@ export function landscape(renderer) {
     let limit = desired
     // Sweep the boom towards the desired position. Retract immediately on
     // obstruction, then ease back out as the car clears the building or tree.
-    const viewX = -Math.sin(angle),
-      viewZ = Math.cos(angle)
+    const view = keys.rear ? angle + Math.PI : angle
+    const viewX = -Math.sin(view),
+      viewZ = Math.cos(view)
     nearby(x, z, r.query, 24, (item) => {
       if (air || boat || item.kind === 'stone') return
       const rx = item.x - x,
@@ -726,8 +730,8 @@ export function landscape(renderer) {
     })
     clearance = Math.max(0.35, Math.min(limit, damp(clearance, desired, 5, dt)))
     const distance = clearance
-    const bx = x - Math.sin(angle) * distance,
-      bz = z + Math.cos(angle) * distance
+    const bx = x + viewX * distance,
+      bz = z + viewZ * distance
     const lift = Math.max(0, 5 - distance) * 0.65
     const cy =
       Math.max(
@@ -746,7 +750,7 @@ export function landscape(renderer) {
     camera.position.set(bx, cy, bz)
     camera.rotation.set(
       -Math.atan2(cy - y - 1.45, distance),
-      -angle,
+      -view,
       lean,
       'YXZ',
     )

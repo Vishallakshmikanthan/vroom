@@ -1,3 +1,4 @@
+import { combatState, weapons } from './combat.js'
 import { vehicle, integrate } from './vehicle.js'
 import {
   roads,
@@ -42,6 +43,7 @@ export function sampleDrive(r, out) {
 export function freshDrive(saved) {
   const r = {
     ...vehicle(),
+    combat: combatState(),
     ...trafficState(),
     climate: climate(saved),
     model: 'coupe',
@@ -386,7 +388,9 @@ function tick(r, keys) {
 export function drive(r, keys, dt) {
   if (
     r.state === 'ready' &&
-    (keys.gas ||
+    (keys.fire ||
+      keys.pulse ||
+      keys.gas ||
       keys.brake ||
       (r.model === 'tank' && (keys.left || keys.right)) ||
       r.cruise ||
@@ -406,6 +410,7 @@ export function drive(r, keys, dt) {
       if (moveTow(r, step)) completeTow(r)
     } else if (r.state === 'running') {
       tick(r, keys)
+      weapons(r, keys, step)
       updateJob(r, step)
     }
   }

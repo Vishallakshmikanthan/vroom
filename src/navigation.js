@@ -11,6 +11,7 @@ import {
 import { jobs } from './jobs.js'
 import { fleet } from './fleet.js'
 import { regionsNear } from './network.js'
+import { weapon } from './combat.js'
 const $ = (id) => document.getElementById(id)
 const tint = '#63fbff'
 function point(c, x, z, r, color) {
@@ -199,6 +200,10 @@ export function driveHUD(r, force) {
   lastX = r.x
   lastZ = r.z
   drawMap(r, false)
+  $('weapon').textContent = weapon(r).name
+  $('emp').textContent =
+    r.combat.emp > 0 ? Math.ceil(r.combat.emp) + 's' : 'EMP'
+  $('combat').classList.toggle('hit', r.combat.hit > 0)
   $('cruise').setAttribute('aria-pressed', String(!!r.cruise))
   $('cruiseLabel').textContent = r.tow
     ? 'Skip tow'
