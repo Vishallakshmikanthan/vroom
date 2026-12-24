@@ -102,6 +102,9 @@ function drawMap(r, large) {
       }
     }
   }
+  if (range < 900)
+    for (const a of r.actors)
+      if (!a.walk) point(c, a.x, a.z, large ? 6 : 3.2, '#ffc077')
   if (r.waypoint) {
     const { x, z } = r.waypoint
     c.strokeStyle = '#ffc16b'

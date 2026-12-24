@@ -9,6 +9,7 @@ import {
   north,
   east,
 } from './valley.js'
+import { traffic, trafficState, trafficContact } from './traffic.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -34,6 +35,7 @@ export function sampleDrive(r, out) {
 export function freshDrive(saved) {
   const r = {
     ...vehicle(),
+    ...trafficState(),
     roam: true,
     x: 2.35,
     z: 0,
@@ -95,7 +97,10 @@ export function service(r, action) {
     r.waypoint = null
   }
   if (action === 'home') target = { x: 2.35, z: 0, heading: 0.153 }
-  Object.assign(r, vehicle(), target, { yawRate: 0, accumulator: 0 })
+  Object.assign(r, vehicle(), trafficState(), target, {
+    yawRate: 0,
+    accumulator: 0,
+  })
   snapshot(r)
   if (action === 'travel') return 'Arrived near waypoint'
   return action === 'garage'
@@ -150,12 +155,13 @@ function pilot(r, keys) {
       Math.atan2(Math.sin(error), Math.cos(error)) * 0.64 - r.yawRate * 0.075,
     ),
   )
+  const target = Math.min(21, Math.max(0, (r.lead - 7) * 0.86))
   return {
     ...keys,
     manual: false,
     sensitivity: 1,
-    gas: Math.max(0.001, Math.min(1, (21 - r.speed) * 0.3)),
-    brake: r.speed > 23 ? 0.15 : 0,
+    gas: Math.max(0.001, Math.min(1, (target - r.speed) * 0.3)),
+    brake: r.speed > target + 1 ? Math.min(0.85, (r.speed - target) * 0.1) : 0,
     left: Math.max(-steer, 0),
     right: Math.max(steer, 0),
   }
@@ -202,10 +208,11 @@ function tick(r, keys) {
   const side = r.slip * step
   r.x += dir * travel + forward * side
   r.z += -forward * travel + dir * side
-  if (collision(r)) {
+  const actor = trafficContact(r)
+  if (actor || collision(r)) {
     r.x = r.previous.x
     r.z = r.previous.z
-    if (!r.impact && Math.abs(r.speed) > 1) {
+    if (!actor?.walk && !r.impact && Math.abs(r.speed) > 1) {
       r.damage = Math.min(100, r.damage + Math.abs(r.speed) * 0.87)
       r.impact = 0.45
     }
@@ -227,10 +234,11 @@ function tick(r, keys) {
 export function drive(r, keys, dt) {
   if (r.state === 'ready' && (keys.gas || keys.brake || r.cruise))
     r.state = 'running'
-  if (r.state !== 'running' || dt <= 0 || !Number.isFinite(dt)) return
+  if (r.state === 'paused' || dt <= 0 || !Number.isFinite(dt)) return
   r.accumulator += Math.min(dt, 4)
   while (r.accumulator + 1e-12 >= step) {
     r.accumulator = Math.max(0, r.accumulator - step)
-    tick(r, keys)
+    traffic(r, step)
+    if (r.state === 'running') tick(r, keys)
   }
 }

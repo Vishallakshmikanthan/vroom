@@ -4,6 +4,7 @@ import { height, roads, tileSize, nearby, north, urban } from './valley.js'
 import { sportsCar } from './car.js'
 import { damp } from './vehicle.js'
 
+import { street } from './street.js'
 import { highway } from './network.js'
 function alpineSky(scene) {
   const texture = new T.TextureLoader().load(
@@ -484,6 +485,7 @@ export function landscape(renderer) {
   car.traverse((o) => {
     if (o.isMesh && !o.material.transparent) o.castShadow = true
   })
+  const actors = street(scene)
   const assets = kit(),
     ground = groundMaterial(),
     tiles = new Map()
@@ -525,6 +527,7 @@ export function landscape(renderer) {
   }
   return (r, keys, t, dt, camera) => {
     stream(r)
+    actors(r)
     const { x, z, heading } = r
     const y = height(x, z),
       dx = Math.sin(heading),
