@@ -1,0 +1,222 @@
+import { vehicle, integrate } from './vehicle.js'
+import {
+  roads,
+  height,
+  nearby,
+  featureCache,
+  onRoad,
+  nearestStation,
+  north,
+  east,
+  spacing,
+} from './valley.js'
+import { step } from './race.js'
+const samples = [
+  'x',
+  'z',
+  'heading',
+  'pitch',
+  'roll',
+  'steer',
+  'speed',
+  'wheelAngle',
+]
+function snapshot(r) {
+  for (const key of samples) r.previous[key] = r[key]
+}
+export function sampleDrive(r, out) {
+  Object.assign(out, r)
+  if (r.state === 'running')
+    for (const key of samples)
+      out[key] =
+        r.previous[key] + (r[key] - r.previous[key]) * (r.accumulator / step)
+  return out
+}
+export function freshDrive(saved) {
+  const r = {
+    ...vehicle(),
+    roam: true,
+    x: 2.35,
+    z: 0,
+    heading: 0.153,
+    yawRate: 0,
+    fuel: 100,
+    damage: 0,
+    state: 'ready',
+    previous: {},
+    accumulator: 0,
+    s: 0,
+    query: featureCache(),
+    waypoint: null,
+  }
+  if (
+    saved?.version === 1 &&
+    ['x', 'z', 'heading', 's', 'fuel', 'damage'].every((k) =>
+      Number.isFinite(saved[k]),
+    ) &&
+    saved.damage >= 0 &&
+    saved.damage <= 100 &&
+    saved.fuel >= 0 &&
+    saved.fuel <= 100
+  ) {
+    for (const k of ['x', 'z', 'heading', 's', 'fuel', 'damage'])
+      r[k] = saved[k]
+  }
+  snapshot(r)
+  return r
+}
+export function saveDrive(r) {
+  const { x, z, heading, s, fuel, damage } = r
+  return { version: 1, x, z, heading, s, fuel, damage }
+}
+export function service(r, action) {
+  r.cruise = null
+  if (action === 'repair') {
+    r.damage = 0
+    return 'Repairs complete'
+  }
+  if (action === 'fuel') {
+    r.fuel = 100
+    return 'Fuel tank filled'
+  }
+  const depot = nearestStation(r.x, r.z)
+  if (action === 'route') {
+    r.waypoint = { x: depot.x - 21, z: depot.z }
+    return 'Fuel stop marked'
+  }
+  let target = onRoad(r.x, r.z)
+  if (action === 'garage') {
+    target = onRoad(depot.x - 21, depot.z)
+    r.fuel = 100
+    r.damage = 0
+    r.waypoint = null
+  }
+  if (action === 'home') target = { x: 2.35, z: 0, heading: 0.153 }
+  Object.assign(r, vehicle(), target, { yawRate: 0, accumulator: 0 })
+  snapshot(r)
+  return action === 'garage'
+    ? 'Serviced at the garage'
+    : action === 'home'
+      ? 'Back at Cedar Vale'
+      : 'Towed to the road'
+}
+export function cruise(r) {
+  if (r.cruise) {
+    r.cruise = null
+    return 'Cruise off'
+  }
+  const { u, v, d } = roads(r.x, r.z)
+  if (d > 5.5) return 'Return to asphalt to cruise'
+  if (!r.fuel || r.damage >= 100) return 'Open services to get moving'
+  const vertical = Math.abs(u) < Math.abs(v)
+  const lane = vertical ? r.x - north(r.z) : r.z - east(r.x)
+  const direction = vertical ? -Math.cos(r.heading) : Math.sin(r.heading)
+  r.cruise = {
+    vertical,
+    base: Math.round(lane / spacing) * spacing,
+    sign: direction >= 0 ? 1 : -1,
+  }
+  return 'Cruise on · Steer or brake to cancel'
+}
+function pilot(r, keys) {
+  if (!r.cruise) return keys
+  if (
+    keys.left ||
+    keys.right ||
+    keys.brake ||
+    keys.handbrake ||
+    r.impact ||
+    r.fuel <= 0 ||
+    r.damage >= 100
+  ) {
+    r.cruise = null
+    return keys
+  }
+  const { vertical, base, sign } = r.cruise
+  const look = Math.max(8, Math.abs(r.speed) * 0.78)
+  const x = vertical
+    ? base + north(r.z + look * sign) - sign * 1.45
+    : r.x + look * sign
+  const z = vertical ? r.z + look * sign : base + east(x) + sign * 1.45
+  const error = Math.atan2(x - r.x, r.z - z) - r.heading
+  const steer = Math.max(
+    -1,
+    Math.min(
+      1,
+      Math.atan2(Math.sin(error), Math.cos(error)) * 0.64 - r.yawRate * 0.075,
+    ),
+  )
+  return {
+    ...keys,
+    manual: false,
+    sensitivity: 1,
+    gas: Math.max(0.001, Math.min(1, (21 - r.speed) * 0.3)),
+    brake: r.speed > 23 ? 0.15 : 0,
+    left: Math.max(-steer, 0),
+    right: Math.max(steer, 0),
+  }
+}
+function collision(r) {
+  let hit = false
+  nearby(r.x, r.z, r.query, 13, (item) => {
+    const x = r.x - item.x,
+      z = r.z - item.z
+    if (item.kind === 'house' || item.kind === 'station') {
+      const w = item.kind === 'house' ? 4.9 * item.size : 6.8
+      const d = item.kind === 'house' ? 4.2 * item.size : 5.8
+      if (Math.abs(x) < w + 1.65 && Math.abs(z) < d + 1.65) hit = true
+    } else if (x * x + z * z < (item.r + 1.55) ** 2) hit = true
+  })
+  return hit
+}
+function tick(r, keys) {
+  keys = pilot(r, keys)
+  snapshot(r)
+  const surface = roads(r.x, r.z)
+  const rough = surface.d > 5.6
+  const dir = Math.sin(r.heading),
+    forward = Math.cos(r.heading)
+  const probe = (s, side) => ({
+    y: height(
+      r.x + dir * (s - r.s) + forward * side,
+      r.z - forward * (s - r.s) + dir * side,
+    ),
+    curve: 0,
+  })
+  const power = r.fuel <= 0 || r.damage >= 100 ? 0 : 1 - r.damage * 0.006
+  const travel = integrate(
+    r,
+    { ...keys, grip: rough ? 0.62 : 1, resistance: rough ? 19 : 0, power },
+    probe,
+    step,
+  )
+  const side = r.slip * step
+  r.x += dir * travel + forward * side
+  r.z += -forward * travel + dir * side
+  if (collision(r)) {
+    r.x = r.previous.x
+    r.z = r.previous.z
+    if (!r.impact && Math.abs(r.speed) > 1) {
+      r.damage = Math.min(100, r.damage + Math.abs(r.speed) * 0.87)
+      r.impact = 0.45
+    }
+    r.speed *= -0.12
+    r.slip = 0
+    r.yawRate = 0
+  } else {
+    r.s += Math.abs(travel)
+    r.fuel = Math.max(0, r.fuel - Math.abs(travel) * (rough ? 0.007 : 0.0038))
+  }
+  if (r.waypoint && Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z) < 12)
+    r.waypoint = null
+}
+export function drive(r, keys, dt) {
+  if (r.state === 'ready' && (keys.gas || keys.brake || r.cruise))
+    r.state = 'running'
+  if (r.state !== 'running' || dt <= 0 || !Number.isFinite(dt)) return
+  r.accumulator += Math.min(dt, 4)
+  while (r.accumulator + 1e-12 >= step) {
+    r.accumulator = Math.max(0, r.accumulator - step)
+    tick(r, keys)
+  }
+}

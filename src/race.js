@@ -85,6 +85,7 @@ export function freshRace() {
   const race = {
     ...vehicle(),
     state: 'ready',
+    roam: false,
     time: 45,
     s: 0,
     gate: 0,

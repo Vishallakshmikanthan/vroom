@@ -150,7 +150,9 @@ export function integrate(r, keys, road, dt) {
     dt,
   )
   const ratio = (reverse ? 3.1 : ratios[r.gear - 1]) * finalDrive
-  const power = (torque(r.rpm) * ratio * 0.94 * throttle * clutch) / radius
+  const power =
+    ((torque(r.rpm) * ratio * 0.94 * throttle * clutch) / radius) *
+    (keys.power ?? 1)
   const drive = (reverse ? -1 : 1) * (coupled > redline || pedal ? 0 : power)
   const grade = suspension(r, road, dt)
   const grip = style.grip * clamp(keys.grip ?? 1, 0.15, 1)
@@ -178,7 +180,7 @@ export function integrate(r, keys, road, dt) {
     longitudinal += fx
     lateral += fy
   }
-  const drag = 0.45 * r.speed * speed
+  const drag = (0.45 + (keys.resistance ?? 0)) * r.speed * speed
   const rolling = 190 + (throttle ? 0 : 920 + Math.min(speed, 24) * 62)
 
   let next = r.speed + dt * ((longitudinal - drag) / mass - grade * gravity)
@@ -188,6 +190,22 @@ export function integrate(r, keys, road, dt) {
   next = clamp(next, -10, 56)
   r.accel = (next - r.speed) / dt
   r.speed = next
+  if (r.roam) {
+    // Bicycle steering in world space, bounded by available lateral grip.
+    const turnRate = (Math.tan(steeringAngle) * next) / 2.89
+    const maxRate = Math.min(
+      1.65,
+      (grip * gravity * 1.55) / Math.max(5, Math.abs(next)),
+    )
+    const target = clamp(turnRate, -maxRate, maxRate) * (1 + hand * 0.46)
+    r.yawRate = damp(r.yawRate, target, hand ? 3.4 : 8.5, dt)
+    r.heading += r.yawRate * dt
+    r.lateral = r.yawRate * next
+    r.slip += dt * (lateral / mass - r.lateral - r.slip * (hand ? 0.65 : 3.5))
+    r.slip = clamp(r.slip, -Math.abs(next) * 0.48, Math.abs(next) * 0.48)
+    r.wheelAngle += (next * dt) / radius
+    return next * dt
+  }
   // Steering assist supplies part of the road-following acceleration. Drivers
   // must still counter the outward component, particularly on hairpins.
   const outward = curve * speed * speed * (1 - style.assist)
