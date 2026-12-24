@@ -7,38 +7,7 @@ import { damp } from './vehicle.js'
 import { flatbed } from './flatbed.js'
 import { street } from './street.js'
 import { highway } from './network.js'
-function alpineSky(scene) {
-  const texture = new T.TextureLoader().load(
-    import.meta.env.BASE_URL + 'alps.webp',
-  )
-  texture.colorSpace = T.SRGBColorSpace
-  texture.wrapS = T.MirroredRepeatWrapping
-  const sky = mesh(
-    scene,
-    new T.SphereGeometry(750, 56, 32),
-    new T.ShaderMaterial({
-      side: T.BackSide,
-      depthWrite: false,
-      uniforms: { alps: { value: texture } },
-      vertexShader: `varying vec3 dir;
- void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `uniform sampler2D alps;
- varying vec3 dir;
- void main(){
- vec3 ray=normalize(dir);
- float az=atan(ray.x,-ray.z),e=asin(ray.y);
- vec3 col=texture2D(alps,vec2(.44+az*.31831,.134+e*1.29)).rgb;
- float d=length(vec2(az+.35,e-.16));
- col+=vec3(1.,.51,.13)*(.33*exp(-4.*d)+1.4*exp(-17.*d)+3.*(1.-smoothstep(.029,.031,d)));
- col=mix(col,vec3(.43,.55,.71),1.-smoothstep(-.11,.025,e));
- gl_FragColor=vec4(col,1.);
- #include <colorspace_fragment>
- }`,
-    }),
-  )
-  sky.renderOrder = 10
-  return sky
-}
+import { atmosphere } from './sky.js'
 function groundMaterial() {
   const grain = paint(512, 512, (c, w, h) => {
     const r = rng(432)
@@ -194,8 +163,14 @@ function kit() {
     c.fillText('FUEL  +  FIX', 256, 87)
   })
   return {
-    pane: [new T.BoxGeometry(), lit(0xffffff, { map: windows })],
-    facade: [new T.BoxGeometry(), lit(0xffffff, { map: facade })],
+    pane: [
+      new T.BoxGeometry(),
+      lit(0xffffff, { map: windows, emissiveMap: windows }),
+    ],
+    facade: [
+      new T.BoxGeometry(),
+      lit(0xffffff, { map: facade, emissiveMap: facade }),
+    ],
     box: [new T.BoxGeometry(), lit(0xffffff)],
     light: [new T.BoxGeometry(), flat(0xffffff)],
     pine: [trees(), lit(0xffffff, { vertexColors: true, side: T.DoubleSide })],
@@ -466,7 +441,7 @@ function props(group, assets, items, i, j) {
 export function landscape(renderer) {
   const scene = new T.Scene()
   scene.fog = new T.FogExp2(0xadc4dc, 0.00485)
-  const sky = alpineSky(scene)
+  const ambient = new T.HemisphereLight(0xc4ddff, 0x88745e, 1.58)
   const sun = new T.DirectionalLight(0xffdcaa, 2.55)
   sun.castShadow = true
   sun.shadow.mapSize.set(1536, 1536)
@@ -481,7 +456,8 @@ export function landscape(renderer) {
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00024
   sun.shadow.normalBias = 0.05
-  scene.add(sun, sun.target, new T.HemisphereLight(0xc4ddff, 0x88745e, 1.58))
+  scene.add(sun, sun.target, ambient)
+  const sky = atmosphere(scene, sun, ambient)
   const { car, update } = sportsCar(scene)
   car.traverse((o) => {
     if (o.isMesh && !o.material.transparent) o.castShadow = true
@@ -625,7 +601,9 @@ export function landscape(renderer) {
         car.rotation.set(r.tow.truck.grade, -r.tow.truck.heading, 0, 'YXZ')
     }
     recovery(r.tow, camera)
-    sky.position.copy(camera.position)
+    const day = sky(r.climate, camera, keys.reduced)
+    assets.pane[1].emissive.set(0xffc882).multiplyScalar((1 - day) * 1.25)
+    assets.facade[1].emissive.set(0xffcb99).multiplyScalar((1 - day) * 0.68)
     renderer.render(scene, camera)
   }
 }

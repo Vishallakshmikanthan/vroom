@@ -1143,3 +1143,46 @@ body:not(.roaming) #event {
   border: 1px solid #374858;
   font: 600 13px Barlow;
 }
+
+.weather {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.weather label {
+  display: grid;
+  gap: 4px;
+  font: 600 11px Barlow;
+  letter-spacing: 0.09em;
+  color: #98b6c8;
+  text-transform: uppercase;
+  flex: 1;
+}
+.weather select {
+  font: 600 13px Barlow;
+  padding: 6px 2px;
+  color: white;
+  background: #13263a;
+  border: 1px solid #374858;
+}
+#conditions {
+  color: var(--a);
+}
+@media (max-height: 540px) {
+  .weather {
+    margin: 4px 0;
+  }
+  .weather select {
+    font-size: 11px;
+    padding: 2px;
+  }
+}
+@media (max-width: 650px) {
+  #trip {
+    flex-wrap: wrap;
+    max-width: 88vw;
+  }
+  #conditions {
+    letter-spacing: 0;
+  }
+}

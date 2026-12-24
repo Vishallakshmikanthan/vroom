@@ -73,8 +73,8 @@
         </button>
       </div>
       <div class="openRoad" id="trip">
-        <span id="journey"></span><span id="tank"></span
-        ><span id="health"></span>
+        <span id="conditions"></span><span id="journey"></span
+        ><span id="tank"></span><span id="health"></span>
       </div>
       <div id="notice" hidden></div>
       <div id="route">
@@ -220,6 +220,34 @@
         <div class="options">
           <h2>Roadside services</h2>
           <p id="report"></p>
+          <div class="weather">
+            <label
+              >Weather<select id="weather">
+                <option>Dynamic</option>
+                <option>Clear</option>
+                <option>Overcast</option>
+                <option>Rain</option>
+                <option>Mist</option>
+                <option>Storm</option>
+              </select></label
+            >
+            <label
+              >Time<select id="hour">
+                <option value="">Now</option>
+                <option value="6.7">Dawn</option>
+                <option value="12">Noon</option>
+                <option value="17.5">Sunset</option>
+                <option value="23">Night</option>
+              </select></label
+            >
+            <label
+              >Clock<select id="clockRate">
+                <option value="1">Normal</option>
+                <option value="4">Fast</option>
+                <option value="0">Hold</option>
+              </select></label
+            >
+          </div>
           <button data-service="tow">Call a flatbed</button>
           <button data-service="repair">Mobile repair</button>
           <button data-service="fuel">Fuel delivery</button>

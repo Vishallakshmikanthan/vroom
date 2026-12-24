@@ -4,7 +4,11 @@ import { flat, lit, mesh, strip, box, paint, glow } from './art.js'
 function finishPaint(glass = false) {
   // A gloss coat reflecting a strip of sky, the horizon and passing lamps.
   return new T.ShaderMaterial({
-    uniforms: { glass: { value: glass }, s: { value: 0 } },
+    uniforms: {
+      brightness: { value: 1 },
+      glass: { value: glass },
+      s: { value: 0 },
+    },
     vertexShader: `
  varying vec3 n,v;
  void main(){
@@ -16,7 +20,7 @@ function finishPaint(glass = false) {
     fragmentShader: `
  varying vec3 n,v;
  uniform bool glass;
- uniform float s;
+ uniform float s,brightness;
  void main(){
  vec3 N=normalize(n),V=normalize(v);
  N=faceforward(N,-V,N);
@@ -33,7 +37,7 @@ function finishPaint(glass = false) {
  vec3 direction=normalize(vec3(3.5,6.,lamp));
  col+=vec3(1.,.83,.58)*pow(max(0.,dot(R,direction)),80.);
  col+=vec3(.76,.85,1.)*pow(max(0.,dot(R,normalize(vec3(-5.,6.,-3.)))),42.);
- gl_FragColor=vec4(col,1.);
+ gl_FragColor=vec4(col*brightness,1.);
  }`,
   })
 }
@@ -379,6 +383,16 @@ export function sportsCar(scene) {
   return {
     car,
     update(r, braking) {
+      body.uniforms.brightness.value = glass.uniforms.brightness.value =
+        r.climate?.hour !== undefined
+          ? 0.42 +
+            0.58 *
+              T.MathUtils.smoothstep(
+                Math.sin(((r.climate.hour - 6) * Math.PI) / 12),
+                -0.16,
+                0.16,
+              )
+          : 1
       body.uniforms.s.value = glass.uniforms.s.value = r.s
       wheels.forEach((wheel, i) => {
         const w = r.suspension[i]

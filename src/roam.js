@@ -11,6 +11,7 @@ import {
 } from './valley.js'
 import { traffic, trafficState, trafficContact } from './traffic.js'
 import { dispatch, moveTow } from './recovery.js'
+import { climate, forecast } from './climate.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -37,6 +38,7 @@ export function freshDrive(saved) {
   const r = {
     ...vehicle(),
     ...trafficState(),
+    climate: climate(saved),
     roam: true,
     x: 2.35,
     z: 0,
@@ -69,7 +71,17 @@ export function freshDrive(saved) {
 }
 export function saveDrive(r) {
   const { x, z, heading, s, fuel, damage } = r
-  return { version: 1, x, z, heading, s, fuel, damage }
+  const { elapsed, hour, preset, rate } = r.climate
+  return {
+    version: 1,
+    x,
+    z,
+    heading,
+    s,
+    fuel,
+    damage,
+    climate: { elapsed, hour, preset, rate },
+  }
 }
 export function service(r, action) {
   r.cruise = null
@@ -213,7 +225,9 @@ function tick(r, keys) {
     r,
     {
       ...keys,
-      grip: rough ? 0.62 : surface.dirt && surface.primary > 5.6 ? 0.79 : 1,
+      grip:
+        (rough ? 0.62 : surface.dirt && surface.primary > 5.6 ? 0.79 : 1) *
+        (1 - r.climate.wet * 0.17),
       resistance: rough ? 19 : 0,
       power,
     },
@@ -253,6 +267,7 @@ export function drive(r, keys, dt) {
   r.accumulator += Math.min(dt, 4)
   while (r.accumulator + 1e-12 >= step) {
     r.accumulator = Math.max(0, r.accumulator - step)
+    forecast(r.climate, step)
     traffic(r, step)
     if (r.tow) {
       snapshot(r)

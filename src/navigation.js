@@ -136,6 +136,15 @@ function drawMap(r, large) {
   }
 }
 export function showMap(r) {
+  const c = r.climate
+  $('weather').value = c.preset
+  $('weather').onchange = (e) => (c.preset = e.target.value)
+  $('hour').value = ''
+  $('hour').onchange = (e) => {
+    if (e.target.value) c.hour = +e.target.value
+  }
+  $('clockRate').value = c.rate
+  $('clockRate').onchange = (e) => (c.rate = +e.target.value)
   $('mapScale').onchange = () => {
     extent = Number($('mapScale').value)
     draw()
@@ -182,6 +191,10 @@ export function driveHUD(r, force) {
       ? 'Cruising'
       : 'Cruise'
   $('district').textContent = district(r.x, r.z)
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0')
+  const c = r.climate
+  $('conditions').textContent =
+    pad(c.hour) + ':' + pad((c.hour * 60) % 60) + '  ·  ' + (c.name ?? 'Clear')
   $('journey').textContent = (r.s / 1000).toFixed(1) + ' KM'
   $('tank').textContent = 'Fuel ' + Math.ceil(r.fuel) + '%'
   $('health').textContent = 'Damage ' + Math.floor(r.damage) + '%'
