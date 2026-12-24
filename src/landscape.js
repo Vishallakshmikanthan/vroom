@@ -12,6 +12,7 @@ import { highway } from './network.js'
 import { effects } from './effects.js'
 import { orchard } from './orchard.js'
 import { marker } from './markers.js'
+import { interceptors } from './interceptors.js'
 import { tracers } from './tracers.js'
 import { debris } from './debris.js'
 import { atmosphere } from './sky.js'
@@ -574,6 +575,7 @@ export function landscape(renderer) {
   const pool = motorPool(scene),
     fragments = debris(scene),
     shots = tracers(scene),
+    responders = interceptors(scene),
     mark = marker(scene)
   const actors = street(scene),
     recovery = flatbed(scene)
@@ -629,7 +631,7 @@ export function landscape(renderer) {
   }
   return (r, keys, t, dt, camera) => {
     stream(r)
-    actors(r)
+    actors(r, keys.rear)
     fragments(r, keys.reduced)
     shots(r, keys.reduced)
     mark(r)
@@ -769,6 +771,7 @@ export function landscape(renderer) {
         Math.exp(-r.impactFx.age * 6) *
         r.impactFx.strength *
         0.23
+    responders(r, camera, keys.reduced)
     recovery(r.tow, camera)
     const day = sky(r.climate, camera, keys.reduced)
     assets.pane[1].emissive.set(0xffc882).multiplyScalar((1 - day) * 1.25)

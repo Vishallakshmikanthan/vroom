@@ -8,7 +8,7 @@ import { fleet } from './fleet.js'
 import { height } from './valley.js'
 import { sportsCar } from './car.js'
 
-function build(scene, spec) {
+export function build(scene, spec) {
   const { id, kind, color, scale } = spec
   const car = new T.Group()
   scene.add(car)

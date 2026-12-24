@@ -68,7 +68,7 @@ export function badge(
     c.font = 'italic 900 73px Arial'
     c.fillText(text, 192, 74, 356)
   })
-  mesh(
+  return mesh(
     group,
     new T.PlaneGeometry(width, height),
     flat(0xffffff, { map: texture }),

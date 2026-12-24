@@ -1490,3 +1490,69 @@ body:not(.roaming) #event {
     top: 152px;
   }
 }
+#wanted {
+  position: absolute;
+  left: 50%;
+  top: var(--edge);
+  transform: translateX(-50%);
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+  background: linear-gradient(110deg, #511733de, #0c1634e6 49%, #143f79db);
+  border-radius: 6px;
+  overflow: hidden;
+  width: 188px;
+  padding: 6px 0 9px;
+  color: #ffcf73;
+  box-shadow: inset 0 0 0 1px #ffffff40;
+  backdrop-filter: blur(9px);
+}
+#wanted[hidden],
+.roaming #wanted:not([hidden]) + #event {
+  display: none;
+}
+#stars {
+  font: bold 20px/1.1 Arial;
+  letter-spacing: 5px;
+  padding-left: 5px;
+}
+#chase {
+  font: 800 11px Barlow;
+  text-transform: uppercase;
+  color: white;
+  letter-spacing: 0.14em;
+}
+#chaseProgress {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+}
+#wanted[data-state='arrest'] {
+  color: #ff6477;
+}
+#wanted[data-state='escape'] {
+  color: #63faff;
+}
+@media (max-width: 900px), (max-height: 540px) {
+  #wanted {
+    width: 141px;
+    padding: 4px 0 6px;
+  }
+  #stars {
+    font-size: 16px;
+  }
+  #chase {
+    font-size: 9px;
+  }
+}
+@media (orientation: portrait) and (max-width: 740px) {
+  #wanted {
+    left: auto;
+    right: 14px;
+    top: 106px;
+    transform: none;
+  }
+}

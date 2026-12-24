@@ -11,6 +11,7 @@ import {
 import { jobs } from './jobs.js'
 import { fleet } from './fleet.js'
 import { regionsNear } from './network.js'
+import { arrestTime, escapeTime } from './pursuit.js'
 import { weapon } from './combat.js'
 const $ = (id) => document.getElementById(id)
 const tint = '#63fbff'
@@ -118,6 +119,17 @@ function drawMap(r, large) {
   if (range < 900)
     for (const a of r.actors)
       if (!a.walk) point(c, a.x, a.z, large ? 6 : 3.2, '#ffc077')
+  for (const u of r.combat.units) {
+    const size = (large ? 15 : 6) / Math.min(scale, 1)
+    point(c, u.x, u.z, size, '#fff')
+    point(
+      c,
+      u.x,
+      u.z,
+      size * 0.75,
+      u.stun ? '#11abbe' : u.air ? '#3074ff' : '#fe3554',
+    )
+  }
   if (r.waypoint) {
     const { x, z } = r.waypoint
     c.strokeStyle = '#ffc16b'
@@ -200,6 +212,38 @@ export function driveHUD(r, force) {
   lastX = r.x
   lastZ = r.z
   drawMap(r, false)
+  const pursuit = r.combat
+  $('wanted').hidden = !pursuit.level
+  if (pursuit.level) {
+    const stopped = pursuit.arrest > 0
+    const losing = pursuit.unseen > 0.5
+    const total = stopped ? arrestTime : escapeTime(pursuit)
+    const left = total - (stopped ? pursuit.arrest : pursuit.unseen)
+    $('stars').textContent =
+      '★'.repeat(pursuit.level) + '☆'.repeat(5 - pursuit.level)
+    $('stars').setAttribute(
+      'aria-label',
+      'Wanted level ' + pursuit.level + ' of 5',
+    )
+    $('chase').textContent = stopped
+      ? 'Busted in ' + left.toFixed(1) + 's'
+      : losing
+        ? 'Escape in ' + Math.ceil(left) + 's'
+        : 'Wanted · ' + pursuit.units.length + ' in pursuit'
+    $('wanted').dataset.state = stopped
+      ? 'arrest'
+      : losing
+        ? 'escape'
+        : 'active'
+    $('chaseProgress').style.transform =
+      'scaleX(' +
+      (stopped
+        ? 1 - left / total
+        : losing
+          ? left / total
+          : pursuit.heat / 100) +
+      ')'
+  }
   $('weapon').textContent = weapon(r).name
   $('emp').textContent =
     r.combat.emp > 0 ? Math.ceil(r.combat.emp) + 's' : 'EMP'
@@ -262,6 +306,10 @@ export function driveHUD(r, force) {
     warning.dataset.warning = 'true'
   } else if (r.tow) {
     warning.textContent = r.tow.phase
+    warning.hidden = false
+    warning.dataset.warning = 'true'
+  } else if (r.combat.level && (r.damage >= 100 || r.fuel === 0)) {
+    warning.textContent = 'Tow to surrender'
     warning.hidden = false
     warning.dataset.warning = 'true'
   } else if (r.damage >= 100 || r.fuel === 0) {

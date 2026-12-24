@@ -84,13 +84,14 @@ export function street(scene) {
     for (const [k, geos] of Object.entries(chunks))
       batch(id + k, mergeGeometries(geos), materials[k] ?? solid, 24)
   }
-  return (r) => {
+  return (r, rear) => {
     for (const obj of Object.values(batches)) obj.count = 0
     const forwardX = Math.sin(r.heading),
       forwardZ = -Math.cos(r.heading)
     for (const a of r.actors) {
       const { x, z, heading, id } = a
-      if (!r.tow && (x - r.x) * forwardX + (z - r.z) * forwardZ < -28) continue
+      if (!rear && !r.tow && (x - r.x) * forwardX + (z - r.z) * forwardZ < -28)
+        continue
       if ((x - r.x) ** 2 + (z - r.z) ** 2 > (a.walk ? 150 : 285) ** 2) continue
       const dx = Math.sin(heading),
         dz = -Math.cos(heading)
