@@ -1,5 +1,5 @@
 import { clamp, damp, vehicle } from './vehicle.js'
-import { roads, onRoad, regionsNear } from './network.js'
+import { onRoad, regionsNear } from './network.js'
 import { height, depth, nearby } from './valley.js'
 import { trafficState } from './traffic.js'
 

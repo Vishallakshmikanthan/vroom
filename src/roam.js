@@ -134,6 +134,7 @@ export function service(r, action) {
     snapshot(r)
     return result
   }
+  if (action === 'foot' && r.clearance > 0.08) return 'Wait until you land'
   if (action === 'foot' || action.startsWith('pick/')) {
     const result = action === 'foot' ? onFoot(r) : choose(r, action.slice(5))
     snapshot(r)
@@ -206,7 +207,7 @@ export function cruise(r) {
     return 'Cruise off'
   }
   const { u, v, primary: d, col, row } = roads(r.x, r.z)
-  if (d > 5.5) return 'Return to asphalt to cruise'
+  if (d > 5.5) return 'Cruise follows the main roads'
   if (!r.fuel || r.damage >= 100) return 'Open services to get moving'
   const vertical = Math.abs(u) < Math.abs(v)
 
@@ -312,8 +313,16 @@ function tick(r, keys) {
   keys = pilot(r, keys)
   snapshot(r)
   const spec = fleet[r.model]
-  if (r.walking || ['air', 'boat'].includes(spec.kind))
-    return specialMotion(r, keys, spec, step, collision)
+  if (r.walking || ['air', 'boat'].includes(spec.kind)) {
+    specialMotion(r, keys, spec, step, collision)
+    if (
+      !r.job &&
+      r.waypoint &&
+      Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z) < 10
+    )
+      r.waypoint = null
+    return
+  }
   const surface = roads(r.x, r.z)
   const rough =
     surface.d > 5.6 && !(Math.abs(r.x - 432) < 31 && Math.abs(r.z - 247) < 106)

@@ -332,12 +332,13 @@ function frame(now) {
     ignition()
   if (r.roam) {
     drive(r, keys, dt)
-    if (now - saveTime > 5000 && r.state === 'running') {
+    if (now - saveTime > 5000 && r.state === 'running' && !r.tow) {
       save()
       saveTime = now
     }
   } else advance(r, keys, dt)
   if (r.state === 'running' && !r.tow && !r.walking) {
+    if (engine.paused && !settings.muted && (keys.gas || keys.brake)) ignition()
     engine.volume = (r.gear < 0 ? keys.brake : keys.gas) ? 0.53 : 0.27
     engine.playbackRate = 0.52 + r.rpm / 5900
   } else engine.pause()

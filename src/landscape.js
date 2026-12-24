@@ -584,11 +584,25 @@ export function landscape(renderer) {
     lean = 0,
     zoom = 0,
     clearance = 12
+  let queue = []
+  function buildTile(r, [i, j]) {
+    const key = i + ',' + j
+    const group = new T.Group()
+    group.userData = { i, j }
+    group.add(land(i, j, ground))
+    props(group, assets, r.query(i, j), i, j)
+    scene.add(group)
+    tiles.set(key, group)
+  }
   function stream(r) {
     const cx = Math.floor(r.x / tileSize),
       cz = Math.floor(r.z / tileSize)
     const current = cx + ',' + cz
-    if (current === lastTile) return
+    if (current === lastTile) {
+      if (queue.length) buildTile(r, queue.shift())
+      return
+    }
+    queue = []
     lastTile = current
     for (const [key, group] of tiles) {
       if (
@@ -607,12 +621,8 @@ export function landscape(renderer) {
       for (let j = cz - 3; j <= cz + 3; j++) {
         const key = i + ',' + j
         if (tiles.has(key)) continue
-        const group = new T.Group()
-        group.userData = { i, j }
-        group.add(land(i, j, ground))
-        props(group, assets, r.query(i, j), i, j)
-        scene.add(group)
-        tiles.set(key, group)
+        if (Math.abs(i - cx) <= 2 && Math.abs(j - cz) <= 2) buildTile(r, [i, j])
+        else queue.push([i, j])
       }
   }
   return (r, keys, t, dt, camera) => {

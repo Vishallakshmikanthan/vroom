@@ -183,7 +183,7 @@ export function showMap(r) {
     draw()
   }
   draw()
-  $('dispatch').showModal()
+  if (!$('dispatch').open) $('dispatch').showModal()
 }
 let last = -1,
   lastX = 0,

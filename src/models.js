@@ -3,7 +3,7 @@ import { enamel, rounded, tube, shell, badge, coachwork } from './coachwork.js'
 import * as T from 'three'
 import { mesh, box, flat, glow } from './art.js'
 import { fleet } from './fleet.js'
-import { height, depth } from './valley.js'
+import { height } from './valley.js'
 import { sportsCar } from './car.js'
 
 function build(scene, spec) {

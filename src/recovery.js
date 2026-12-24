@@ -95,6 +95,7 @@ export function dispatch(r, garage) {
     truck: {},
     lift: 0,
   }
+  r.clearance = r.flight = r.liftSpeed = r.compression = r.springSpeed = 0
   r.state = 'running'
   r.speed = r.yawRate = r.slip = 0
   moveTow(r, 0)
