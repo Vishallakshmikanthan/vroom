@@ -6,25 +6,25 @@ function map(s){
  c.setTransform(2,0,0,2,0,0)
  c.clearRect(0,0,220,168)
  const p=road(s)
- const angle=p.heading+.28
+ const angle=p.heading-.13
  function xy(d){
  const q=road(d)
- return [97+((q.x-p.x)*Math.cos(angle)+(q.z-p.z)*Math.sin(angle))*.44,127+((q.z-p.z)*Math.cos(angle)-(q.x-p.x)*Math.sin(angle))*.44]
+ return [87+((q.x-p.x)*Math.cos(angle)+(q.z-p.z)*Math.sin(angle))*.33,128+((q.z-p.z)*Math.cos(angle)-(q.x-p.x)*Math.sin(angle))*.33]
  }
  const gradient=c.createRadialGradient(105,95,27,105,95,95)
  gradient.addColorStop(0,'#ffffffde');gradient.addColorStop(.74,'#ffffff92');gradient.addColorStop(1,'#ffffff00')
  c.lineCap='round'
  c.beginPath()
  for(let d=Math.max(-40,s-90);d<=Math.min(s+390,finish);d+=3)c.lineTo(...xy(d))
- c.lineWidth=8;c.strokeStyle='#040b19a6';c.stroke()
+ c.lineWidth=8;c.strokeStyle='#040b1940';c.stroke()
  c.lineWidth=3.8;c.strokeStyle=gradient;c.stroke()
  for(const gate of [...gates,finish]){
- if(gate<s||gate>s+370)continue
+ if(gate<s+50||gate>s+370)continue
  const [x,y]=xy(gate)
  c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle=cyan;c.shadowColor=cyan;c.shadowBlur=18;c.fillRect(-5,-5,10,10);c.fillStyle='#062b3d';c.fillRect(-2.5,-2.5,5,5);c.restore()
  }
  c.save()
- c.translate(...xy(s));c.rotate(-.28)
+ c.translate(...xy(s));c.rotate(.13)
  c.beginPath();c.moveTo(0,-11);c.lineTo(8,9);c.lineTo(0,5);c.lineTo(-8,9);c.closePath()
  c.shadowBlur=14;c.shadowColor=cyan;c.lineWidth=3;c.strokeStyle='#051327';c.stroke();c.fillStyle=cyan;c.fill();c.restore()
 }
@@ -40,7 +40,10 @@ function clock(t){
  const cs=Math.ceil(t*100)
  return [pad(Math.floor(cs/6000))+':'+pad(Math.floor(cs/100)%60),'.'+pad(cs%100)]
 }
+let lastState, lastMap=-1
 export function renderHUD(r){
+ if(r.state===lastState&&r.state!=='running')return
+ lastState=r.state
  const [secs,frac]=clock(r.time)
  $('time').textContent=secs;$('ms').textContent=frac
  $('time').classList.toggle('danger',r.time<10)
@@ -55,7 +58,7 @@ export function renderHUD(r){
  }
  $('bonus').style.opacity=clamp(r.bonus*2,0,1)
  $('prompt').hidden=r.state!=='ready'
- map(r.s)
+ if(Math.abs(r.s-lastMap)>.15){map(r.s);lastMap=r.s}
  const paused=r.state==='paused',done=r.state==='finished'
  $('menu').hidden=['ready','running'].includes(r.state)
  if(!$('menu').hidden){
