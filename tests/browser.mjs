@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright-core'
+import {preview} from 'vite'
+import {advance,freshRace,road} from '../src/race.js'
+
+const server=await preview({preview:{host:'127.0.0.1',port:4182}})
+const browser=await chromium.launch({channel:process.env.BROWSER || 'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:640,height:360},hasTouch:true})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(String(e)))
+ page.on('console',e=>{if(e.type()==='error') errors.push(e.text())})
+ page.on('response',res=>{if(res.status()>=400) errors.push(res.url())})
+ // Drive real animation frames with an explicit clock, leaving game logic intact.
+ await page.addInitScript(()=>{
+ let frames=[],time
+ window.requestAnimationFrame=fn=>frames.push(fn)
+ window.step=ms=>{
+ time=(time??performance.now())+ms
+ const pending=frames
+ frames=[]
+ pending.forEach(fn=>fn(time))
+ }
+ })
+ await page.goto(server.resolvedUrls.local[0])
+ const step=ms=>page.evaluate(ms=>window.step(ms),ms)
+ const read=id=>page.locator('#'+id).textContent()
+ const click=id=>page.locator('#'+id).evaluate(b=>b.click())
+ await step(0)
+ assert.equal(await read('time'),'00:45')
+ await page.keyboard.down('ArrowUp')
+ await step(3000)
+ assert.equal(await read('count'),'1')
+ assert.equal(await read('time'),'00:52')
+ await page.keyboard.up('ArrowUp')
+ await page.keyboard.press('Escape')
+ await step(20000)
+ assert.equal(await read('title'),'Paused')
+ assert.equal(await read('time'),'00:52')
+ await click('resume')
+ await step(54000)
+ assert.equal(await read('title'),'Game Over')
+ await click('restart')
+ await step(1)
+ assert.equal(await read('speed'),'000')
+ console.log('PASS checkpoint, pause, timeout, restart')
+
+ await page.setViewportSize({width:390,height:844})
+ await step(1)
+ const session=await page.context().newCDPSession(page)
+ const touch=async (type,...buttons)=>{
+ const touchPoints=await Promise.all(buttons.map(async (key,id)=>{
+ const {x,y,width,height}=await page.locator('[data-key='+key+']').boundingBox()
+ return {x:x+width/2,y:y+height/2,id}
+ }))
+ await session.send('Input.dispatchTouchEvent',{type,touchPoints})
+ }
+ await touch('touchStart','gas','left')
+ await step(1500)
+ assert.ok(Number(await read('speed'))>0)
+ await touch('touchEnd')
+ await touch('touchStart','brake')
+ await step(1500)
+ assert.equal(await read('speed'),'000')
+ await touch('touchEnd')
+ console.log('PASS portrait multi-touch throttle and braking')
+ await click('pause');await step(10);await click('restart')
+ await page.setViewportSize({width:640,height:360});await step(10)
+ await page.keyboard.down('w')
+ const prediction=freshRace()
+ const dt=.65
+ for(let i=0;i<170;i++){
+ const r=prediction
+ const demand=road(r.s+dt*r.speed*.6).curve*r.speed*r.speed*.135-r.offset*1.4-r.slip*.27
+ const code=demand>3?'KeyD':demand< -3?'KeyA':null
+ await page.evaluate(({code,dt})=>{
+ if(code)dispatchEvent(new KeyboardEvent('keydown',{code}))
+ window.step(dt*1000)
+ if(code)dispatchEvent(new KeyboardEvent('keyup',{code}))
+ },{code,dt})
+ advance(r,{gas:true,left:code==='KeyA',right:code==='KeyD'},dt)
+ if(r.state==='finished')break
+ }
+ await page.keyboard.up('w')
+ assert.equal(await read('count'),'6')
+ assert.equal(await read('title'),'Finished')
+ assert.match(await read('result'),/^00:31\.\d+ remaining$/)
+ console.log('PASS full race',await read('result'))
+ await click('restart');await step(1)
+ assert.equal(await read('time'),'00:45')
+ assert.equal(await read('count'),'0')
+ assert.deepEqual(errors,[])
+ console.log('PASS clean restart and no console or network errors')
+}finally{
+ await browser.close()
+ await server.close()
+}
