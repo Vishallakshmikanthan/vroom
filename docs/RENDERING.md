@@ -1,6 +1,12 @@
-# Rendering coverage and fallback matrix
+# Free-drive rendering
 
-The current build uses one WebGL 2 renderer and custom GLSL. Entries below separate visible approximations from the target techniques. The mobile column describes the intended low-cost path. It is not a claim of device validation.
+Simulation uses instanced scenery, painted and glazed vehicle shaders, per-pixel roughness and normal variation over terrain, headlamps, PCF directional shadows and a moving sky. A space-colonisation algorithm grows branches toward seeded crown points. Petals use a backlight approximation for translucency. Buildings use rules for floors, roof styles, facades, awnings and trim.
+
+A screen-space composite reads scene colour and depth. It integrates low mist and headlamp scattering along six points on a view ray, estimates ambient occlusion and bloom from neighbouring pixels and applies ACES filmic tone mapping. It uses a floating-point colour buffer where available. The lake shader intersects a planar water level, offsets screen samples with a refracted ray and combines them with Fresnel sky reflection and procedural caustics. The lake bed, shoreline and collision depth are generated from the same basin data. Screen-edge distortion and missing offscreen reflections are limitations. Scattering, caustics and bloom are approximations.
+
+## Original Midnight Coast audit and proposed techniques
+
+The original racing build uses one WebGL 2 renderer and custom GLSL. Entries below separate visible approximations from the target techniques. The mobile column describes the intended low-cost path. It is not a claim of device validation.
 
 | Requirement | Current coast | High-quality work to validate | Mobile path |
 | --- | --- | --- | --- |

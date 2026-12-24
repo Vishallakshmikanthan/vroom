@@ -27,3 +27,9 @@ These are upstream references checked during Phase 0. Release tags identify cand
 ## Simulation additions
 
 The alpine scene adds an original 215,280-byte ImageGen panorama in WebP. The terrain shader, procedural window and facade atlases, conifers, housing, towers and garages are generated in the browser. No new runtime dependency was introduced.
+
+## Open-world fleet update
+
+The optional cloud module adds the Firebase web SDK. See [Google setup](GOOGLE.md) for the required public web config and deployment steps.
+
+REA inventoried the supplied Android package locally. A separate read of its packaged language table identified reference vehicle categories. The inventory did not establish the game's runtime equations, handling values or service behaviour. Vroom uses its own JavaScript simulation, models, procedural surfaces, world and interface. The package, inventory and local development captures are excluded from the build and repository. The repository previews are screenshots of Vroom.

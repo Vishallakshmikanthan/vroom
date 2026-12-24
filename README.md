@@ -6,11 +6,18 @@
 
 ## Explore
 
-- Press **G** or tap **Cruise** on pavement to follow the current road through intersections. Steer, brake or pull the handbrake to take over. Cruise manages speed and gear shifts. It follows the road ahead independently of map pins.
-- Press **M**, click the minimap or tap **Services** to open the local map. Tap a point for a directional waypoint, then drive there or fast travel to a nearby road. Tap the player arrow to clear the pin.
-- Press **T** or **R** to recover on a nearby road. Services also offers mobile repairs, fuel delivery, a fuel stop locator, garage recovery with a full service and a return to the starting point. Recovery is instant. There is no fee or waiting for a tow truck.
-- Watch fuel and damage. Off-road driving uses more fuel and has less grip. Impacts can disable the engine. Stop within 28 metres of a **Fuel + Fix** garage for automatic refuelling and repair.
-- The browser saves your position, heading, odometer, fuel and damage every five seconds while driving and when leaving. A returning driver starts stationary. **New drive** starts fresh. The last selected mode is remembered.
+- **V · Garage** opens 44 selectable vehicles across Street, Utility, Bikes, Water and Air. Choose a category and model, then press Drive, Launch or Fly. Switching gives you a fresh vehicle.
+- Pick **Downtown**, **Stunt park**, **Downtown taxi**, **Express delivery**, **Valley air rally** or **Cedar slalom** above the garage tabs, then press Start. Timed jobs start when you move. Stop in each taxi or courier marker. Pass through the markers in air and water events. Changing vehicle or travelling elsewhere ends the job.
+- **F** exits a stopped land vehicle. Use the driving controls to walk and turn. Return beside the vehicle and press F again to get in. Garage also has a touch button for this.
+- In aircraft, accelerate to move and climb, brake to descend and use the handbrake to hover. Aircraft have arcade altitude assistance. Boats launch at a nearby lake. Hold the handbrake in the mini submarine to submerge.
+- **G · Cruise** follows the current main road through intersections and adapts to traffic. Steer or brake to take over. Dirt trails and local streets use manual steering.
+- **M · Services** opens the map, roadside assistance, weather and time controls. Map widths range from 840 m to 7.2 km. Tap to set a waypoint or fast travel to pavement. Tap your position to clear it. A full day takes 12 minutes at Normal speed.
+- **T / R** dispatches a flatbed. Watch the recovery or press again to skip. Services offers garage transport, mobile repairs and fuel delivery. Stop within 28 metres of a Fuel + Fix station for automatic service.
+- Collisions can dent body panels and disable the engine. Try the ramps in Stunt park to set a jump record. Use handbrake turns to slide on wet roads.
+
+![Downtown taxi job](docs/downtown.jpg)
+
+Position, vehicle, fuel, damage, clock, job records and longest jump save in the browser. Returning players begin at rest. Google login and cross-device saves are opt-in and need [Firebase setup](docs/GOOGLE.md). **New drive** clears the current drive and its records.
 
 ## Checkpoint Rush
 
@@ -64,4 +71,4 @@ Three.js renders a custom coupe, a sectioned road mesh, moving lights and a shad
 
 The simulation in `src/race.js` runs at 120 Hz and interpolates between poses. The force model in `src/vehicle.js` drives steering, engine RPM, gear changes, wheel load, body roll and collision feedback. Gate and finish times are resolved within each tick.
 
-See [free driving and world streaming](docs/SIMULATION.md), the [architecture and roadmap](docs/ARCHITECTURE.md), [coastal driving model](docs/DRIVING.md), [asset and dependency review](docs/ASSETS.md), [rendering coverage](docs/RENDERING.md) and [benchmarks](docs/VALIDATION.md). AI traffic, additional climates and offline installation remain future milestones.
+See [free driving and world streaming](docs/SIMULATION.md), the [architecture and roadmap](docs/ARCHITECTURE.md), [coastal driving model](docs/DRIVING.md), [asset and dependency review](docs/ASSETS.md), [rendering coverage](docs/RENDERING.md) and [benchmarks](docs/VALIDATION.md).

@@ -53,3 +53,16 @@ The current benchmark follows the first road under cruise control for 15 seconds
 | 844 × 390 touch | 257 ms | 164.8 | 6 ms | 12 ms | 24 MiB |
 
 21 Node tests passed. The Chrome production test verified streaming, cruise cancellation, the roadside actions, fast travel, a reloaded trip, switching modes and the full timed race. The minified JS bundle is 638.41 kB and still triggers the 500 kB size advisory. The next profiling pass should measure long drives, GPU allocations after repeated travel and actual mobile devices.
+
+## Open-world fleet update
+
+`npm test` passes 30 tests. The production Chrome suite selects all 44 vehicles, launches all activities, drives a jump, changes weather and time, enters walking mode, tests services, drives the original race and checks for browser errors. Account revision behaviour is tested against a local test double. A build with example Firebase settings compiles the optional web SDK. Live Google sign-in and deployed Firestore rules still require project setup.
+
+After the vehicle detailing pass, one benchmark dropped to 8 FPS at 720p. A separate stationary profile varied between 93 FPS with traffic and 105 FPS without it. Culling traffic behind the camera and reducing trim vertex counts kept the detailed panel contours. These are the results from a subsequent 15-second production cruise on the laptop's Intel GPU. They describe one run. Thermal behaviour, long sessions, city traffic on low-end GPUs and real phones remain unverified.
+
+| Viewport | First draw | FPS | p95 frame | Worst frame | JS heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1280 × 720 | 660 ms | 84.1 | 24 ms | 73 ms | 41 MiB |
+| 844 × 390 touch emulation | 385 ms | 123.9 | 18 ms | 36 ms | 41 MiB |
+
+The core bundle still exceeds Vite's default 500 kB advisory. The Firebase entry is dynamically imported only when configured.

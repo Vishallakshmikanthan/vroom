@@ -1,20 +1,25 @@
-# Simulation and roadside services
+# Open world
 
-The open-world extension keeps the tested coast as a separate mode. Both modes share one renderer, a 120 Hz simulation clock, input, a vehicle drivetrain, wheel-load model, camera options and dashboard. The selected scene is built on first use. Switching back reuses its resources.
+Simulation and Checkpoint Rush share the WebGL renderer, input and 120 Hz driving solver. Their scenes are created on demand. Checkpoint Rush keeps the original car, coastal night setting and countdown.
 
-## Place and motion
+## World
 
-- `valley.js` defines the road coordinates, terrain height and seeded building, forest, boulder and garage locations. Two families of curving roads intersect at roughly half-kilometre intervals. District names and settlement types repeat. A driver can move freely in world X/Z space, including across the terrain between roads. There is no authored edge or finish line. At extremely large distances floating-point precision will eventually degrade.
-- `roam.js` integrates velocity and yaw, samples terrain under each wheel and resolves static collisions against footprints. At the speed limit travel per tick is less than half a metre. The tyre friction budget and rolling losses change off-road. The handbrake allows rear slip. Cruise computes a point ahead on the current road, then supplies steering and pedals to the same solver. A selected map destination gives a straight-line bearing, without turn-by-turn pathfinding.
-- `landscape.js` owns a 7 × 7 neighbourhood of 128 m tiles. Every tile uses the same surface shader and a grid of terrain samples. The renderer groups props by geometry and material using GPU instancing. Moving to another tile removes old groups and releases their instance buffers and ground geometries. Shared geometry and materials stay resident. The feature-query cache holds at most 144 entries. Tile construction currently runs on the main thread.
-- The valley uses a generated alpine panorama, directional shadows, road markings in terrain coordinates and a short-range chase-camera obstruction test. The mountain skyline is scenery. The foreground hills, fields and settlements are physical. The environment repeats variations on one region. Buildings have exterior collision only. There is no on-foot mode or moving civilian traffic.
+The main roads have individual bends and nominal 896 m spacing. Seeded districts add cross-city blocks, ring roads, cut-throughs, dirt routes, mountain lookouts and lakes. The atlas, ground shader, vehicle and recovery use the same spatial queries. The 7 × 7 active neighbourhood consists of 128 m tiles. Far tiles are built incrementally and instance buffers are released as they leave the neighbourhood. The alpine skyline is a panorama. Hills, roads and towns are physical. Districts, names and building parts recur. Coordinates have practical floating-point limits even though there is no authored world edge.
 
-## Recovery and continuity
+Traffic uses a local 30 Hz simulation with car following, opposing lanes and intersection yielding on the main roads. People walk on roadside paths near settlements. They turn away from the player. A parked car remains in place when its driver gets out. Walking uses steering and forward/backward movement. Buildings have exterior collisions only. The population is regenerated locally as you travel.
 
-The map covers 1.75 km square around the current vehicle. A pin enables travel to a nearby road. Towing projects the current position onto one of the two nearby road centrelines. Neither option adds distance to the odometer. The closest garage can be marked or used for a combined tow and service. Repair and fuel delivery also work on location. Services resolve immediately without an animated dispatch or currency system.
+## Driving
 
-Position, heading, total distance, fuel and damage use a versioned local save under `vroom.valley`. Input, velocity, cruise and live map guidance are transient. Reloading begins at rest. Restricted storage falls back to session-only play.
+The garage has 15 street vehicles, 15 utility vehicles, 3 motorcycles, 3 watercraft and 8 aircraft. Variants share chassis, materials and parts. Body sections, wheels, cockpit glass, light clusters, propulsion details and accessories are built in Three.js. Traffic draws batches of the same panel designs. Aircraft and watercraft use assisted controls. Watercraft stay on the lake they launch into. Tank and aircraft choices are driving and flight models without combat systems.
 
-## Validation
+On land, torque, mass, wheelbase, speed limits, terrain and wetness affect handling. A crest can lift the chassis off the ground. Gravity and carried momentum determine the landing, followed by damped compression. Contact uses a capsule sampled along the wheelbase. Glancing impacts preserve tangential velocity, and vehicle impacts transfer momentum. Severe impacts deform panels and can cause a one-shot blast. These are arcade approximations. The game does not simulate individual structural joints, internal engine components or a complete soft body.
 
-Automated coverage includes off-road steering, 10 km assisted drives in four directions, reproducible terrain, collisions, garage and roadside recovery, travel to a pin, persistence and switching to a full timed race. On hardware, check reversing out of narrow gaps, camera clearance near tree crowns, recovery with empty fuel and service access while holding a phone sideways. Compare frame intervals when crossing tiles and when entering a city.
+## Activities and recovery
+
+Open Garage for downtown, the stunt park, two delivery jobs, an air rally and a slalom. Saved records include completed jobs, best times and longest jump. Active events and cruise state are transient. Opening Services pauses play. Its map scales from 840 m to 7.2 km. A pin shows a direct bearing. Cruise follows the main road and does not navigate to a pin.
+
+A flatbed reverses toward the car, winches it onto the bed, drives to the road or garage and unloads. A bounded route search prefers clear ground. If it cannot route through dense obstacles, the animation uses a direct path and can clip through scenery. The load is attached for the cinematic. Oversized vehicles can overhang the bed. Recovery from air, water or walking returns the driver to a coupe. A second tow request skips the animation. Fuel delivery and repairs remain instant.
+
+## Saves
+
+Guest drives save locally. Google account support is optional and requires [project configuration](GOOGLE.md). Position, heading, selected model, clock, weather preference, fuel, damage, distance and records are saved. Reloading starts at rest. A walk saves the parked car. Recovery never adds mileage. Storage restrictions can limit saving to the current session.
