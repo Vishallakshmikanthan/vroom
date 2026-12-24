@@ -131,7 +131,11 @@ export function coachwork({
   const belt = radius * 1.42 + (big ? 0.67 : sport ? 0.33 : 0.475)
   const top =
     belt + (big ? (pickup ? 0.69 : 1.29) : sport ? 0.41 : hatch ? 0.63 : 0.52)
-  const part = (...args) => rounded(car, ...args)
+  // Keep the same curved silhouette on AI vehicles and omit hidden bevels
+  // on their trim. A single beveled fastener can cost more than a tyre.
+  const part = traffic
+    ? (m, w, h, d, x, y, z) => mesh(car, new T.BoxGeometry(w, h, d), m, x, y, z)
+    : (...args) => rounded(car, ...args)
   const pipe = (...args) => tube(car, ...args)
   const graphite = flat(0x0a1017)
   const warm = flat(0xffc7ac)
