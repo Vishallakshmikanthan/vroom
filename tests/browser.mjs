@@ -41,6 +41,7 @@ try {
   assert.equal(await page.locator('.clock').isVisible(), false)
   await click('cruise')
   for (let i = 0; i < 35; i++) await step(1000)
+  assert.deepEqual(errors, [])
   assert.ok(parseFloat(await read('journey')) > 0.5)
   assert.equal(
     await page.locator('#cruise').getAttribute('aria-pressed'),
@@ -63,8 +64,24 @@ try {
     await request(key)
     await step(20)
   }
+  await click('services')
+  const origin = await read('district')
+  await page.locator('#atlas').evaluate((canvas) => {
+    const bounds = canvas.getBoundingClientRect()
+    canvas.dispatchEvent(
+      new MouseEvent('click', {
+        clientX: bounds.left + bounds.width * 0.8,
+        clientY: bounds.top + bounds.height * 0.51,
+      }),
+    )
+  })
+  assert.ok(await page.locator('#fastTravel').isVisible())
+  await request('travel')
+  await step(20)
+  assert.notEqual(await read('district'), origin)
   await page.reload()
   await step(20)
+  assert.notEqual(await read('district'), origin)
   assert.ok(parseFloat(await read('journey')) > 0.5)
   assert.equal(await read('health'), 'Damage 0%')
   assert.equal(await read('tank'), 'Fuel 100%')

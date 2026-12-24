@@ -85,6 +85,10 @@ export function service(r, action) {
     return 'Fuel stop marked'
   }
   let target = onRoad(r.x, r.z)
+  if (action === 'travel' && r.waypoint) {
+    target = onRoad(r.waypoint.x, r.waypoint.z)
+    r.waypoint = null
+  }
   if (action === 'garage') {
     target = onRoad(depot.x - 21, depot.z)
     r.fuel = 100
@@ -94,6 +98,7 @@ export function service(r, action) {
   if (action === 'home') target = { x: 2.35, z: 0, heading: 0.153 }
   Object.assign(r, vehicle(), target, { yawRate: 0, accumulator: 0 })
   snapshot(r)
+  if (action === 'travel') return 'Arrived near waypoint'
   return action === 'garage'
     ? 'Serviced at the garage'
     : action === 'home'
@@ -161,7 +166,7 @@ function collision(r) {
   nearby(r.x, r.z, r.query, 13, (item) => {
     const x = r.x - item.x,
       z = r.z - item.z
-    if (item.kind === 'house' || item.kind === 'station') {
+    if (['house', 'station', 'tower'].includes(item.kind)) {
       const w = item.kind === 'house' ? 4.9 * item.size : 6.8
       const d = item.kind === 'house' ? 4.2 * item.size : 5.8
       if (Math.abs(x) < w + 1.65 && Math.abs(z) < d + 1.65) hit = true
@@ -206,6 +211,11 @@ function tick(r, keys) {
   } else {
     r.s += Math.abs(travel)
     r.fuel = Math.max(0, r.fuel - Math.abs(travel) * (rough ? 0.007 : 0.0038))
+  }
+  // Pull up beside a depot at walking pace for a complimentary pit stop.
+  if (Math.abs(r.speed) < 1.1 && nearestStation(r.x, r.z).distance < 28) {
+    r.fuel = Math.min(100, r.fuel + step * 30)
+    r.damage = Math.max(0, r.damage - step * 25)
   }
   if (r.waypoint && Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z) < 12)
     r.waypoint = null

@@ -84,3 +84,16 @@ test('a blocked car takes damage and can recover, refuel, find a garage and resu
   const saved = saveDrive(r)
   assert.deepEqual(saveDrive(freshDrive(saved)), saved)
 })
+test('fast travel projects a pin to pavement and stopping by a garage provides service', () => {
+  const r = freshDrive()
+  r.waypoint = { x: 531, z: -73 }
+  service(r, 'travel')
+  assert.ok(r.x > 450)
+  assert.ok(roads(r.x, r.z).d < 0.001)
+  assert.equal(r.waypoint, null)
+  service(r, 'garage')
+  Object.assign(r, { fuel: 2, damage: 60, state: 'running' })
+  drive(r, { handbrake: true }, 4)
+  assert.equal(r.fuel, 100)
+  assert.equal(r.damage, 0)
+})

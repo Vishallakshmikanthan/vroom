@@ -41,7 +41,7 @@ function drawMap(r, large) {
   nearby(r.x, r.z, r.query, range, (item) => {
     if (item.kind === 'pine')
       point(c, item.x, item.z, large ? 6 : 4, '#4caa873e')
-    if (item.kind === 'house') {
+    if (item.kind === 'house' || item.kind === 'tower') {
       c.fillStyle = '#dcbf8d9e'
       c.fillRect(item.x - 6, item.z - 5, 12, 10)
     }
@@ -122,6 +122,7 @@ export function showMap(r) {
   const canvas = $('atlas')
   const draw = () => {
     drawMap(r, true)
+    $('fastTravel').hidden = !r.waypoint
     $('mapTip').textContent = r.waypoint
       ? 'Tap your marker to clear the waypoint'
       : 'Tap the map to set a waypoint'
@@ -136,10 +137,19 @@ export function showMap(r) {
   draw()
   $('dispatch').showModal()
 }
-let last = -1
+let last = -1,
+  lastX = 0,
+  lastZ = 0
 export function driveHUD(r, force) {
-  if (!force && performance.now() - last < 90) return
+  if (
+    !force &&
+    performance.now() - last < 90 &&
+    Math.hypot(r.x - lastX, r.z - lastZ) < 3
+  )
+    return
   last = performance.now()
+  lastX = r.x
+  lastZ = r.z
   drawMap(r, false)
   $('cruise').setAttribute('aria-pressed', String(!!r.cruise))
   $('cruiseLabel').textContent = r.cruise ? 'Cruising' : 'Cruise'
@@ -157,8 +167,10 @@ export function driveHUD(r, force) {
       : 'ASPHALT'
   $('target').textContent = r.waypoint
     ? 'WAYPOINT'
-    : service.distance < 40
-      ? 'FUEL STOP'
+    : service.distance < 28
+      ? Math.abs(r.speed) < 1.1
+        ? 'PIT STOP'
+        : 'STOP FOR SERVICE'
       : 'FREE DRIVE'
   const warning = $('notice')
   if (r.damage >= 100 || r.fuel === 0) {

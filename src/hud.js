@@ -98,7 +98,10 @@ let lastState,
 export function renderHUD(r) {
   const key = (r.roam ? 'drive' : 'race') + r.state
   const changed = key !== lastState
-  if (!changed && r.state !== 'running') return
+  if (!changed && r.state !== 'running') {
+    if (r.roam && r.state === 'ready') driveHUD(r, false)
+    return
+  }
   lastState = key
   const [secs, frac] = clock(r.time ?? 0)
   if (r.roam) driveHUD(r, changed)
