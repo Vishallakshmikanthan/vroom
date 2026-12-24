@@ -46,11 +46,11 @@ export function asphalt(){
  float s=road.y,x=road.x;
  float dist=distance(world,cameraPosition);
  float grit=texture2D(grain,road*.158).r;
- float patch=texture2D(grain,road*.014).r;
+ float speckle=texture2D(grain,road*.014).r;
  float wet=texture2D(grain,road*vec2(.001,.002)).r;
- float r=grit*.72+patch*.28-.5;
+ float r=grit*.72+speckle*.28-.5;
  float rough=.68+1.9*r+wet*.43;
- float smear=patch*.37+grit*.37+wet*.26-.5;
+ float smear=speckle*.37+grit*.37+wet*.26-.5;
  float u=x+smear*.66;
  vec2 relative=(world.xz-car.xz)*vec2(1,-1);
  vec2 p=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*relative;
@@ -90,3 +90,4 @@ export function asphalt(){
  }`
  })
 }
+
