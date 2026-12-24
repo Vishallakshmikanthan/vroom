@@ -1,6 +1,7 @@
 import './style.css'
 import { createWorld } from './world.js'
-import { freshRace, advance } from './race.js'
+import { freshRace, advance, samplePose } from './race.js'
+const pose = {}
 import { renderHUD } from './hud.js'
 const $ = (id) => document.getElementById(id)
 const draw = createWorld($('scene'))
@@ -86,13 +87,10 @@ function frame(now) {
   advance(r, keys, dt)
   if (r.state === 'running') {
     engine.volume = keys.gas ? 0.53 : 0.27
-    engine.playbackRate =
-      0.62 +
-      Math.min(1, r.speed / 14) * 0.52 +
-      (r.speed - Math.min(5, Math.floor(r.speed / 11)) * 11) * 0.038
+    engine.playbackRate = 0.52 + r.rpm / 5900
   } else engine.pause()
   renderHUD(r)
-  draw(r, keys, now / 1000, Math.min(0.12, dt))
+  draw(samplePose(r, pose), keys, now / 1000, Math.min(0.12, dt))
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

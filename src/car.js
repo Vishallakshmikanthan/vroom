@@ -380,7 +380,18 @@ export function sportsCar(scene) {
     car,
     update(r, braking) {
       body.uniforms.s.value = glass.uniforms.s.value = r.s
-      for (const wheel of wheels) wheel.rotation.x = -r.s / 0.354
+      wheels.forEach((wheel, i) => {
+        const w = r.suspension[i]
+        wheel.position.y = 0.354 + w.travel
+        wheel.rotation.set(
+          -r.wheelAngle,
+          w.axle > 0
+            ? -r.steer * Math.min(0.55, 11 / (Math.abs(r.speed) + 4))
+            : 0,
+          -r.roll,
+          'YZX',
+        )
+      })
       for (const flare of flares) flare.material.opacity = braking ? 2 : 1.14
       for (const trail of trails) {
         trail.scale.y = Math.max(0.001, (r.speed - 12) * 0.047)

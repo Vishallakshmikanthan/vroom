@@ -100,12 +100,21 @@ export function renderHUD(r) {
   const target = gates[r.gate] ?? finish
   $('target').textContent = target === finish ? 'FINISH' : 'CHECKPOINT'
   $('distance').textContent = Math.ceil(target - r.s) + ' M'
-  $('speed').textContent = String(Math.round(r.speed * 3.6)).padStart(3, '0')
-  $('gear').textContent =
-    r.speed < 0.1 ? 'N' : Math.min(6, 1 + Math.floor(r.speed / 11))
+  $('speed').textContent = String(Math.round(Math.abs(r.speed) * 3.6)).padStart(
+    3,
+    '0',
+  )
+  $('gear').textContent = r.state === 'ready' ? 'N' : r.gear < 0 ? 'R' : r.gear
+  const revs = Math.round((r.rpm / 7600) * 50)
   for (let i = 0; i < marks.length; i++) {
     marks[i].style.stroke =
-      i > 42 ? '#ff465a' : i <= Math.max(3, r.speed * 0.77) ? cyan : '#e1edff88'
+      i > 44
+        ? i <= revs
+          ? '#ff465a'
+          : '#ff465a99'
+        : i <= revs
+          ? cyan
+          : '#e1edff88'
   }
   $('bonus').style.opacity = clamp(r.bonus * 2, 0, 1)
   $('prompt').hidden = r.state !== 'ready'
