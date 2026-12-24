@@ -1,0 +1,50 @@
+import * as T from 'three'
+import {track} from './track.js'
+import {coast} from './coast.js'
+import {sportsCar} from './car.js'
+import {road,damp} from './race.js'
+export function createWorld(canvas){
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+ const scene=new T.Scene()
+ const camera=new T.PerspectiveCamera(55,1,.06,950)
+ camera.rotation.order='YXZ'
+ scene.fog=new T.FogExp2(0x203669,.0066)
+ const moon=new T.DirectionalLight(0xbad5ff,1.43)
+ moon.position.set(-7,7,-5)
+ scene.add(moon,new T.HemisphereLight(0xaacaff,0x524361,1.04))
+ const panorama=coast(scene),course=track(scene)
+ const {car,update}=sportsCar(scene)
+ car.rotation.order='YXZ'
+ let follow=0,lean=0,yaw=0
+ function resize(){
+ const w=innerWidth,h=innerHeight
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2450000/(w*h))))
+ renderer.setSize(w,h,false)
+ camera.aspect=w/h;camera.updateProjectionMatrix()
+ }
+ resize()
+ window.addEventListener('resize',resize)
+ return (r,keys,t,dt)=>{
+ const p=road(r.s,r.offset)
+ const grade=(road(r.s+2).y-road(r.s-2).y)/4
+ const pace=r.speed/56
+ const drift=r.steer*pace*.14+r.slip*.009
+ car.position.set(p.x,p.y+.003,p.z)
+ car.rotation.set(grade,-p.heading-drift,-drift*.135,'YXZ')
+ if(r.state==='ready'){follow=r.offset;lean=0;yaw=p.heading}
+ const bend=road(r.s+6).heading-p.heading
+ follow=damp(follow,r.offset,6,dt)
+ lean=damp(lean,(bend*.31+r.steer*.032)*pace,5,dt)
+ yaw=damp(yaw,p.heading+bend*.39+drift*.24,14,dt)
+ const distance=6.75+pace*.49+Math.max(0,1.2-camera.aspect)*3.3
+ const behind=road(r.s-distance,follow)
+ camera.position.set(behind.x,behind.y+2.49+pace*.18,behind.z)
+ camera.rotation.set(-.147+grade,-yaw,lean,'YXZ')
+ camera.fov=55+pace*5+Math.max(0,1-camera.aspect)*22
+ camera.updateProjectionMatrix()
+ update(r,keys.brake)
+ panorama(camera,t)
+ course(r,car,keys.brake)
+ renderer.render(scene,camera)
+ }
+}
