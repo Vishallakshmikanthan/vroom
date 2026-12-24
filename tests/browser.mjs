@@ -38,6 +38,42 @@ try {
   const read = (id) => page.locator('#' + id).textContent()
   const click = (id) => page.locator('#' + id).evaluate((b) => b.click())
   await step(0)
+  assert.equal(await page.locator('.clock').isVisible(), false)
+  await click('cruise')
+  for (let i = 0; i < 35; i++) await step(1000)
+  assert.ok(parseFloat(await read('journey')) > 0.5)
+  assert.equal(
+    await page.locator('#cruise').getAttribute('aria-pressed'),
+    'true',
+  )
+  await page.keyboard.down('a')
+  await step(1800)
+  await page.keyboard.up('a')
+  await click('services')
+  assert.equal(await page.locator('#dispatch').isVisible(), true)
+  const request = (key) =>
+    page
+      .locator('[data-service="' + key + '"]')
+      .evaluate((button) => button.click())
+  await request('tow')
+  await step(16)
+  assert.equal(await read('speed'), '000')
+  for (const key of ['repair', 'fuel', 'route', 'garage']) {
+    await click('services')
+    await request(key)
+    await step(20)
+  }
+  await page.reload()
+  await step(20)
+  assert.ok(parseFloat(await read('journey')) > 0.5)
+  assert.equal(await read('health'), 'Damage 0%')
+  assert.equal(await read('tank'), 'Fuel 100%')
+  console.log(
+    'PASS simulation, streamed terrain, cruise, services and saved position',
+  )
+  await click('event')
+  await step(20)
+  assert.equal(await page.locator('.clock').isVisible(), true)
   assert.equal(await read('time'), '00:45')
   await page.keyboard.down('ArrowUp')
   await step(3000)

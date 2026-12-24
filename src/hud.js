@@ -1,4 +1,5 @@
 import { road, gates, finish, clamp } from './race.js'
+import { driveHUD } from './navigation.js'
 const $ = (id) => document.getElementById(id)
 const cyan = '#4cf6ff'
 const c = $('map').getContext('2d')
@@ -95,17 +96,21 @@ let lastState,
   lastRevs = -1,
   lastMap = -1
 export function renderHUD(r) {
-  const changed = r.state !== lastState
+  const key = (r.roam ? 'drive' : 'race') + r.state
+  const changed = key !== lastState
   if (!changed && r.state !== 'running') return
-  lastState = r.state
-  const [secs, frac] = clock(r.time)
-  setText('time', secs)
-  setText('ms', frac)
-  $('time').classList.toggle('danger', r.time < 10)
-  setText('count', r.gate)
-  const target = gates[r.gate] ?? finish
-  setText('target', target === finish ? 'FINISH' : 'CHECKPOINT')
-  setText('distance', Math.ceil(target - r.s) + ' M')
+  lastState = key
+  const [secs, frac] = clock(r.time ?? 0)
+  if (r.roam) driveHUD(r, changed)
+  else {
+    setText('time', secs)
+    setText('ms', frac)
+    $('time').classList.toggle('danger', r.time < 10)
+    setText('count', r.gate)
+    const target = gates[r.gate] ?? finish
+    setText('target', target === finish ? 'FINISH' : 'CHECKPOINT')
+    setText('distance', Math.ceil(target - r.s) + ' M')
+  }
   setText('speed', String(Math.round(Math.abs(r.speed) * 3.6)).padStart(3, '0'))
   setText('gear', r.state === 'ready' ? 'N' : r.gear < 0 ? 'R' : r.gear)
   setText('rpm', Math.round(r.rpm / 10) * 10 + ' RPM')
@@ -122,8 +127,8 @@ export function renderHUD(r) {
             : '#e1edff88'
     }
   lastRevs = revs
-  $('bonus').style.opacity = clamp(r.bonus * 2, 0, 1)
-  if (changed || Math.abs(r.s - lastMap) > 1) {
+  $('bonus').style.opacity = clamp((r.bonus ?? 0) * 2, 0, 1)
+  if (!r.roam && (changed || Math.abs(r.s - lastMap) > 1)) {
     map(r.s)
     lastMap = r.s
   }

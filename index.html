@@ -18,7 +18,7 @@
     <div id="hud">
       <div id="brand">
         <div class="word"><i></i><i></i><i></i>VROOM</div>
-        <span>MIDNIGHT COAST</span>
+        <span id="district">MIDNIGHT COAST</span>
         <div id="mode"></div>
       </div>
       <div class="clock">
@@ -34,6 +34,17 @@
         <div id="bonus">+10 SEC</div>
       </div>
       <div class="actions">
+        <button
+          class="openRoad"
+          id="services"
+          title="Roadside services and map (M)"
+          aria-label="Roadside services and map"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16" />
+          </svg>
+          <span>Services</span>
+        </button>
         <div class="check">
           <svg viewBox="0 0 24 24">
             <path d="M4 22V3M4 4c6-5 10 4 17-1v11c-6 5-10-4-17 1" />
@@ -61,6 +72,11 @@
           <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" /></svg>
         </button>
       </div>
+      <div class="openRoad" id="trip">
+        <span id="journey"></span><span id="tank"></span
+        ><span id="health"></span>
+      </div>
+      <div id="notice" hidden></div>
       <div id="route">
         <canvas width="440" height="336" id="map"></canvas>
         <div class="next">
@@ -78,6 +94,19 @@
         </div>
         <div id="gear">N</div>
       </div>
+      <button id="event" title="Switch drive mode"></button>
+      <button
+        class="openRoad"
+        id="cruise"
+        aria-pressed="false"
+        title="Follow this road automatically (G)"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 18a10 10 0 1 1 16 0M12 14l5-7M5 11h1m6-6v1m6 5h1" />
+          <circle cx="12" cy="14" r="2" />
+        </svg>
+        <span id="cruiseLabel">Cruise</span>
+      </button>
       <div id="prompt">
         <span class="keyboard"
           >Hold <kbd>W</kbd> or <kbd>↑</kbd> to accelerate</span
@@ -112,11 +141,12 @@
     </div>
     <div id="menu" hidden>
       <section class="summary">
-        <div class="label">MIDNIGHT COAST</div>
+        <div class="label" id="eventName">MIDNIGHT COAST</div>
         <h1 id="title"></h1>
         <div id="result"></div>
         <button id="resume">Resume</button>
         <button id="restart">Restart</button>
+        <button id="switchMode">Checkpoint Rush</button>
         <button id="audio">Sound on</button>
         <button id="fullscreen" hidden>Full screen</button>
         <button id="tilt" hidden>Enable tilt</button>
@@ -164,6 +194,31 @@
         </div>
       </section>
     </div>
+    <dialog id="dispatch">
+      <div id="serviceLayout">
+        <div>
+          <div class="label" id="mapName"></div>
+          <canvas
+            id="atlas"
+            width="660"
+            height="660"
+            aria-label="Local map. Select a destination."
+          ></canvas>
+          <p id="mapTip">Tap the map to set a waypoint</p>
+        </div>
+        <div class="options">
+          <h2>Roadside services</h2>
+          <p id="report"></p>
+          <button data-service="tow">Tow to nearest road</button>
+          <button data-service="repair">Mobile repair</button>
+          <button data-service="fuel">Fuel delivery</button>
+          <button data-service="route">Locate fuel stop</button>
+          <button data-service="garage">Tow to garage &amp; service</button>
+          <button data-service="home">Return to start</button>
+          <button id="closeMap">Back to drive</button>
+        </div>
+      </div>
+    </dialog>
     <div id="rotate" hidden>
       <svg viewBox="0 0 64 64">
         <rect x="7" y="19" width="50" height="28" rx="5" />

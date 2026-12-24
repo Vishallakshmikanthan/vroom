@@ -1,0 +1,173 @@
+import {
+  north,
+  east,
+  station,
+  spacing,
+  roads,
+  district,
+  nearby,
+  nearestStation,
+} from './valley.js'
+const $ = (id) => document.getElementById(id)
+const tint = '#63fbff'
+function point(c, x, z, r, color) {
+  c.fillStyle = color
+  c.beginPath()
+  c.arc(x, z, r, 0, Math.PI * 2)
+  c.fill()
+}
+const extent = 875
+function drawMap(r, large) {
+  const canvas = $(large ? 'atlas' : 'map')
+  const c = canvas.getContext('2d')
+  const w = canvas.width,
+    h = canvas.height,
+    range = large ? extent : 207,
+    scale = w / (2 * range)
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.clearRect(0, 0, w, h)
+  c.save()
+  c.translate(w / 2, h / 2)
+  if (!large) {
+    c.beginPath()
+    c.arc(0, 0, h * 0.46, 0, Math.PI * 2)
+    c.clip()
+  }
+  c.fillStyle = large ? '#102431' : '#081b2bbc'
+  c.fillRect(-w / 2, -h / 2, w, h)
+  c.scale(scale, scale)
+  if (!large) c.rotate(-r.heading)
+  c.translate(-r.x, -r.z)
+  nearby(r.x, r.z, r.query, range, (item) => {
+    if (item.kind === 'pine')
+      point(c, item.x, item.z, large ? 6 : 4, '#4caa873e')
+    if (item.kind === 'house') {
+      c.fillStyle = '#dcbf8d9e'
+      c.fillRect(item.x - 6, item.z - 5, 12, 10)
+    }
+  })
+  c.beginPath()
+  for (const vertical of [true, false]) {
+    const center = vertical ? r.x : r.z,
+      axis = vertical ? r.z : r.x
+    const from = Math.floor((center - range - 230) / spacing),
+      to = Math.ceil((center + range + 230) / spacing)
+    for (let i = from; i <= to; i++) {
+      for (let k = -range - 10; k <= range + 10; k += 8) {
+        const a = k + axis,
+          b = i * spacing + (vertical ? north(a) : east(a))
+        c[k === -range - 10 ? 'moveTo' : 'lineTo'](
+          vertical ? b : a,
+          vertical ? a : b,
+        )
+      }
+    }
+  }
+  c.strokeStyle = '#03121f'
+  c.lineWidth = large ? 15 : 11
+  c.stroke()
+  c.strokeStyle = large ? '#b5cadd' : '#cedbe9'
+  c.lineWidth = large ? 8 : 6
+  c.stroke()
+  for (let i = Math.round(r.x / 512) - 2; i <= Math.round(r.x / 512) + 2; i++) {
+    for (
+      let j = Math.round(r.z / 512) - 2;
+      j <= Math.round(r.z / 512) + 2;
+      j++
+    ) {
+      const p = station(i, j)
+      point(c, p.x, p.z, large ? 26 : 12, '#0eaab8')
+      point(c, p.x, p.z, large ? 14 : 6, '#d2ffff')
+      if (large) {
+        c.fillStyle = 'white'
+        c.font = '700 30px Barlow'
+        c.fillText(district(p.x, p.z), p.x + 34, p.z + 8)
+      }
+    }
+  }
+  if (r.waypoint) {
+    const { x, z } = r.waypoint
+    c.strokeStyle = '#ffc16b'
+    c.lineWidth = 4
+    c.setLineDash([10, 7])
+    c.beginPath()
+    c.moveTo(r.x, r.z)
+    c.lineTo(x, z)
+    c.stroke()
+    point(c, x, z, large ? 20 : 10, '#ffb549')
+  }
+  c.translate(r.x, r.z)
+  c.rotate(r.heading)
+  c.scale(1 / scale, 1 / scale)
+  c.fillStyle = tint
+  c.shadowBlur = 8
+  c.shadowColor = 'black'
+  c.beginPath()
+  c.moveTo(0, -21)
+  c.lineTo(15, 18)
+  c.lineTo(0, 11)
+  c.lineTo(-15, 18)
+  c.fill()
+  c.restore()
+  if (large) {
+    c.fillStyle = 'white'
+    c.font = 'bold 24px Barlow'
+    c.fillText('N ↑', 18, 34)
+  }
+}
+export function showMap(r) {
+  $('mapName').textContent = district(r.x, r.z) + '   /   1.75 KM'
+  $('report').textContent =
+    Math.ceil(r.fuel) + '% fuel · ' + Math.floor(r.damage) + '% damage'
+  const canvas = $('atlas')
+  const draw = () => {
+    drawMap(r, true)
+    $('mapTip').textContent = r.waypoint
+      ? 'Tap your marker to clear the waypoint'
+      : 'Tap the map to set a waypoint'
+  }
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect()
+    const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2 * extent
+    const dz = ((e.clientY - rect.top) / rect.height - 0.5) * 2 * extent
+    r.waypoint = Math.hypot(dx, dz) < 48 ? null : { x: r.x + dx, z: r.z + dz }
+    draw()
+  }
+  draw()
+  $('dispatch').showModal()
+}
+let last = -1
+export function driveHUD(r, force) {
+  if (!force && performance.now() - last < 90) return
+  last = performance.now()
+  drawMap(r, false)
+  $('cruise').setAttribute('aria-pressed', String(!!r.cruise))
+  $('cruiseLabel').textContent = r.cruise ? 'Cruising' : 'Cruise'
+  $('district').textContent = district(r.x, r.z)
+  $('journey').textContent = (r.s / 1000).toFixed(1) + ' KM'
+  $('tank').textContent = 'Fuel ' + Math.ceil(r.fuel) + '%'
+  $('health').textContent = 'Damage ' + Math.floor(r.damage) + '%'
+  $('tank').classList.toggle('danger', r.fuel < 15)
+  $('health').classList.toggle('danger', r.damage > 70)
+  const service = nearestStation(r.x, r.z)
+  $('distance').textContent = r.waypoint
+    ? Math.round(Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z)) + ' M'
+    : roads(r.x, r.z).d > 5.6
+      ? 'OFF ROAD'
+      : 'ASPHALT'
+  $('target').textContent = r.waypoint
+    ? 'WAYPOINT'
+    : service.distance < 40
+      ? 'FUEL STOP'
+      : 'FREE DRIVE'
+  const warning = $('notice')
+  if (r.damage >= 100 || r.fuel === 0) {
+    warning.textContent =
+      (r.fuel === 0 ? 'Out of fuel' : 'Engine disabled') + ' · Open services'
+    warning.hidden = false
+    warning.dataset.warning = 'true'
+  } else if (warning.dataset.warning) {
+    warning.hidden = true
+    delete warning.dataset.warning
+  }
+}

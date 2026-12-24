@@ -10,6 +10,9 @@ const bindings = {
   Space: 'handbrake',
 }
 const shortcuts = {
+  KeyM: 'map',
+  KeyT: 'tow',
+  KeyG: 'cruise',
   Escape: 'pause',
   KeyP: 'pause',
   KeyQ: 'down',
