@@ -1,0 +1,33 @@
+# Validation and performance
+
+## Phase 0 reference
+
+At aa089a0 all 5 Node tests passed. The production browser test completed six gates with 31.31 s left, timed out on another run, handled touch input, paused and restarted without a browser error. That test uses synthetic time and is separate from the performance run.
+
+Run `npm run benchmark` for a production preview with installed Chrome. Each viewport gets a fresh page at DPR 1, a one-second settling period and six seconds holding W. First draw measures navigation to the first WebGL drawElements submission. The frame interval is the p95 of animation frame timestamps. The heap sample excludes GPU memory. Results vary with load and shader caches.
+
+| Build | Viewport | First draw | FPS | p95 frame | JS heap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Baseline | 1280 × 720 | 1410 ms | 144.9 | 12 ms | 34 MiB |
+| Baseline | 844 × 390 touch | 986 ms | 164.9 | 6 ms | 38 MiB |
+
+Both tests ran in headless Chrome with ANGLE Direct3D 11 on Intel Graphics in a Core Ultra 7 255HX laptop. The touch viewport simulates input and layout only. Neither row measures mobile silicon or thermal stability.
+
+## Proposed budgets
+
+| Tier | Frame target | p95 budget | Internal pixels | Active geometry | GPU assets |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Entry phone | 30 FPS | 33.3 ms | 0.5 MP | 100k triangles | 96 MiB |
+| Midrange phone or tablet | 30–60 FPS | 33.3 ms | 1.0 MP | 200k | 160 MiB |
+| Desktop high | 60 FPS | 16.7 ms | 2.45 MP | 500k | 384 MiB |
+| Ultra | 60+ FPS | 16.7 ms | 4.1 MP | 1M | 768 MiB |
+
+These are acceptance targets. Aim for under 2 s to first draw locally, no section crossing over 50 ms, under 2 MiB compressed initial transfer and no sustained heap growth after warm-up. Render quality should drop only after sustained misses, then recover more slowly. Measure frame distributions and resource counts before certifying a tier.
+
+## Regression strategy
+
+1. Run `npm ci`, `npm test`, `npm run test:browser` and `npm run benchmark`. Test route rules with a deterministic clock. Use real wall time for profiling.
+2. On desktop verify physical keyboard and gamepad, focus changes, manual and automatic gears, countdown, rail contact, slow frames, all six gates and both result screens.
+3. On Android Chrome, iPhone Safari and a tablet, test cutouts, portrait rotation and returning to landscape, fullscreen denial, multiple simultaneous touches, interrupted pointers, audio unlock and background resume.
+4. Compare 30, 60 and 120 Hz input traces, brake distance, controlled slides and reverse. Inspect lamp, gate and rail clearance at maximum steering and check for camera clipping.
+5. Profile ten restarts and 20 minutes of driving on actual devices. Capture GPU type, pixel ratio, p95, worst stall, heap, draw counts and heat. Repeat on low battery. Record unsupported features and device-specific limits before release.

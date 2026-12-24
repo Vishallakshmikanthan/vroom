@@ -7,7 +7,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "test:browser": "npm run build && node tests/browser.mjs"
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "benchmark": "npm run build && node tests/benchmark.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
