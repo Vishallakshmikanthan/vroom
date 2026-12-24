@@ -1,18 +1,9 @@
-// Pure world queries shared by simulation, streaming, recovery and navigation.
-export const tileSize = 128,
-  spacing = 512
-export const wrap = (n) => n - Math.round(n / spacing) * spacing
+import { north, spacing, roads, highway, cityAt, hash } from './network.js'
+export { north, east, spacing, roads, onRoad } from './network.js'
+export const tileSize = 128
 const { sin, cos, abs } = Math
-export const north = (z) =>
-  38 * (1 - cos(z / 135)) + 18 * (1 - cos(z / 69)) + 48 * sin(-z / 315)
-export const east = (x) => -172 + 42 * sin(x / 128) + 21 * sin(x / 67)
-export function roads(x, z) {
-  const u = wrap(x - north(z)),
-    v = wrap(z - east(x))
-  return { u, v, d: Math.min(abs(u), abs(v)) }
-}
 export function height(x, z) {
-  const { d } = roads(x, z)
+  const { primary: d } = highway(x, z)
   const hills =
     7 * sin(x / 147) +
     10 * sin(z / 165) +
@@ -24,26 +15,26 @@ export function height(x, z) {
     t *
       t *
       (3 - 2 * t) *
-      (13 * sin(x / 49) * cos(z / 64) +
+      ((12 + 9 * sin(x / 721 + z / 654)) * sin(x / 49) * cos(z / 64) +
         18 * cos((x - z) / 136) +
         7 * sin((x + z) / 33))
   )
 }
-export function onRoad(x, z) {
-  const { u, v } = roads(x, z)
-  if (abs(u) <= abs(v)) {
-    const heading = Math.atan((north(z - 1) - north(z + 1)) * 0.5)
-    return { x: x - u, z, heading }
-  }
-  return {
-    x,
-    z: z - v,
-    heading: Math.PI / 2 + Math.atan((east(x + 1) - east(x - 1)) * 0.5),
-  }
-}
+const stations = new Map()
 export function station(i, j) {
-  const z = j * spacing - 72
-  return { x: i * spacing + north(z) + 21, z }
+  const key = i + ',' + j
+  if (!stations.has(key)) {
+    if (stations.size > 320) stations.delete(stations.keys().next().value)
+    for (let n = 0; n < 12; n++) {
+      const z = j * spacing - 72 + n * 26,
+        x = north(z, i) + 21
+      if (roads(x, z).d >= 15) {
+        stations.set(key, { x, z })
+        break
+      }
+    }
+  }
+  return stations.get(key)
 }
 export function nearestStation(x, z) {
   let best = null
@@ -58,13 +49,11 @@ export function nearestStation(x, z) {
   return best
 }
 export function urban(x, z) {
-  const col = Math.round((x - north(z)) / spacing),
-    row = Math.round((z - east(x)) / spacing)
-  return (col + row * 2 - 1) % 5 === 0
+  const { col, row, u, v } = highway(x, z)
+  return cityAt(col, row) && Math.max(abs(u), abs(v)) < 176
 }
 export function district(x, z) {
-  const i = Math.round((x - north(z)) / spacing),
-    j = Math.round((z - east(x)) / spacing)
+  const { col: i, row: j } = highway(x, z)
   const names = [
     'Cedar',
     'Silver',
@@ -85,9 +74,9 @@ export function district(x, z) {
     'Glen',
     'Meadows',
   ]
-  if (urban(x, z)) return names[(i * 13 + j * 7) & 7] + ' City'
+  if (urban(x, z)) return names[Math.floor(hash(i, j) * 8)] + ' City'
   return (
-    names[(i * 13 + j * 7) & 7] + ' ' + places[(i * 3 + j * 5 + (i >> 2)) & 7]
+    names[Math.floor(hash(i, j) * 8)] + ' ' + places[Math.floor(hash(j, i) * 8)]
   )
 }
 function randomAt(i, j) {
@@ -122,10 +111,12 @@ export function features(i, j) {
     for (let b = 0; b < 8; b++) {
       const x = ox + 16 * a + 5 + 6 * rand(),
         z = oz + 16 * b + 5 + 6 * rand()
-      const { u, v, d } = roads(x, z)
+      const { u, v, d, col, row } = roads(x, z)
       const distance = Math.hypot(x - depot.x, z - depot.z)
       if (d < 14 || distance < 25 || Math.hypot(x, z) < 19) continue
-      const inTown = Math.max(abs(u), abs(v)) < 112
+      const inTown =
+        Math.max(abs(u), abs(v)) <
+        (cityAt(col, row) ? 182 : 80 + hash(col, row, 3) * 57)
       if (inTown && urban(x, z) && rand() < 0.68) {
         add('tower', x, z, 7, 14 + rand() * 31)
         continue
@@ -135,7 +126,10 @@ export function features(i, j) {
         continue
       }
       const canopy =
-        0.44 + 0.27 * sin(x / 52 + z / 49) + 0.2 * cos(z / 31 - x / 75)
+        0.34 +
+        0.21 * sin(x / 240 - z / 533) +
+        0.27 * sin(x / 52 + z / 49) +
+        0.2 * cos(z / 31 - x / 75)
       if (rand() < canopy) {
         add('pine', x, z, 0.53, 5 + rand() * 12)
         if (!inTown && d > 22 && rand() < 0.6)

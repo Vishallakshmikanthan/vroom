@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { paint, mesh, flat, lit, rng } from './art.js'
-import { height, roads, tileSize, nearby, north, east } from './valley.js'
+import { height, roads, tileSize, nearby, north, urban } from './valley.js'
 import { sportsCar } from './car.js'
 import { damp } from './vehicle.js'
 
+import { highway } from './network.js'
 function alpineSky(scene) {
   const texture = new T.TextureLoader().load(
     import.meta.env.BASE_URL + 'alps.webp',
@@ -52,18 +53,18 @@ function groundMaterial() {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.grain = { value: grain }
     shader.vertexShader =
-      'varying vec2 terrainCoord; varying vec2 lanes;\n' +
+      'attribute vec3 secondary; varying vec2 terrainCoord; varying vec2 lanes; varying vec3 localRoad;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
- lanes=uv;terrainCoord=position.xz;`,
+ localRoad=secondary;lanes=uv;terrainCoord=position.xz;`,
       )
     shader.fragmentShader =
-      'uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes;\n' +
+      'uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes; varying vec3 localRoad;\n' +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `#include <color_fragment>
- vec2 lane=abs(mod(lanes+256.,512.)-256.);
+ vec2 lane=abs(mod(lanes+28.,56.)-28.);
  float d=min(lane.x,lane.y);
  float along=lane.x<lane.y?terrainCoord.y:terrainCoord.x;
  float noise1=texture2D(grain,terrainCoord*.12).r;
@@ -74,8 +75,7 @@ function groundMaterial() {
  vec3 grass=mix(vec3(.034,.086,.033),vec3(.39,.385,.085),noise3*.48+noise4*.61);
  grass*=.42+flecks*1.04;
  vec3 rock=mix(vec3(.24,.15,.076),grass,smoothstep(5.7,7.8,d+noise2*1.8));
- vec2 block=floor((lanes+256.)/512.);
- float city=(1.-step(.5,mod(block.x+block.y*2.-1.,5.)))*(1.-smoothstep(95.,125.,max(lane.x,lane.y)));
+ float city=localRoad.z;
  vec2 joint=abs(fract(terrainCoord*.44)-.5);
  vec3 paving=vec3(.29,.295,.312)*(.86+flecks*.23-.20*smoothstep(.47,.5,max(joint.x,joint.y)));
  rock=mix(rock,paving,city);
@@ -84,10 +84,14 @@ function groundMaterial() {
  float aa=clamp(fwidth(d)*.6,.01,.38);
  float edge=1.-smoothstep(.065-aa,.065+aa,abs(d-4.58));
  float dash=(1.-smoothstep(.09-aa,.09+aa,d))*step(4.,mod(along,9.));
- float junction=smoothstep(5.,6.,max(lane.x,lane.y));
+ float junction=smoothstep(5.,6.,max(lane.x,lane.y))*smoothstep(4.,5.,localRoad.x);
  tar=mix(tar,vec3(.87,.83,.68),junction*max(edge,dash)*(.68+.35*flecks));
  float crossing=step(7.,max(lane.x,lane.y))*(1.-step(10.,max(lane.x,lane.y)))*step(.48,fract(d));
  tar=mix(tar,vec3(.81,.78,.68),city*crossing*.85);
+ float trail=localRoad.y;
+ vec3 dust=vec3(.38,.205,.103)*(.45+flecks+noise3*.22-.27*exp(-4.*abs(localRoad.x-1.05)));
+ vec3 laneCol=mix(tar*1.14,dust,trail);
+ rock=mix(laneCol,rock,smoothstep(3.66-trail,4.14-trail,localRoad.x+(noise2-.5)*trail));
  diffuseColor.rgb=mix(tar,rock,smoothstep(5.06,5.38,d+flecks*.21));
  `,
       )
@@ -98,11 +102,23 @@ function land(i, j, material) {
   const divisions = 48
   const geo = new T.PlaneGeometry(tileSize, tileSize, divisions, divisions)
   const { position, uv } = geo.attributes
+  const secondary = new T.BufferAttribute(
+    new Float32Array(position.count * 3),
+    3,
+  )
+  geo.setAttribute('secondary', secondary)
   for (let n = 0; n < position.count; n++) {
     const x = (i + 0.5) * tileSize + position.getX(n),
       z = (j + 0.5) * tileSize - position.getY(n)
     position.setXYZ(n, x, height(x, z), z)
-    uv.setXY(n, x - north(z), z - east(x))
+    const road = roads(x, z)
+    // Clamp the far edge before the signed coordinate flips at watershed boundaries.
+    uv.setXY(
+      n,
+      road.col * 56 + Math.max(-28, Math.min(28, road.u)),
+      road.row * 56 + Math.max(-28, Math.min(28, road.v)),
+    )
+    secondary.setXYZ(n, road.side, Number(road.dirt), Number(urban(x, z)))
   }
   geo.computeVertexNormals()
   const ground = new T.Mesh(geo, material)
@@ -416,12 +432,12 @@ function props(group, assets, items, i, j) {
   }
   // Reflector posts flank the main roads and stop short of junctions.
   for (let z = j * tileSize + 5; z < (j + 1) * tileSize; z += 16) {
-    const x =
-      Math.round(((i + 0.5) * tileSize - north(z)) / 512) * 512 + north(z)
+    const x = north(z, highway((i + 0.5) * tileSize, z).col)
     if (
       x < i * tileSize ||
       x >= (i + 1) * tileSize ||
-      Math.abs(roads(x, z).v) < 13
+      Math.abs(roads(x, z).v) < 13 ||
+      roads(x, z).side < 15
     )
       continue
     for (const side of [-1, 1]) {

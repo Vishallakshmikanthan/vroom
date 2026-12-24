@@ -8,7 +8,6 @@ import {
   nearestStation,
   north,
   east,
-  spacing,
 } from './valley.js'
 import { step } from './race.js'
 const samples = [
@@ -110,15 +109,15 @@ export function cruise(r) {
     r.cruise = null
     return 'Cruise off'
   }
-  const { u, v, d } = roads(r.x, r.z)
+  const { u, v, primary: d, col, row } = roads(r.x, r.z)
   if (d > 5.5) return 'Return to asphalt to cruise'
   if (!r.fuel || r.damage >= 100) return 'Open services to get moving'
   const vertical = Math.abs(u) < Math.abs(v)
-  const lane = vertical ? r.x - north(r.z) : r.z - east(r.x)
+
   const direction = vertical ? -Math.cos(r.heading) : Math.sin(r.heading)
   r.cruise = {
     vertical,
-    base: Math.round(lane / spacing) * spacing,
+    base: vertical ? col : row,
     sign: direction >= 0 ? 1 : -1,
   }
   return 'Cruise on · Steer or brake to cancel'
@@ -140,9 +139,9 @@ function pilot(r, keys) {
   const { vertical, base, sign } = r.cruise
   const look = Math.max(8, Math.abs(r.speed) * 0.78)
   const x = vertical
-    ? base + north(r.z + look * sign) - sign * 1.45
+    ? north(r.z + look * sign, base) - sign * 1.45
     : r.x + look * sign
-  const z = vertical ? r.z + look * sign : base + east(x) + sign * 1.45
+  const z = vertical ? r.z + look * sign : east(x, base) + sign * 1.45
   const error = Math.atan2(x - r.x, r.z - z) - r.heading
   const steer = Math.max(
     -1,
@@ -191,7 +190,12 @@ function tick(r, keys) {
   const power = r.fuel <= 0 || r.damage >= 100 ? 0 : 1 - r.damage * 0.006
   const travel = integrate(
     r,
-    { ...keys, grip: rough ? 0.62 : 1, resistance: rough ? 19 : 0, power },
+    {
+      ...keys,
+      grip: rough ? 0.62 : surface.dirt && surface.primary > 5.6 ? 0.79 : 1,
+      resistance: rough ? 19 : 0,
+      power,
+    },
     probe,
     step,
   )

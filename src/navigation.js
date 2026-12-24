@@ -8,6 +8,7 @@ import {
   nearby,
   nearestStation,
 } from './valley.js'
+import { regionsNear } from './network.js'
 const $ = (id) => document.getElementById(id)
 const tint = '#63fbff'
 function point(c, x, z, r, color) {
@@ -16,7 +17,7 @@ function point(c, x, z, r, color) {
   c.arc(x, z, r, 0, Math.PI * 2)
   c.fill()
 }
-const extent = 875
+let extent = 875
 function drawMap(r, large) {
   const canvas = $(large ? 'atlas' : 'map')
   const c = canvas.getContext('2d')
@@ -38,14 +39,26 @@ function drawMap(r, large) {
   c.scale(scale, scale)
   if (!large) c.rotate(-r.heading)
   c.translate(-r.x, -r.z)
-  nearby(r.x, r.z, r.query, range, (item) => {
-    if (item.kind === 'pine')
-      point(c, item.x, item.z, large ? 6 : 4, '#4caa873e')
-    if (item.kind === 'house' || item.kind === 'tower') {
-      c.fillStyle = '#dcbf8d9e'
-      c.fillRect(item.x - 6, item.z - 5, 12, 10)
+  if (range <= 900)
+    nearby(r.x, r.z, r.query, range, (item) => {
+      if (item.kind === 'pine')
+        point(c, item.x, item.z, large ? 6 : 4, '#4caa873e')
+      if (item.kind === 'house' || item.kind === 'tower') {
+        c.fillStyle = '#dcbf8d9e'
+        c.fillRect(item.x - 6, item.z - 5, 12, 10)
+      }
+    })
+  regionsNear(r.x, r.z, range, ({ paths }) => {
+    for (const { points, dirt } of paths) {
+      c.beginPath()
+      points.forEach(([x, z], k) => c[k ? 'lineTo' : 'moveTo'](x, z))
+      c.strokeStyle = dirt ? '#cb955c' : '#8daab9'
+      c.lineWidth = dirt ? 4 : 6
+      c.setLineDash(dirt ? [9, 6] : [])
+      c.stroke()
     }
   })
+  c.setLineDash([])
   c.beginPath()
   for (const vertical of [true, false]) {
     const center = vertical ? r.x : r.z,
@@ -55,7 +68,7 @@ function drawMap(r, large) {
     for (let i = from; i <= to; i++) {
       for (let k = -range - 10; k <= range + 10; k += 8) {
         const a = k + axis,
-          b = i * spacing + (vertical ? north(a) : east(a))
+          b = vertical ? north(a, i) : east(a, i)
         c[k === -range - 10 ? 'moveTo' : 'lineTo'](
           vertical ? b : a,
           vertical ? a : b,
@@ -69,16 +82,20 @@ function drawMap(r, large) {
   c.strokeStyle = large ? '#b5cadd' : '#cedbe9'
   c.lineWidth = large ? 8 : 6
   c.stroke()
-  for (let i = Math.round(r.x / 512) - 2; i <= Math.round(r.x / 512) + 2; i++) {
+  for (
+    let i = Math.round(r.x / spacing) - Math.ceil(range / spacing) - 1;
+    i <= Math.round(r.x / spacing) + Math.ceil(range / spacing) + 1;
+    i++
+  ) {
     for (
-      let j = Math.round(r.z / 512) - 2;
-      j <= Math.round(r.z / 512) + 2;
+      let j = Math.round(r.z / spacing) - Math.ceil(range / spacing) - 1;
+      j <= Math.round(r.z / spacing) + Math.ceil(range / spacing) + 1;
       j++
     ) {
       const p = station(i, j)
       point(c, p.x, p.z, large ? 26 : 12, '#0eaab8')
       point(c, p.x, p.z, large ? 14 : 6, '#d2ffff')
-      if (large) {
+      if (large && range < 2000) {
         c.fillStyle = 'white'
         c.font = '700 30px Barlow'
         c.fillText(district(p.x, p.z), p.x + 34, p.z + 8)
@@ -116,7 +133,11 @@ function drawMap(r, large) {
   }
 }
 export function showMap(r) {
-  $('mapName').textContent = district(r.x, r.z) + '   /   1.75 KM'
+  $('mapScale').onchange = () => {
+    extent = Number($('mapScale').value)
+    draw()
+  }
+  $('mapName').textContent = district(r.x, r.z)
   $('report').textContent =
     Math.ceil(r.fuel) + '% fuel · ' + Math.floor(r.damage) + '% damage'
   const canvas = $('atlas')
@@ -162,9 +183,13 @@ export function driveHUD(r, force) {
   const service = nearestStation(r.x, r.z)
   $('distance').textContent = r.waypoint
     ? Math.round(Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z)) + ' M'
-    : roads(r.x, r.z).d > 5.6
-      ? 'OFF ROAD'
-      : 'ASPHALT'
+    : roads(r.x, r.z).dirt &&
+        roads(r.x, r.z).d <= 5.6 &&
+        roads(r.x, r.z).primary > 5.6
+      ? 'TRAIL'
+      : roads(r.x, r.z).d > 5.6
+        ? 'OFF ROAD'
+        : 'ASPHALT'
   $('target').textContent = r.waypoint
     ? 'WAYPOINT'
     : service.distance < 28

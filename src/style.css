@@ -1129,3 +1129,17 @@ body:not(.roaming) #event {
     bottom: 10px;
   }
 }
+
+.atlasRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.atlasRow select {
+  background: #13263a;
+  color: white;
+  padding: 5px;
+  border: 1px solid #374858;
+  font: 600 13px Barlow;
+}

@@ -197,7 +197,15 @@
     <dialog id="dispatch">
       <div id="serviceLayout">
         <div>
-          <div class="label" id="mapName"></div>
+          <div class="atlasRow">
+            <div class="label" id="mapName"></div>
+            <select aria-label="Map width" id="mapScale">
+              <option value="420">Local · 840 m</option>
+              <option value="875" selected>District · 1.75 km</option>
+              <option value="1800">Valley · 3.6 km</option>
+              <option value="3600">Region · 7.2 km</option>
+            </select>
+          </div>
           <canvas
             id="atlas"
             width="660"
