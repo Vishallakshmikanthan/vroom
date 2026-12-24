@@ -10,7 +10,7 @@ import {
 export { north, east, spacing, roads, onRoad } from './network.js'
 export const tileSize = 128
 const { sin, cos, abs } = Math
-function terrain(x, z) {
+function rolling(x, z) {
   const { primary: d } = highway(x, z)
   const hills =
     7 * sin(x / 147) +
@@ -27,6 +27,26 @@ function terrain(x, z) {
         18 * cos((x - z) / 136) +
         7 * sin((x + z) / 33))
   )
+}
+// The stunt yard blends into the valley and shares its exact profile with physics.
+export function yard(x, z) {
+  return Math.abs(x - 432) < 40 && Math.abs(z - 247) < 123
+}
+function terrain(x, z) {
+  const outside = rolling(x, z)
+  if (!yard(x, z)) return outside
+  const edge = Math.min(
+    1,
+    (40 - Math.abs(x - 432)) / 13,
+    (123 - Math.abs(z - 247)) / 17,
+  )
+  const ramp = (cx, cz, amp) =>
+    amp *
+    Math.max(0, 1 - Math.abs(x - cx) / 11) ** 0.36 *
+    Math.exp(-(((z - cz) / 9) ** 2))
+  const park =
+    4 + ramp(432, 244, 2.9) + ramp(410, 178, 3.3) + ramp(454, 296, 3.4)
+  return outside + (park - outside) * edge * edge * (3 - 2 * edge)
 }
 const stations = new Map()
 export function waterLevel(lake) {
@@ -153,6 +173,7 @@ export function features(i, j) {
       const { u, v, d, col, row } = roads(x, z)
       const distance = Math.hypot(x - depot.x, z - depot.z)
       if (
+        yard(x, z) ||
         depth(x, z) > 0.01 ||
         d < 14 ||
         distance < 25 ||

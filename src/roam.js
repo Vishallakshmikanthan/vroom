@@ -16,6 +16,7 @@ import { climate, forecast } from './climate.js'
 import { fleet, choose, offroad, onFoot, specialMotion } from './fleet.js'
 import { impact } from './impact.js'
 import { jobs, updateJob, downtown, startJob } from './jobs.js'
+import { verticalStep, fly } from './stunts.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -50,6 +51,7 @@ export function freshDrive(saved) {
     parked: null,
     job: null,
     completed: 0,
+    longest: Number.isFinite(saved?.longest) ? saved.longest : 0,
     best: {},
     result: null,
     impactFx: null,
@@ -100,6 +102,7 @@ export function saveDrive(r) {
   return {
     version: 1,
     completed: r.completed,
+    longest: r.longest,
     best: { ...r.best },
     model,
     altitude,
@@ -117,6 +120,12 @@ export function service(r, action) {
   if (!['repair', 'fuel'].includes(action)) {
     if (r.job) r.waypoint = null
     r.job = r.result = null
+  }
+  if (action === 'stunts' && !r.tow) {
+    choose(r, 'buggy')
+    Object.assign(r, { x: 432, z: 339, heading: 0, waypoint: null })
+    snapshot(r)
+    return 'Stunt park · Accelerate toward the ramp'
   }
   if (action === 'city' || action.startsWith('job/')) {
     if (r.tow) return 'Recovery in progress'
@@ -268,7 +277,8 @@ function tick(r, keys) {
   if (r.walking || ['air', 'boat'].includes(spec.kind))
     return specialMotion(r, keys, spec, step, collision)
   const surface = roads(r.x, r.z)
-  const rough = surface.d > 5.6
+  const rough =
+    surface.d > 5.6 && !(Math.abs(r.x - 432) < 31 && Math.abs(r.z - 247) < 106)
   const dir = Math.sin(r.heading),
     forward = Math.cos(r.heading)
   const probe = (s, side) => ({
@@ -279,33 +289,44 @@ function tick(r, keys) {
     curve: 0,
   })
   const power = r.fuel <= 0 || r.damage >= 100 ? 0 : 1 - r.damage * 0.006
-  const travel = integrate(
-    r,
-    {
-      ...keys,
-      grip:
-        (rough
-          ? offroad.has(r.model)
-            ? 0.91
-            : 0.62
-          : surface.dirt && surface.primary > 5.6
-            ? 0.79
-            : 1) *
-        (1 - r.climate.wet * 0.17),
-      resistance: rough ? (offroad.has(r.model) ? 5 : 19) : 0,
-      power: power * spec.power,
-      mass: spec.mass,
-      limit: spec.limit,
-      turn: spec.turn,
-    },
-    probe,
-    step,
-  )
+  const travel =
+    r.clearance > 0
+      ? fly(r, keys, step)
+      : integrate(
+          r,
+          {
+            ...keys,
+            grip:
+              (rough
+                ? offroad.has(r.model)
+                  ? 0.91
+                  : 0.62
+                : surface.dirt && surface.primary > 5.6
+                  ? 0.79
+                  : 1) *
+              (1 - r.climate.wet * 0.17),
+            resistance: rough ? (offroad.has(r.model) ? 5 : 19) : 0,
+            power: power * spec.power,
+            mass: spec.mass,
+            limit: spec.limit,
+            turn: spec.turn,
+            wheelbase:
+              spec.kind === 'bike'
+                ? 1.7
+                : spec.id === 'bus'
+                  ? 4.55
+                  : spec.kind === 'truck'
+                    ? 3.26
+                    : 2.89,
+          },
+          probe,
+          step,
+        )
   const side = r.slip * step
   r.x += dir * travel + forward * side
   r.z += -forward * travel + dir * side
-  const actor = trafficContact(r)
-  const flooded = depth(r.x, r.z) > 0.46
+  const actor = r.clearance < 1.7 && trafficContact(r)
+  const flooded = r.clearance < 0.35 && depth(r.x, r.z) > 0.46
   if (flooded || actor || collision(r)) {
     r.x = r.previous.x
     r.z = r.previous.z
@@ -319,6 +340,7 @@ function tick(r, keys) {
     r.s += Math.abs(travel)
     r.fuel = Math.max(0, r.fuel - Math.abs(travel) * (rough ? 0.007 : 0.0038))
   }
+  verticalStep(r, step)
   // Pull up beside a depot at walking pace for a complimentary pit stop.
   if (Math.abs(r.speed) < 1.1 && nearestStation(r.x, r.z).distance < 28) {
     r.fuel = Math.min(100, r.fuel + step * 30)

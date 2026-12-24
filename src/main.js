@@ -123,16 +123,23 @@ $('fleet').onclick = () => {
   const job = $('job')
   job.replaceChildren(
     new Option('Downtown · Free drive', 'city'),
+    new Option('Stunt park · Jumps', 'stunts'),
     ...Object.entries(jobs).map(([key, value]) => new Option(value.name, key)),
   )
   job.onchange = () =>
     ($('record').textContent =
       r.completed +
       ' jobs completed' +
-      (r.best[job.value] ? ' · Best ' + r.best[job.value] + ' s' : ''))
+      (job.value === 'stunts'
+        ? ' · Best ' + Math.round(r.longest) + ' m'
+        : r.best[job.value]
+          ? ' · Best ' + r.best[job.value] + ' s'
+          : ''))
   job.onchange()
   $('startJob').onclick = () => {
-    assist(job.value === 'city' ? 'city' : 'job/' + job.value)
+    assist(
+      ['city', 'stunts'].includes(job.value) ? job.value : 'job/' + job.value,
+    )
     $('garage').close()
   }
   let selected = r.model

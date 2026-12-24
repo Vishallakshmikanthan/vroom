@@ -35,6 +35,13 @@ export const handling = {
 
 export function vehicle() {
   return {
+    clearance: 0,
+    liftSpeed: 0,
+    flight: 0,
+    jumpMeters: 0,
+    flightAngle: 0,
+    compression: 0,
+    springSpeed: 0,
     speed: 0,
     slip: 0,
     steer: 0,
@@ -90,8 +97,8 @@ function suspension(r, road, dt, mass) {
       center -
       w.axle * grade -
       bank * w.side * 0.936
-    const stiffness = 37500,
-      damping = 3700
+    const stiffness = 37500 * (mass / 1440) ** 0.78,
+      damping = 3700 * (mass / 1440) ** 0.9
     const force =
       longitudinal +
       transverse +
@@ -200,13 +207,18 @@ export function integrate(r, keys, road, dt) {
   r.speed = next
   if (r.roam) {
     // Bicycle steering in world space, bounded by available lateral grip.
-    const turnRate = (Math.tan(steeringAngle) * next) / 2.89
+    const turnRate = (Math.tan(steeringAngle) * next) / (keys.wheelbase ?? 2.89)
     const maxRate = Math.min(
       1.65,
       (grip * gravity * 1.55) / Math.max(5, Math.abs(next)),
     )
     const target = clamp(turnRate, -maxRate, maxRate) * (1 + hand * 0.46)
-    r.yawRate = damp(r.yawRate, target, hand ? 3.4 : 8.5, dt)
+    r.yawRate = damp(
+      r.yawRate,
+      target,
+      (hand ? 3.4 : 8.5) * clamp(Math.sqrt(1440 / mass), 0.58, 1.25),
+      dt,
+    )
     r.heading += r.yawRate * dt
     r.lateral = r.yawRate * next
     r.slip += dt * (lateral / mass - r.lateral - r.slip * (hand ? 0.65 : 3.5))

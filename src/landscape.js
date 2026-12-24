@@ -97,6 +97,13 @@ function groundMaterial() {
  vec3 laneCol=mix(tar*1.14,dust,trail);
  rock=mix(laneCol,rock,smoothstep(3.66-trail,4.14-trail,localRoad.x+(noise2-.5)*trail));
  diffuseColor.rgb=mix(tar,rock,smoothstep(5.06,5.38,d+flecks*.21));
+ vec2 lot=terrainCoord-vec2(432.,247.);
+ if(abs(lot.x)<30.&&abs(lot.y)<105.){
+ float u=lot.x>11.?lot.x-22.:lot.x< -11.?lot.x+22.:lot.x;
+ float v=lot.x>11.?lot.y-49.:lot.x< -11.?lot.y+69.:lot.y+3.;
+ float arrows=step(1.55,mod(v-abs(u)*.6,3.))*step(abs(u),7.)*step(abs(v),13.);
+ diffuseColor.rgb=mix(tar*1.45,vec3(1.,.52,.043),max(arrows,max(step(29.65,abs(lot.x)),step(104.,abs(lot.y)))));
+ }
  `,
         )
         .replace(
@@ -622,7 +629,7 @@ export function landscape(renderer) {
       ? r.altitude
       : boat
         ? depth(x, z) + r.altitude + 0.05 * Math.sin(r.climate.elapsed * 2.2)
-        : 0
+        : r.clearance + r.compression
     const y = height(x, z) + liftY,
       dx = Math.sin(heading),
       dz = -Math.cos(heading)
@@ -635,7 +642,12 @@ export function landscape(renderer) {
       (height(x - dz, z + dx) - height(x + dz, z - dx)) / 2,
     )
     car.position.set(x, y + 0.025, z)
-    car.rotation.set(grade + r.pitch, -heading, bank + r.roll, 'YXZ')
+    car.rotation.set(
+      (r.clearance > 0 ? r.flightAngle : grade) + r.pitch,
+      -heading,
+      bank + r.roll,
+      'YXZ',
+    )
     if (r.walking || air || boat)
       car.rotation.set(r.pitch, -heading, r.roll, 'YXZ')
     if (!r.walking && spec.kind === 'bike')
@@ -708,7 +720,14 @@ export function landscape(renderer) {
       bz = z + Math.cos(angle) * distance
     const lift = Math.max(0, 5 - distance) * 0.65
     const cy =
-      Math.max(y - (air || boat ? 0 : grade) * distance, height(bx, bz)) +
+      Math.max(
+        y -
+          (air || boat || r.clearance > 0
+            ? 0
+            : Math.max(-0.18, Math.min(0.18, grade))) *
+            distance,
+        height(bx, bz),
+      ) +
       Math.max(0, extra) * (air ? 0.46 : 0.53) +
       2.58 +
       pace * 0.24 +
