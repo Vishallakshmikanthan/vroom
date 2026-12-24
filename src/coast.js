@@ -61,7 +61,7 @@ export function coast(scene){
  const city=skyline()
  city.wrapS=T.RepeatWrapping
  const material=new T.ShaderMaterial({
- uniforms:{sky:{value:sky},city:{value:city},time:{value:0}},
+ uniforms:{sky:{value:sky},city:{value:city},moonAzimuth:{value:.403},time:{value:0}},
  side:T.BackSide,depthWrite:false,
  vertexShader:`
  varying vec3 ray;
@@ -72,7 +72,7 @@ export function coast(scene){
  fragmentShader:`
  varying vec3 ray;
  uniform sampler2D sky,city;
- uniform float time;
+ uniform float time,moonAzimuth;
  float rand(vec2 p){
  vec3 p3=fract(vec3(p.xyx)*.1031);
  p3+=dot(p3,p3.yzx+33.33);
@@ -88,9 +88,9 @@ export function coast(scene){
  void main(){
  vec3 dir=normalize(ray);
  float a=atan(dir.x,-dir.z),e=asin(dir.y),y=e+.082;
- float dx=a+.403;
+ float dx=a+moonAzimuth;
  vec3 col=texture2D(sky, vec2(.5+a*.47746,.06+max(0.,e+.038)*1.53)).rgb*.82;
- vec2 moon=vec2(dx,e-.163);
+ vec2 moon=vec2(dx*1.054,(e-.163)-dx*.075);
  float d=length(moon);
  col+=vec3(.23,.44,.92)*(.37*exp(-d*7.)+.68*exp(-d*28.)+1.4*exp(-d*66.));
  float detail=noise(moon*115.)*.55+noise(moon*240.)*.24+noise(moon*485.)*.21;
@@ -117,5 +117,5 @@ export function coast(scene){
  })
  const sphere=mesh(scene,new T.SphereGeometry(700,64,36),material)
  sphere.renderOrder=-10
- return (camera,t)=>{sphere.position.copy(camera.position);material.uniforms.time.value=t}
+ return (camera,t)=>{sphere.position.copy(camera.position);material.uniforms.moonAzimuth.value=Math.min(.403,camera.aspect*.45);material.uniforms.time.value=t}
 }

@@ -83,10 +83,11 @@ h1{font:italic 800 clamp(50px,7vw,112px)/1 Barlow;text-transform:uppercase;margi
 .actions{gap:7px}.check .label{display:none}.check svg{width:16px}.check small{font-size:15px}.check strong{font-size:22px}
 .digits{font-size:36px}
 #route{left:6px}#map{width:120px}.next .label{display:none}#speedo{width:112px}
-#prompt{bottom:116px;font-size:9px;letter-spacing:.06em}
+#prompt{bottom:224px;font-size:10px;letter-spacing:.09em}
+@media(max-height:740px){#prompt{bottom:29%;font-size:9px}}
 }
 @media(max-height:540px){
-#controls button{width:54px;height:54px}
+ #controls button{width:54px;height:54px}
 #route,#speedo{bottom:78px}#speedo{width:112px}#map{width:107px}.next .label{display:none}#prompt{bottom:12px}
 #menu{gap:7px}#help{font-size:12px;margin:0}#menu button{height:36px}
 }
