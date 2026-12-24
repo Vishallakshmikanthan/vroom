@@ -1,34 +1,41 @@
 import * as T from 'three'
-import {paint,rng} from './art.js'
-import {finish} from './race.js'
+import { paint, rng } from './art.js'
+import { finish } from './race.js'
 
-function grain(){
- const tex=paint(1024,1024,(c,w,h)=>{
- const rand=rng(423)
- const pixels=c.createImageData(w,h)
- for(let i=0;i<w*h;i++){
- const g=rand()*255
- pixels.data.set([g,g,g,255],i*4)
- }
- c.putImageData(pixels,0,0)
- })
- tex.colorSpace=T.NoColorSpace
- tex.wrapS=tex.wrapT=T.RepeatWrapping
- tex.anisotropy=8
- return tex
+function grain() {
+  const tex = paint(1024, 1024, (c, w, h) => {
+    const rand = rng(423)
+    const pixels = c.createImageData(w, h)
+    for (let i = 0; i < w * h; i++) {
+      const g = rand() * 255
+      pixels.data.set([g, g, g, 255], i * 4)
+    }
+    c.putImageData(pixels, 0, 0)
+  })
+  tex.colorSpace = T.NoColorSpace
+  tex.wrapS = tex.wrapT = T.RepeatWrapping
+  tex.anisotropy = 8
+  return tex
 }
 
-export function asphalt(){
- return new T.ShaderMaterial({
- uniforms:{grain:{value:grain()},car:{value:new T.Vector3()},angle:{value:0},gate:{value:0},station:{value:0},brake:{value:0}},
- vertexShader:`
+export function asphalt() {
+  return new T.ShaderMaterial({
+    uniforms: {
+      grain: { value: grain() },
+      car: { value: new T.Vector3() },
+      angle: { value: 0 },
+      gate: { value: 0 },
+      station: { value: 0 },
+      brake: { value: 0 },
+    },
+    vertexShader: `
  varying vec2 road;
  varying vec3 world;
  void main(){
  road=uv; world=position;
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  }`,
- fragmentShader:`
+    fragmentShader: `
  varying vec2 road;
  varying vec3 world;
  uniform sampler2D grain;
@@ -87,6 +94,6 @@ export function asphalt(){
  col*=1.-.22*smoothstep(4.68,5.6,abs(x));
  col=mix(col,vec3(.105,.16,.29),smoothstep(35.,235.,dist));
  gl_FragColor=vec4(col,1.);
- }`
- })
+ }`,
+  })
 }
