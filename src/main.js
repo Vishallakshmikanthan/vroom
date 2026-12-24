@@ -50,8 +50,8 @@ function frame(now){
  const dt=Math.max(0,(now-prior)/1000);prior=now
  advance(r,keys,dt)
  if(r.state==='running'){
- engine.volume=keys.gas?.36:.18
- engine.playbackRate=.58+Math.min(1,r.speed/14)*.48+(r.speed%11)*.038
+ engine.volume=keys.gas?.53:.27
+ engine.playbackRate=.62+Math.min(1,r.speed/14)*.52+(r.speed-Math.min(5,Math.floor(r.speed/11))*11)*.038
  }else engine.pause()
  renderHUD(r)
  draw(r,keys,now/1000,Math.min(.12,dt))
