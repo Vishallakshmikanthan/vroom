@@ -1,92 +1,93 @@
 import './style.css'
 import { createWorld } from './world.js'
-import { freshRace, advance, samplePose } from './race.js'
-const pose = {}
+import { freshRace, advance, samplePose, resetVehicle } from './race.js'
+import { shift } from './vehicle.js'
 import { renderHUD } from './hud.js'
+import { controls } from './input.js'
+import { setup } from './setup.js'
+
 const $ = (id) => document.getElementById(id)
-const draw = createWorld($('scene'))
-let r = freshRace(),
-  keys = {},
-  prior = performance.now(),
-  muted = false
+const settings = setup(),
+  pose = {}
 const engine = new Audio(import.meta.env.BASE_URL + 'motor.mp3')
 engine.loop = true
 engine.preservesPitch = false
+let r = freshRace(),
+  before
+const rotating = matchMedia('(orientation: portrait) and (pointer: coarse)')
+const active = () =>
+  $('rotate').hidden && (r.state === 'running' || r.state === 'ready')
+const input = controls(action, active)
+
 function ignition() {
-  if (!muted) engine.play().catch(() => {})
+  if (!settings.muted) engine.play().catch(() => {})
 }
-function press(key) {
-  if (r.state === 'ready' && key === 'gas') ignition()
-  if (r.state === 'running' || r.state === 'ready') keys[key] = true
-}
-let before
 function pause() {
+  if (!$('rotate').hidden) return
   if (r.state === 'paused') {
     r.state = before
     if (before === 'running') ignition()
-  } else if (['running', 'ready'].includes(r.state)) {
+  } else if (active()) {
     before = r.state
     r.state = 'paused'
-    keys = {}
+    input.clear()
     engine.pause()
   }
 }
-function restart() {
-  engine.pause()
-  r = freshRace()
-  keys = {}
-}
-$('restart').onclick = restart
-$('pause').onclick = $('resume').onclick = pause
-$('audio').onclick = () => {
-  muted = !muted
-  $('audio').textContent = muted ? 'Sound off' : 'Sound on'
-}
-const bindings = {
-  KeyA: 'left',
-  ArrowLeft: 'left',
-  KeyD: 'right',
-  ArrowRight: 'right',
-  KeyW: 'gas',
-  ArrowUp: 'gas',
-  KeyS: 'brake',
-  ArrowDown: 'brake',
-}
-addEventListener('keydown', (e) => {
-  if (e.code in bindings) {
-    e.preventDefault()
-    press(bindings[e.code])
-  }
-  if (!e.repeat && ['Escape', 'KeyP'].includes(e.code)) pause()
-})
-addEventListener('keyup', (e) => {
-  if (bindings[e.code]) keys[bindings[e.code]] = false
-})
-for (const b of document.querySelectorAll('[data-key]')) {
-  b.onpointerdown = (e) => {
-    e.preventDefault()
-    b.setPointerCapture(e.pointerId)
-    press(b.dataset.key)
-  }
-  b.onlostpointercapture =
-    b.onpointercancel =
-    b.onpointerup =
-      () => (keys[b.dataset.key] = false)
-  b.oncontextmenu = (e) => e.preventDefault()
-}
-addEventListener('blur', () => {
-  keys = {}
+function interrupt() {
+  input.clear()
   if (r.state === 'running') pause()
-})
+}
+function action(key) {
+  if (key === 'pause') return pause()
+  if (!active()) return
+  if (key === 'camera') $('camera').click()
+  if (key === 'reset') resetVehicle(r)
+  if (settings.manual && (key === 'down' || key === 'up'))
+    shift(r, key === 'up' ? 1 : -1)
+}
+$('restart').onclick = () => {
+  engine.pause()
+  engine.currentTime = 0
+  r = freshRace()
+  input.clear()
+}
+$('pause').onclick = $('resume').onclick = pause
+function orient() {
+  if (rotating.matches) interrupt()
+  $('rotate').hidden = !rotating.matches
+}
+$('portrait').onclick = () => {
+  $('rotate').hidden = true
+}
+rotating.addEventListener('change', orient)
+orient()
+addEventListener('blur', interrupt)
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && r.state === 'running') pause()
+  if (document.hidden) interrupt()
 })
+$('scene').addEventListener('webglcontextlost', interrupt)
+
+// Unlock the existing recording in the initiating user gesture.
+for (const event of ['pointerdown', 'keydown'])
+  addEventListener(event, (e) => {
+    if (
+      active() &&
+      r.state === 'ready' &&
+      (e.target.dataset?.key === 'gas' || ['KeyW', 'ArrowUp'].includes(e.code))
+    )
+      ignition()
+  })
+const draw = createWorld($('scene'))
+let prior = performance.now()
 function frame(now) {
   const dt = Math.max(0, (now - prior) / 1000)
   prior = now
+  const keys = input.sample(settings)
+  if (r.state === 'ready' && keys.gas && engine.paused) ignition()
   advance(r, keys, dt)
   if (r.state === 'running') {
-    engine.volume = keys.gas ? 0.53 : 0.27
+    engine.volume = (r.gear < 0 ? keys.brake : keys.gas) ? 0.53 : 0.27
     engine.playbackRate = 0.52 + r.rpm / 5900
   } else engine.pause()
   renderHUD(r)

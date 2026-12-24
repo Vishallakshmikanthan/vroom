@@ -105,6 +105,7 @@ export function renderHUD(r) {
     '0',
   )
   $('gear').textContent = r.state === 'ready' ? 'N' : r.gear < 0 ? 'R' : r.gear
+  $('rpm').textContent = Math.round(r.rpm / 10) * 10 + ' RPM'
   const revs = Math.round((r.rpm / 7600) * 50)
   for (let i = 0; i < marks.length; i++) {
     marks[i].style.stroke =

@@ -19,6 +19,7 @@
       <div id="brand">
         <div class="word"><i></i><i></i><i></i>VROOM</div>
         <span>MIDNIGHT COAST</span>
+        <div id="mode"></div>
       </div>
       <div class="clock">
         <div class="label">
@@ -42,7 +43,21 @@
             <strong id="count">0</strong><small> / 6</small>
           </div>
         </div>
-        <button id="pause" aria-label="Pause">
+        <button
+          id="camera"
+          aria-label="Change chase camera"
+          title="Change camera (C)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+        <button
+          id="pause"
+          aria-label="Pause"
+          title="Pause and driving settings"
+        >
           <svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" /></svg>
         </button>
       </div>
@@ -56,6 +71,7 @@
       </div>
       <div id="speedo">
         <svg id="dial" viewBox="0 0 220 195"></svg>
+        <div id="rpm"></div>
         <div class="readout">
           <div id="speed">000</div>
           <span class="label">KM/H</span>
@@ -76,6 +92,12 @@
           </button>
         </div>
         <div>
+          <button data-key="handbrake" aria-label="Handbrake">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="7" />
+              <path d="M4 5Q-1 12 4 19M20 5Q25 12 20 19M12 9v3m0 3v.1" />
+            </svg>
+          </button>
           <button data-key="brake" aria-label="Brake">
             <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg></button
           ><button data-key="gas" aria-label="Accelerate">
@@ -83,19 +105,75 @@
           </button>
         </div>
       </div>
+      <div id="shifts" class="touch">
+        <button data-shift="-1" aria-label="Shift down">−</button>
+        <button data-shift="1" aria-label="Shift up">+</button>
+      </div>
     </div>
     <div id="menu" hidden>
-      <div class="label">MIDNIGHT COAST</div>
-      <h1 id="title"></h1>
-      <div id="result"></div>
-      <div id="help">
-        W / ↑ &nbsp; Accelerate &nbsp; · &nbsp; S / ↓ &nbsp; Brake<br />A D / ←
-        → &nbsp; Steer &nbsp; · &nbsp; Esc &nbsp; Pause<br />Each checkpoint
-        adds 10 seconds.
-      </div>
-      <button id="resume">Resume</button>
-      <button id="restart">Restart</button>
-      <button id="audio">Sound on</button>
+      <section class="summary">
+        <div class="label">MIDNIGHT COAST</div>
+        <h1 id="title"></h1>
+        <div id="result"></div>
+        <button id="resume">Resume</button>
+        <button id="restart">Restart</button>
+        <button id="audio">Sound on</button>
+        <button id="fullscreen" hidden>Full screen</button>
+      </section>
+      <section id="help">
+        <h2>Driving setup</h2>
+        <label
+          >Handling<select id="handling">
+            <option value="arcade">Arcade</option>
+            <option value="simcade">Simcade</option>
+            <option value="simulation">Simulation</option>
+          </select></label
+        >
+        <label
+          >Transmission<select id="transmission">
+            <option value="auto">Automatic</option>
+            <option value="manual">Manual</option>
+          </select></label
+        >
+        <label
+          >Camera<select id="view">
+            <option>Chase</option>
+            <option>Close</option>
+            <option>Far</option>
+          </select></label
+        >
+        <label
+          >Steering<input
+            id="sensitivity"
+            type="range"
+            min="0.55"
+            max="1.45"
+            step="0.05"
+        /></label>
+        <label>Reduced motion<input type="checkbox" id="reduced" /></label>
+        <label class="mobileOption"
+          >Left-handed<input type="checkbox" id="southpaw"
+        /></label>
+        <div class="keyboard">
+          WASD / arrows to drive · Space to slide<br />Q / E to shift · C for
+          camera · R to recover
+        </div>
+        <div class="touch">
+          Hold brake to reverse. Tap the brake circle to slide.
+        </div>
+      </section>
+    </div>
+    <div id="rotate" hidden>
+      <svg viewBox="0 0 64 64">
+        <rect x="7" y="19" width="50" height="28" rx="5" />
+        <path
+          d="M50 28v10M14 12Q27 0 44 10l-3-6m3 6-7 1M50 52Q37 64 20 54l3 6m-3-6 7-1"
+        />
+      </svg>
+      <div class="label">VROOM &nbsp; / &nbsp; MIDNIGHT COAST</div>
+      <h2>Rotate to drive</h2>
+      <p>Turn your device sideways for a wider view and room to steer.</p>
+      <button id="portrait">Continue in portrait</button>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

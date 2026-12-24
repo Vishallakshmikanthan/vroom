@@ -58,6 +58,12 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 })
   await step(1)
+  await page.waitForFunction(
+    () => !document.querySelector('#rotate').hidden,
+    {},
+    { polling: 50 },
+  )
+  await click('portrait')
   const session = await page.context().newCDPSession(page)
   const touch = async (type, ...buttons) => {
     const touchPoints = await Promise.all(
@@ -79,6 +85,20 @@ try {
   assert.equal(await read('speed'), '000')
   await touch('touchEnd')
   console.log('PASS portrait multi-touch throttle and braking')
+  await page.setViewportSize({ width: 844, height: 390 })
+  await step(10)
+  await touch('touchStart', 'gas', 'right')
+  await step(1000)
+  assert.ok(Number(await read('speed')) > 0)
+  await touch('touchEnd')
+  await touch('touchStart', 'handbrake')
+  await step(2200)
+  assert.equal(await read('speed'), '000')
+  await touch('touchEnd')
+  await page.keyboard.press('r')
+  await step(20)
+  assert.equal(await read('speed'), '000')
+  console.log('PASS landscape multi-touch and recovery')
   await click('pause')
   await step(10)
   await click('restart')
@@ -118,6 +138,35 @@ try {
   await step(1)
   assert.equal(await read('time'), '00:45')
   assert.equal(await read('count'), '0')
+  await click('pause')
+  await step(10)
+  await page.evaluate(() => {
+    for (const [id, v] of [
+      ['handling', 'simcade'],
+      ['transmission', 'manual'],
+      ['view', 'Far'],
+    ]) {
+      const el = document.getElementById(id)
+      el.value = v
+      el.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  })
+  await click('resume')
+  await page.keyboard.down('w')
+  await step(2400)
+  assert.equal(await read('gear'), '1')
+  await page.keyboard.press('e')
+  await step(400)
+  assert.equal(await read('gear'), '2')
+  await page.keyboard.up('w')
+  await page.evaluate(() => dispatchEvent(new Event('blur')))
+  await step(20)
+  assert.equal(await read('title'), 'Paused')
+  await page.reload()
+  await step(20)
+  assert.equal(await read('mode'), 'simcade  /  MT')
+  assert.equal(await page.locator('#view').inputValue(), 'Far')
+  console.log('PASS setup persistence, manual shifts and focus pause')
   assert.deepEqual(errors, [])
   console.log('PASS clean restart and no console or network errors')
 } finally {
