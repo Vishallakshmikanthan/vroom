@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { fleet } from '../src/fleet.js'
 import { preview } from 'vite'
 import { advance, freshRace, road } from '../src/race.js'
 
@@ -93,6 +94,55 @@ try {
   console.log(
     'PASS simulation, streamed terrain, cruise, services and saved position',
   )
+  const openFleet = async () => {
+    await click('fleet')
+    assert.ok(await page.locator('#garage').isVisible())
+  }
+  for (const model of Object.values(fleet)) {
+    await openFleet()
+    await page
+      .getByRole('button', { name: model.category, exact: true })
+      .evaluate((b) => b.click())
+    await page
+      .locator('[data-id="' + model.id + '"]')
+      .evaluate((b) => b.click())
+    await click('take')
+    await step(60)
+    assert.deepEqual(errors, [])
+    assert.match(await read('notice'), /ready/)
+  }
+  console.log('PASS garage, all 44 rendered models and five categories')
+  for (const id of ['city', 'taxi', 'courier', 'lake', 'air', 'stunts']) {
+    await openFleet()
+    await page.selectOption('#job', id)
+    await click('startJob')
+    await step(25)
+    assert.deepEqual(errors, [])
+  }
+  await page.keyboard.down('w')
+  for (let i = 0; i < 14; i++) await step(500)
+  await page.keyboard.up('w')
+  await page.waitForTimeout(110)
+  await step(30)
+  assert.match(await read('notice'), /jump/)
+  await click('services')
+  await page.selectOption('#hour', '23')
+  await page.selectOption('#weather', 'Storm')
+  await page.selectOption('#clockRate', '0')
+  await click('closeMap')
+  await page.waitForTimeout(110)
+  await step(1500)
+  assert.match(await read('conditions'), /23:00.*Storm/)
+  await click('pause')
+  await step(20)
+  await click('restart')
+  await step(40)
+  await page.keyboard.press('f')
+  await step(30)
+  assert.match(await read('notice'), /On foot/)
+  await page.keyboard.press('f')
+  await step(30)
+  console.log('PASS missions, jump, night storm and walking')
   await click('event')
   await step(20)
   assert.equal(await page.locator('.clock').isVisible(), true)
