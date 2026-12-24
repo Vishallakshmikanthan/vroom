@@ -1,3 +1,4 @@
+import { shell, rounded } from './panels.js'
 import * as T from 'three'
 import { flat, lit, mesh, strip, box, paint, glow } from './art.js'
 
@@ -64,6 +65,78 @@ export function sportsCar(scene) {
       new T.TubeGeometry(path, Math.max(10, points.length * 4), r, 6),
       mat,
     )
+  }
+  // Wrap the nose between the front arches, with recessed intakes,
+  // a two-stage splitter and twin swept light guides.
+  shell(car, body, [
+    [-2.339, 0.662, 0.194, 0.415, 0.38],
+    [-2.29, 0.82, 0.166, 0.434, 0.39],
+    [-2.178, 0.934, 0.169, 0.523, 0.36],
+    [-1.88, 0.981, 0.181, 0.558, 0.39],
+  ])
+  shell(car, trim, [
+    [-2.386, 0.672, 0.114, 0.166],
+    [-2.331, 0.869, 0.103, 0.161],
+    [-2.041, 0.997, 0.108, 0.185],
+  ])
+  shell(car, black, [
+    [-2.351, 0.413, 0.182, 0.357, 0.32],
+    [-2.293, 0.576, 0.157, 0.394, 0.31],
+    [-2.21, 0.623, 0.172, 0.364],
+  ])
+  for (let i = -5; i <= 5; i++)
+    box(car, trim, 0.013, 0.149, 0.042, 0.077 * i, 0.264, -2.346)
+  const daylight = flat(0xdaf6ff)
+  for (const s of [-1, 1]) {
+    const intake = rounded(
+      car,
+      black,
+      0.298,
+      0.166,
+      0.112,
+      s * 0.708,
+      0.292,
+      -2.298,
+      0.042,
+    )
+    intake.rotation.y = -s * 0.41
+    for (const y of [0.255, 0.311])
+      box(car, trim, 0.232, 0.019, 0.041, s * 0.712, y, -2.35).rotation.y =
+        -s * 0.41
+    const guide = [
+      [s * 0.493, 0.499, -2.288],
+      [s * 0.681, 0.55, -2.226],
+      [s * 0.871, 0.601, -2.13],
+      [s * 0.958, 0.692, -1.924],
+    ]
+    pipe(guide, 0.066, black)
+    for (const h of [-0.021, 0.024])
+      pipe(
+        guide.map(([x, y, z]) => [x, y + 0.042 + h, z - 0.048 + h * 0.72]),
+        0.012,
+        daylight,
+      )
+    glow(car, s * 0.779, 0.61, -2.24, 1.02, 0.548, 0x8fcfff, 0.79)
+    pipe(
+      [
+        [s * 0.31, 0.492, -2.226],
+        [s * 0.432, 0.641, -1.869],
+        [s * 0.516, 0.736, -1.251],
+      ],
+      0.008,
+      trim,
+    )
+    for (let i = 0; i < 3; i++)
+      rounded(
+        car,
+        black,
+        0.209,
+        0.022,
+        0.047,
+        s * 0.681,
+        0.721 + i * 0.008,
+        -1.51 + i * 0.083,
+      ).rotation.z = s * 0.121
   }
   // Width, shoulder height and centre-deck height at each body station.
   const stations = [

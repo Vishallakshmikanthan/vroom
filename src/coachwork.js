@@ -200,7 +200,39 @@ export function coachwork({
           z - 0.002,
         )
     }
-    part(beam, 0.535, 0.111, 0.084, side * 0.641, belt * 0.698, -L + 0.04, 0.04)
+    part(
+      beam,
+      0.489,
+      0.071,
+      0.081,
+      side * 0.641,
+      belt * 0.698,
+      -L - 0.052,
+      0.031,
+    )
+    part(graphite, 0.28, 0.103, 0.102, side * 0.665, base + 0.115, -L - 0.012)
+    if (!traffic) {
+      part(
+        beam,
+        0.302,
+        0.021,
+        0.063,
+        side * 0.694,
+        belt * 0.698 - 0.079,
+        -L - 0.061,
+      )
+      part(trim, 0.226, 0.014, 0.034, side * 0.667, base + 0.101, -L - 0.066)
+      glow(
+        car,
+        side * 0.64,
+        belt * 0.698,
+        -L - 0.13,
+        1.44,
+        0.61,
+        0xe8faff,
+        0.61,
+      )
+    }
     part(
       rubber,
       0.55,
@@ -208,7 +240,7 @@ export function coachwork({
       0.064,
       side * 0.637,
       belt * 0.698,
-      -L + 0.067,
+      -L - 0.032,
       0.04,
     )
     part(lamp, 0.223, 0.03, 0.05, side * 0.8, base + 0.125, L + 0.003)
@@ -232,6 +264,7 @@ export function coachwork({
   part(trim, width * 0.816, 0.024, 0.038, 0, belt - 0.059, L + 0.009)
   part(graphite, 0.58, 0.195, 0.081, 0, belt - 0.32, L + 0.005, 0.025)
   part(graphite, width * 0.49, 0.246, 0.079, 0, belt * 0.655, -L + 0.013)
+  part(rubber, width * 0.876, 0.075, 0.182, 0, base - 0.023, -L + 0.014)
   if (traffic) return
   bodyKit({
     car,
