@@ -155,7 +155,8 @@ export function coast(scene) {
  }`,
   })
   const sphere = mesh(scene, new T.SphereGeometry(700, 64, 36), material)
-  sphere.renderOrder = -10
+  // Let opaque terrain and the car fill depth before shading the distant bay.
+  sphere.renderOrder = 10
   return (camera, t) => {
     sphere.position.copy(camera.position)
     material.uniforms.moonAzimuth.value = Math.min(0.403, camera.aspect * 0.45)

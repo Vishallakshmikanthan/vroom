@@ -87,42 +87,48 @@ function clock(t) {
     '.' + pad(cs % 100),
   ]
 }
+function setText(id, value) {
+  const label = $(id)
+  if (label.textContent !== String(value)) label.textContent = value
+}
 let lastState,
+  lastRevs = -1,
   lastMap = -1
 export function renderHUD(r) {
-  if (r.state === lastState && r.state !== 'running') return
+  const changed = r.state !== lastState
+  if (!changed && r.state !== 'running') return
   lastState = r.state
   const [secs, frac] = clock(r.time)
-  $('time').textContent = secs
-  $('ms').textContent = frac
+  setText('time', secs)
+  setText('ms', frac)
   $('time').classList.toggle('danger', r.time < 10)
-  $('count').textContent = r.gate
+  setText('count', r.gate)
   const target = gates[r.gate] ?? finish
-  $('target').textContent = target === finish ? 'FINISH' : 'CHECKPOINT'
-  $('distance').textContent = Math.ceil(target - r.s) + ' M'
-  $('speed').textContent = String(Math.round(Math.abs(r.speed) * 3.6)).padStart(
-    3,
-    '0',
-  )
-  $('gear').textContent = r.state === 'ready' ? 'N' : r.gear < 0 ? 'R' : r.gear
-  $('rpm').textContent = Math.round(r.rpm / 10) * 10 + ' RPM'
+  setText('target', target === finish ? 'FINISH' : 'CHECKPOINT')
+  setText('distance', Math.ceil(target - r.s) + ' M')
+  setText('speed', String(Math.round(Math.abs(r.speed) * 3.6)).padStart(3, '0'))
+  setText('gear', r.state === 'ready' ? 'N' : r.gear < 0 ? 'R' : r.gear)
+  setText('rpm', Math.round(r.rpm / 10) * 10 + ' RPM')
   const revs = Math.round((r.rpm / 7600) * 50)
-  for (let i = 0; i < marks.length; i++) {
-    marks[i].style.stroke =
-      i > 44
-        ? i <= revs
-          ? '#ff465a'
-          : '#ff465a99'
-        : i <= revs
-          ? cyan
-          : '#e1edff88'
-  }
+  if (revs !== lastRevs)
+    for (let i = 0; i < marks.length; i++) {
+      marks[i].style.stroke =
+        i > 44
+          ? i <= revs
+            ? '#ff465a'
+            : '#ff465a99'
+          : i <= revs
+            ? cyan
+            : '#e1edff88'
+    }
+  lastRevs = revs
   $('bonus').style.opacity = clamp(r.bonus * 2, 0, 1)
-  $('prompt').hidden = r.state !== 'ready'
-  if (Math.abs(r.s - lastMap) > 0.15) {
+  if (changed || Math.abs(r.s - lastMap) > 1) {
     map(r.s)
     lastMap = r.s
   }
+  if (!changed) return
+  $('prompt').hidden = r.state !== 'ready'
   const paused = r.state === 'paused',
     done = r.state === 'finished'
   $('menu').hidden = ['ready', 'running'].includes(r.state)
