@@ -432,7 +432,7 @@ export function coachwork({
         part(trim, 1.86, 0.131, 0.08, 0, zone - 0.746 + n * 0.148, 2.501)
       if (id === 'fire')
         for (const s of [-1, 1])
-          part(stripe, 0.069, 0.076, 4.43, s * 0.51, zone + 1.07, 0.09)
+          part(trim, 0.069, 0.076, 4.43, s * 0.51, zone + 1.07, 0.09)
     }
   }
   if (sport || hatch || classic) {
