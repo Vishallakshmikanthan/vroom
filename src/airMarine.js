@@ -258,7 +258,7 @@ export function airMarine({
         0.672,
         jet ? 1.99 : 0.952,
       )
-      if (large)
+      if (id === 'airliner')
         for (let n = 0; n < 12; n++)
           oval(
             glass,
@@ -269,6 +269,10 @@ export function airMarine({
             0.142,
             0.111,
           )
+      if (id === 'transport') {
+        engine(s * 4.19, 0.128, 0.218, 0.46)
+        propeller(s * 4.19, 0.128, -0.632, 1.163, 'z', 4)
+      }
       if (large) engine(s * 2.58, -0.095, 0.048, 0.613)
       if (jet) engine(s * 0.52, 0.532, 2.063, 0.601)
       if (id === 'floatplane') {
@@ -287,9 +291,9 @@ export function airMarine({
         ])
     }
     if (!large && !jet) propeller(0, 0.435, -4.64, 1.34, 'z', 3)
-    part(paint, 0.157, 2.09, 1.048, 0, 1.839, 3.992).rotation.x = 0.45
-    part(lamp, 0.127, 0.112, 0.208, 0, 2.776, 4.438)
-    glow(car, 0, 2.81, 4.46, 0.78, 0.78, 0xff1a17)
+    if (!jet) part(paint, 0.157, 2.09, 1.048, 0, 1.839, 3.992).rotation.x = 0.45
+    if (!jet) part(lamp, 0.127, 0.112, 0.208, 0, 2.776, 4.438)
+    if (!jet) glow(car, 0, 2.81, 4.46, 0.78, 0.78, 0xff1a17)
   }
   return (t) => rotors.forEach((o, i) => (o.rotation.z = t * (i ? 38 : 21)))
 }

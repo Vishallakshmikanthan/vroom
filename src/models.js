@@ -1,3 +1,4 @@
+import { equipment } from './equipment.js'
 import { airMarine } from './airMarine.js'
 import { chassis, bespoke } from './chassis.js'
 import { enamel, rounded, tube, badge, coachwork } from './coachwork.js'
@@ -221,6 +222,8 @@ function build(scene, spec) {
       blinks.push(glow(car, side * 0.23, y + 0.13, -0.17, 2, 2, tint))
     }
   }
+  if (air || bike || water)
+    equipment({ car, id, paint, rubber, trim, glass, lamp, beam, oval, part })
   car.scale.setScalar(scale)
   car.traverse((o) => {
     if (o.isMesh) o.castShadow = true
