@@ -31,3 +31,14 @@ These are acceptance targets. Aim for under 2 s to first draw locally, no sectio
 3. On Android Chrome, iPhone Safari and a tablet, test cutouts, portrait rotation and returning to landscape, fullscreen denial, multiple simultaneous touches, interrupted pointers, audio unlock and background resume.
 4. Compare 30, 60 and 120 Hz input traces, brake distance, controlled slides and reverse. Inspect lamp, gate and rail clearance at maximum steering and check for camera clipping.
 5. Profile ten restarts and 20 minutes of driving on actual devices. Capture GPU type, pixel ratio, p95, worst stall, heap, draw counts and heat. Repeat on low battery. Record unsupported features and device-specific limits before release.
+
+## Phase 1 results
+
+16 tests passed. Chrome finished the scripted run with 21.77 s left. The browser checks covered pause, timeout, reverse controls, recovery, both touch orientations, manual shifting, saved options and focus loss. Tilt orientation and permission were simulated. A denied gamepad API still allowed keyboard driving.
+
+| Build | Viewport | First draw | FPS | p95 frame | JS heap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Phase 1 | 1280 × 720 | 869 ms | 164.5 | 6 ms | 44 MiB |
+| Phase 1 | 844 × 390 touch | 600 ms | 165 | 6 ms | 38 MiB |
+
+The same machine varied from 53.4 to 159.5 FPS at 720p across two preceding runs before the final HUD and overdraw changes. Short samples cannot establish a sustained improvement. The JS bundle is 609.62 kB minified and triggered the Vite size advisory. Android, iOS, physical controller, orientation prompts and long-duration memory testing remain open.

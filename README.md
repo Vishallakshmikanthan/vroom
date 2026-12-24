@@ -1,6 +1,6 @@
 # Vroom
 
-A 3D arcade time trial on **Midnight Coast**, a 3.92 km two-lane cliff road. A WebGL 2 browser is required. The game runs locally with no backend.
+Drive **Checkpoint Rush** on Midnight Coast, a 3.92 km two-lane cliff road. This is the first playable milestone of the driving simulator. A WebGL 2 browser is required. The game runs locally with no backend.
 
 ![Vroom's chase camera overlooking the bay](docs/midnight-coast.jpg)
 
@@ -8,14 +8,22 @@ A 3D arcade time trial on **Midnight Coast**, a 3.92 km two-lane cliff road. A W
 
 Hold the accelerator to start the 45-second countdown. Each of the six cyan gates adds 10 seconds. Reach the gold finish gate before time runs out. The finish screen shows your remaining time.
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Accelerate | W or ↑ | Up pedal |
-| Brake | S or ↓ | Down pedal |
-| Steer | A / D or ← / → | Left and right buttons |
-| Pause or resume | Esc or P | Pause button or Resume |
+| Action | Keyboard | Touch | Standard gamepad |
+| --- | --- | --- | --- |
+| Accelerate | W or ↑ | Up pedal | Right trigger |
+| Brake, then hold for reverse | S or ↓ | Down pedal | Left trigger |
+| Steer | A / D or ← / → | Arrows or optional tilt | Left stick |
+| Handbrake | Space | Amber circle | Bottom face button |
+| Shift down / up in manual | Q / E | − / + | Left / right bumper |
+| Change chase view | C | Camera button | Top face button |
+| Recover at the same distance | R | — | Left face button |
+| Pause or resume | Esc or P | Pause or Resume | Start |
 
-Follow the chevrons and watch the route preview before tight bends. Ease off the accelerator before a hairpin and steer into the turn. Scraping the guardrail costs speed. The pause menu includes sound and restart controls.
+Follow the chevrons and ease off the accelerator before a hairpin. Scraping the guardrail costs speed. In reverse, press the accelerator to brake and return to forward drive. Backtracking never awards a second checkpoint bonus.
+
+Pause to switch between Arcade, Simcade and Simulation, pick a transmission and chase distance, adjust steering sensitivity, reduce camera motion or mute the engine. These preferences persist on this browser when storage is available. Arcade is the most forgiving. All three use the same road-relative vehicle model.
+
+On touchscreens, rotate to landscape for simultaneous steering and pedal control or choose to continue in portrait. Left-handed mode swaps steering and pedals. On a compatible secure origin, hold the device in your neutral driving position and enable tilt from pause. Disable and re-enable to recalibrate. Buttons remain available. Fullscreen and orientation locking depend on browser support.
 
 ## Run locally
 
@@ -34,9 +42,12 @@ Open the URL printed by Vite. To play on a phone on the same trusted network, us
 - `npm run test:browser` builds and runs a scripted race in headless Chrome, including touch, pause and restart checks. Install Google Chrome locally or set `BROWSER=msedge` to use installed Edge.
 - `npm run build` writes the static site to `dist/`. Serve the directory over HTTP. Relative asset URLs support hosting under a subpath.
 - `npm run preview` serves the production build locally.
+- `npm run benchmark` samples real frame intervals for desktop and touch viewports on the host GPU.
 
 ## Implementation
 
 Three.js renders a custom coupe, a sectioned road mesh, moving lights and a shader-based coastal panorama. The city windows and trees are drawn procedurally. The sky and slate textures were generated with ImageGen and the engine loop with Sound. Fonts are bundled locally through Fontsource.
 
-The simulation in `src/race.js` uses distance along the road and lateral offset, with steering inertia, curve-dependent slip and guardrail impacts. It resolves gate and finish times within physics steps independently of the rendering frame rate.
+The simulation in `src/race.js` runs at 120 Hz and interpolates between poses. The force model in `src/vehicle.js` drives steering, engine RPM, gear changes, wheel load, body roll and collision feedback. Gate and finish times are resolved within each tick.
+
+See the [architecture and roadmap](docs/ARCHITECTURE.md), [asset and dependency review](docs/ASSETS.md), [rendering coverage](docs/RENDERING.md) and [benchmarks and testing checklist](docs/VALIDATION.md). Connected open-world driving, additional environments and offline installation are future milestones.
