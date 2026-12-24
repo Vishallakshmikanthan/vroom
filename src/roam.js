@@ -262,24 +262,13 @@ function pilot(r, keys) {
 // of the obstacle and lets a glancing blow retain tangential speed.
 function collision(r) {
   const spec = fleet[r.model]
-  const half = r.walking
-    ? 0
-    : spec.kind === 'bike'
-      ? 0.73
-      : spec.id === 'bus'
-        ? 3.02
-        : spec.id === 'limo'
-          ? 2.42
-          : spec.kind === 'truck'
-            ? 1.48
-            : 1.19
+  const { length, width, bike } = spec.chassis
   const radius = r.walking
     ? 0.36
-    : spec.kind === 'bike'
+    : bike
       ? 0.48
-      : spec.kind === 'truck'
-        ? 1.16
-        : 1
+      : (spec.id === 'tank' ? 1.44 : width / 2) * spec.scale
+  const half = r.walking ? 0 : bike ? 0.73 : (length * spec.scale) / 2 - radius
   const dx = Math.sin(r.heading),
     dz = -Math.cos(r.heading)
   let contact
@@ -357,14 +346,7 @@ function tick(r, keys) {
             mass: spec.mass,
             limit: spec.limit,
             turn: spec.turn,
-            wheelbase:
-              spec.kind === 'bike'
-                ? 1.7
-                : spec.id === 'bus'
-                  ? 4.55
-                  : spec.kind === 'truck'
-                    ? 3.26
-                    : 2.89,
+            chassis: spec.chassis,
           },
           probe,
           step,
@@ -406,6 +388,7 @@ export function drive(r, keys, dt) {
     r.state === 'ready' &&
     (keys.gas ||
       keys.brake ||
+      (r.model === 'tank' && (keys.left || keys.right)) ||
       r.cruise ||
       (r.walking && (keys.left || keys.right)))
   )

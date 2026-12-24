@@ -35,32 +35,7 @@ function build(scene, spec) {
     water = kind === 'boat',
     air = kind === 'air'
   const monster = id.startsWith('monster') || id === 'mine'
-  const radius = monster ? 0.68 : id === 'tractor' ? 0.71 : big ? 0.445 : 0.365
-  const length =
-    {
-      bus: 7.3,
-      limo: 6.3,
-      mini: 3.74,
-      hatch: 4.04,
-      classic: 4.93,
-      rally: 4.17,
-      sedan: 4.66,
-      patrol: 4.79,
-      taxi: 4.6,
-      formula: 4.79,
-      buggy: 4.16,
-      tractor: 3.78,
-      rocket: 4.88,
-      hotrod: 4.2,
-      van: 4.8,
-      parcel: 5.42,
-      rcTruck: 4.54,
-    }[id] ?? (big ? 5.05 : 4.34)
-  const width = big
-    ? 2.24
-    : ['sport', 'racer', 'formula', 'rocket'].includes(id)
-      ? 2.08
-      : 1.89
+  const { radius, length, width } = spec.chassis
   const cab = big ? 2.48 : 1.47
   const high = radius * 1.67
   const short = [

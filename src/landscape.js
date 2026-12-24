@@ -667,7 +667,7 @@ export function landscape(renderer) {
       : air
         ? 9 * spec.scale
         : spec.kind === 'truck'
-          ? 3 * spec.scale
+          ? (r.model === 'buggy' ? 1 : 3) * spec.scale
           : boat
             ? 2
             : spec.scale * 1.4 - 1.4

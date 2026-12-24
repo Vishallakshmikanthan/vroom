@@ -5,6 +5,72 @@ import { trafficState } from './traffic.js'
 
 // Mass in kg, speed in m/s. Scale is visual, steering is relative to the coupe.
 export const fleet = {}
+// Model dimensions feed rendering, chassis probes and the collision capsule.
+// Front bias is a share of engine force, not the weight distribution.
+function chassis(id, kind, scale) {
+  const big = kind === 'truck',
+    bike = kind === 'bike',
+    monster = id.startsWith('monster') || id === 'mine'
+  const radius = monster ? 0.68 : id === 'tractor' ? 0.71 : big ? 0.445 : 0.365
+  const length =
+    {
+      bus: 7.3,
+      limo: 6.3,
+      mini: 3.74,
+      hatch: 4.04,
+      classic: 4.93,
+      rally: 4.17,
+      sedan: 4.66,
+      patrol: 4.79,
+      taxi: 4.6,
+      formula: 4.79,
+      buggy: 4.16,
+      tractor: 3.78,
+      rocket: 4.88,
+      hotrod: 4.2,
+      van: 4.8,
+      parcel: 5.42,
+      rcTruck: 4.54,
+    }[id] ?? (big ? 5.05 : 4.34)
+  const width = big
+    ? 2.24
+    : ['sport', 'racer', 'formula', 'rocket'].includes(id)
+      ? 2.08
+      : 1.89
+
+  const race = ['formula', 'sport', 'racer', 'rocket'].includes(id)
+  const dirt =
+    ['rally', 'buggy', 'trail', 'pickup', 'rcTruck'].includes(id) || monster
+  const front = [
+    'hatch',
+    'mini',
+    'sedan',
+    'taxi',
+    'parcel',
+    'van',
+    'ice',
+  ].includes(id)
+  const rear =
+    ['classic', 'hotrod', 'rocket', 'formula', 'racer'].includes(id) || bike
+  return {
+    length,
+    width,
+    radius,
+    wheelbase: id === 'coupe' ? 2.89 : (bike ? 1.82 : length * 0.656) * scale,
+    track: id === 'coupe' ? 1.872 : bike ? 0.57 : (width - 0.086) * scale,
+    tyre: id === 'coupe' ? 0.354 : radius * scale,
+    spring: race ? 1.54 : dirt ? 0.77 : big ? 0.91 : 1,
+    cg:
+      (race ? 0.319 : monster ? 1.07 : big ? 0.81 : bike ? 0.61 : 0.48) * scale,
+    travel: (dirt ? 0.177 : big ? 0.111 : race ? 0.051 : 0.082) * scale,
+    aero: id === 'formula' ? 3.7 : race ? 1.94 : big ? 0.16 : 1.05,
+    front: front ? 0.8 : rear ? 0.08 : dirt ? 0.49 : 0.43,
+    grip: race ? 1.08 : big && !dirt ? 0.89 : rear && !bike ? 0.95 : 1,
+    pivot: id === 'tank',
+    bike,
+  }
+}
+
 function group(category, kind, rows) {
   for (const [id, name, color, mass, limit, power, turn, scale = 1] of rows)
     fleet[id] = {
@@ -16,6 +82,7 @@ function group(category, kind, rows) {
       power,
       turn,
       scale,
+      chassis: chassis(id, kind, scale),
       category,
       kind,
     }
@@ -176,7 +243,21 @@ export function specialMotion(r, keys, spec, dt, collision) {
     dt,
   )
   r.steer = damp(r.steer, steer, 7, dt)
-  r.yawRate = r.steer * (walk ? 2.6 : spec.turn * (air ? 0.97 : 1.58))
+  const rotor = ['heli', 'policeHeli', 'gunship'].includes(spec.id)
+  const authority = walk
+    ? 2.6
+    : air
+      ? rotor
+        ? 1.24
+        : 0.22 + Math.min(0.77, Math.abs(r.speed) * 0.027)
+      : (r.speed < 0 ? -1 : 1) *
+        (0.32 + Math.min(1.29, Math.abs(r.speed) * 0.24))
+  r.yawRate = damp(
+    r.yawRate,
+    r.steer * authority * (walk ? 1 : spec.turn),
+    walk ? 16 : rotor ? 6 : 3.8,
+    dt,
+  )
   r.heading += r.yawRate * dt
   r.roll = damp(r.roll, walk ? 0 : -r.steer * (air ? 0.43 : 0.11), 4, dt)
   const dx = Math.sin(r.heading),

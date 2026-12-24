@@ -81,39 +81,52 @@ export function shift(r, delta) {
   r.gear = next
   r.shiftTime = 0.145
 }
-function suspension(r, road, dt, mass) {
+function suspension(r, road, dt, mass, chassis) {
+  const {
+    wheelbase = 2.89,
+    track = 1.872,
+    cg = 0.48,
+    travel = 0.082,
+    spring = 1,
+    aero = 1.05,
+    bike = false,
+  } = chassis ?? {}
+  const halfTrack = track * 0.5
   // Sample the pavement below each wheel, subtract the tangent plane,
   // then react to local road displacement and load transfer with damped springs.
   const center = road(r.s, r.offset).y
   const grade = (road(r.s + 1, r.offset).y - road(r.s - 1, r.offset).y) * 0.5
   const bank = r.roam ? (road(r.s, 1).y - road(r.s, -1).y) * 0.5 : 0
-  const weight = mass * gravity + 1.05 * r.speed * r.speed
+  const weight = mass * gravity + aero * r.speed * r.speed
   let pitch = 0,
     roll = 0
   for (const w of r.suspension) {
+    if (chassis) w.axle = Math.sign(w.axle) * wheelbase * 0.5
     const longitudinal =
-      (-Math.sign(w.axle) * mass * r.accel * 0.48) / (2 * 2.89)
-    const transverse = (-w.side * mass * r.lateral * 0.48) / (2 * 1.872)
+      (-Math.sign(w.axle) * mass * r.accel * cg) / (2 * wheelbase)
+    const transverse = bike
+      ? 0
+      : (-w.side * mass * r.lateral * cg) / (2 * track)
     const height =
-      road(r.s + w.axle, r.offset + w.side * 0.936).y -
+      road(r.s + w.axle, r.offset + w.side * halfTrack).y -
       center -
       w.axle * grade -
-      bank * w.side * 0.936
-    const stiffness = 37500 * (mass / 1440) ** 0.78,
-      damping = 3700 * (mass / 1440) ** 0.9
+      bank * w.side * halfTrack
+    const stiffness = 37500 * spring * (mass / 1440) ** 0.78,
+      damping = 3700 * Math.sqrt(spring) * (mass / 1440) ** 0.9
     const force =
       longitudinal +
       transverse +
       stiffness * (height - w.travel) -
       damping * w.velocity
     w.velocity += (force * dt) / (mass / 4)
-    w.travel = clamp(w.travel + w.velocity * dt, -0.082, 0.082)
+    w.travel = clamp(w.travel + w.velocity * dt, -travel, travel)
     w.load = Math.max(
       0,
       weight / 4 + stiffness * (w.travel - height) + damping * w.velocity,
     )
-    pitch -= (Math.sign(w.axle) * w.travel) / 5.78
-    roll -= (w.side * w.travel) / 3.744
+    pitch -= (Math.sign(w.axle) * w.travel) / (2 * wheelbase)
+    roll -= (w.side * w.travel) / (2 * track)
   }
   r.roll = roll
   r.pitch = pitch
@@ -168,8 +181,10 @@ export function integrate(r, keys, road, dt) {
     ((torque(r.rpm) * ratio * 0.94 * throttle * clutch) / radius) *
     (keys.power ?? 1)
   const drive = (reverse ? -1 : 1) * (coupled > redline || pedal ? 0 : power)
-  const grade = suspension(r, road, dt, mass)
-  const grip = style.grip * clamp(keys.grip ?? 1, 0.15, 1)
+  const chassis = keys.chassis
+  const grade = suspension(r, road, dt, mass, chassis)
+  const grip =
+    style.grip * (chassis?.grip ?? 1) * clamp(keys.grip ?? 1, 0.15, 1)
   const curve = road(r.s).curve
   const steeringAngle =
     r.steer *
@@ -184,8 +199,9 @@ export function integrate(r, keys, road, dt) {
     const limit = w.load * grip
     const braking =
       pedal * (front ? 0.3 : 0.2) * mass * 15 + (!front ? hand * mass * 5 : 0)
+    const bias = chassis?.front ?? 0.43
     const requested =
-      drive * (front ? 0.215 : 0.285) - Math.sign(r.speed) * braking
+      drive * (front ? bias / 2 : (1 - bias) / 2) - Math.sign(r.speed) * braking
     // Bound longitudinal demand first, then spend remaining tyre grip on steering.
     // The front tyres keep an allowance for steering under hard braking.
     const fx = clamp(requested, -limit * 0.966, limit * 0.966)
@@ -202,6 +218,7 @@ export function integrate(r, keys, road, dt) {
 
   let next = r.speed + dt * ((longitudinal - drag) / mass - grade * gravity)
   if ((pedal || hand) && next * r.speed <= 0) next = 0
+  if (chassis && !throttle && speed < 0.06 && Math.abs(grade) < 0.26) next = 0
   const resistance = (rolling / mass + hand * 2.4) * dt
   next = Math.sign(next) * Math.max(0, Math.abs(next) - resistance)
   next = clamp(next, -10, keys.limit ?? 56)
@@ -209,12 +226,21 @@ export function integrate(r, keys, road, dt) {
   r.speed = next
   if (r.roam) {
     // Bicycle steering in world space, bounded by available lateral grip.
-    const turnRate = (Math.tan(steeringAngle) * next) / (keys.wheelbase ?? 2.89)
+    const wheelbase = chassis?.wheelbase ?? keys.wheelbase ?? 2.89
+    const turnRate = (Math.tan(steeringAngle) * next) / wheelbase
+    // More rear torque loosens the tail under power. Forward bias pushes
+    // the nose wide. Countersteering recovers grip without snapping upright.
+    const bias = chassis?.front ?? 0.43
+    const balance = (0.43 - bias) * throttle * Math.min(speed / 13, 1)
+    const downforce =
+      ((chassis?.aero ?? 1.05) * speed * speed) / (mass * gravity)
     const maxRate = Math.min(
       1.65,
-      (grip * gravity * 1.55) / Math.max(5, Math.abs(next)),
+      (grip * gravity * 1.55 * (1 + downforce)) / Math.max(5, Math.abs(next)),
     )
-    const target = clamp(turnRate, -maxRate, maxRate) * (1 + hand * 0.46)
+    const target = chassis?.pivot
+      ? r.steer * (1.21 - speed * 0.018)
+      : clamp(turnRate, -maxRate, maxRate) * (1 + hand * 0.46 + balance * 0.39)
     r.yawRate = damp(
       r.yawRate,
       target,
@@ -223,9 +249,11 @@ export function integrate(r, keys, road, dt) {
     )
     r.heading += r.yawRate * dt
     r.lateral = r.yawRate * next
-    r.slip += dt * (lateral / mass - r.lateral - r.slip * (hand ? 0.65 : 3.5))
+    r.slip +=
+      dt *
+      (lateral / mass - r.lateral - r.slip * (hand ? 0.65 : 3.5 - balance * 3))
     r.slip = clamp(r.slip, -Math.abs(next) * 0.48, Math.abs(next) * 0.48)
-    r.wheelAngle += (next * dt) / radius
+    r.wheelAngle += (next * dt) / (chassis?.tyre ?? radius)
     return next * dt
   }
   // Steering assist supplies part of the road-following acceleration. Drivers
