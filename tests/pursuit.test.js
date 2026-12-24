@@ -81,3 +81,19 @@ test('loadouts follow vehicles and air support can pursue on water and in flight
     assert.equal(r.combat.units[0].air, ['jet', 'speedboat'].includes(id))
   }
 })
+test('a disabled interceptor still separates, transfers momentum and keeps its EMP timer', () => {
+  const r = freshDrive()
+  r.heading = 0
+  escalate(r, 1)
+  pursuit(r, 0.01)
+  const u = r.combat.units[0]
+  Object.assign(u, { heading: Math.PI, x: r.x, z: r.z - 4, speed: 0, stun: 3 })
+  r.speed = 25
+  pursuit(r, 1 / 120)
+  assert.ok(r.speed < 20 && r.speed > 0)
+  assert.ok(u.z < r.z - 4.4 && u.pushZ < 0)
+  assert.ok(u.hp < u.max && u.stun > 2.9)
+  const damage = r.damage
+  pursuit(r, 1 / 120)
+  assert.equal(r.damage, damage)
+})

@@ -58,6 +58,8 @@ function dispatch(r, p) {
     visible: false,
     reload: 2.35,
     ram: 0,
+    pushX: 0,
+    pushZ: 0,
     lastX: p.x,
     lastZ: p.z,
   })
@@ -112,42 +114,86 @@ function damage(r, p, n) {
     r.impactFx = { ...p, age: 0, blast: true, strength: 1 }
   r.damage = total
 }
-function contact(r, u, p, d) {
-  if (u.air || Math.abs(p.y - u.y) > 2.5 || u.ram > 0 || r.walking) return
-  const spec = fleet[r.model]
+// Test both oriented footprints. Resolve penetration even while the AI
+// is offline or damage is cooling down. Only closing motion transfers energy.
+function contact(r, u, p) {
+  if (u.air || r.walking || Math.abs(p.y - u.y) > 2.5 || distance(r, u) > 9)
+    return
+  const spec = fleet[r.model],
+    other = fleet[u.heavy ? 'armored' : 'patrol']
   const dx = Math.sin(r.heading),
     dz = -Math.cos(r.heading)
-  const longitudinal = (u.x - r.x) * dx + (u.z - r.z) * dz
-  const width = (u.x - r.x) * dz - (u.z - r.z) * dx
-  if (
-    Math.abs(longitudinal) > (spec.chassis.length * spec.scale) / 2 + 1.75 ||
-    Math.abs(width) > 2.08
+  const ux = Math.sin(u.heading),
+    uz = -Math.cos(u.heading)
+  const rx = u.x - r.x,
+    rz = u.z - r.z
+  const span = (v, forward, side) =>
+    v.scale *
+    ((v.kind === 'bike' ? 2.41 : v.chassis.length) * Math.abs(forward) +
+      (v.kind === 'bike' ? 0.74 : v.chassis.width) * Math.abs(side)) *
+    0.5
+  let overlap = Infinity,
+    nx = 0,
+    nz = 0
+  for (const [x, z] of [
+    [dx, dz],
+    [-dz, dx],
+    [ux, uz],
+    [-uz, ux],
+  ]) {
+    const separation = x * rx + z * rz
+    const penetration =
+      span(spec, x * dx + z * dz, z * dx - x * dz) +
+      span(other, x * ux + z * uz, z * ux - x * uz) -
+      Math.abs(separation)
+    if (penetration <= 0) return
+    if (penetration < overlap) {
+      overlap = penetration
+      nx = x * (Math.sign(separation) || 1)
+      nz = z * (Math.sign(separation) || 1)
+    }
+  }
+  const longitudinal = rx * dx + rz * dz
+  const width = rx * dz - rz * dx
+  const forward = nx * dx + nz * dz,
+    side = nz * dx - nx * dz
+  const closing =
+    r.speed * forward +
+    r.slip * side -
+    u.speed * (nx * ux + nz * uz) -
+    u.pushX * nx -
+    u.pushZ * nz
+  const x = u.x + nx * overlap,
+    z = u.z + nz * overlap
+  if (!blocked(r, x, z)) {
+    u.x = x
+    u.z = z
+  } else {
+    r.x = r.previous.x
+    r.z = r.previous.z
+    u.speed = 0
+  }
+  if (closing <= 0) return
+  const transfer = other.mass / (other.mass + spec.mass)
+  const impulse = closing * 1.17
+  r.speed = clamp(r.speed - forward * impulse * transfer, -10, spec.limit)
+  r.slip = clamp(r.slip - side * impulse * transfer, -12, 12)
+  u.pushX += nx * impulse * (1 - transfer)
+  u.pushZ += nz * impulse * (1 - transfer)
+  if (closing < 3 || u.ram > 0) return
+  r.yawRate += clamp(
+    (width * forward + longitudinal * side) * closing * 0.028,
+    -1.7,
+    1.7,
   )
-    return
-  const closing = Math.max(
-    0,
-    (r.speed * longitudinal -
-      u.speed *
-        ((u.x - p.x) * Math.sin(u.heading) -
-          (u.z - p.z) * Math.cos(u.heading))) /
-      (d || 1),
-  )
-  if (closing < 2) return
-  const transfer =
-    (u.heavy ? 3000 : 1740) / ((u.heavy ? 3000 : 1740) + spec.mass)
-  r.speed = clamp(
-    r.speed - Math.sign(longitudinal) * closing * transfer * 0.76,
-    -10,
-    spec.limit,
-  )
-  r.slip = clamp(r.slip + Math.sign(width) * closing * transfer * 0.41, -9, 9)
-  r.yawRate += clamp(width * closing * 0.028, -1.7, 1.7)
   r.dentEnd = longitudinal > 0 ? -1 : 1
   r.dentSide = Math.sign(width)
   r.impact = 0.29
+  u.pushX += ux * u.speed
+  u.pushZ += uz * u.speed
   u.speed = 0
   u.ram = 1.3
-  u.stun = 0.71
+  u.stun = Math.max(u.stun, 0.71)
   r.impactFx = {
     ...p,
     age: 0,
@@ -173,8 +219,10 @@ function pursue(r, u, p, dt) {
     : Math.min(top, Math.max(0, (d - brake) * 1.29)) *
       clamp(Math.cos(error), 0.14, 1)
   u.speed += clamp(target - u.speed, -dt * 32, dt * 13)
-  const x = u.x + Math.sin(u.heading) * u.speed * dt,
-    z = u.z - Math.cos(u.heading) * u.speed * dt
+  u.pushX = damp(u.pushX, 0, 3.6, dt)
+  u.pushZ = damp(u.pushZ, 0, 3.6, dt)
+  const x = u.x + (Math.sin(u.heading) * u.speed + u.pushX) * dt,
+    z = u.z + (-Math.cos(u.heading) * u.speed + u.pushZ) * dt
   if (u.air || !blocked(r, x, z)) {
     u.x = x
     u.z = z
@@ -182,8 +230,8 @@ function pursue(r, u, p, dt) {
   u.y = u.air
     ? Math.max(ceiling(r, u.x, u.z), damp(u.y, p.y + 15, 1.9, dt))
     : height(u.x, u.z) + 0.91
+  contact(r, u, p)
   if (u.stun) return
-  contact(r, u, p, d)
   if (u.hp <= 0 || !u.visible) return
   if ((u.reload -= dt) <= 0 && d < 56 && sight(r, u, p) === 1) {
     trace(c, { x: u.x, z: u.z, y: u.y }, p, true)
