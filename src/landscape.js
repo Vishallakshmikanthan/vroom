@@ -8,6 +8,7 @@ import { flatbed } from './flatbed.js'
 import { street } from './street.js'
 import { highway } from './network.js'
 import { effects } from './effects.js'
+import { orchard } from './orchard.js'
 import { atmosphere } from './sky.js'
 function groundMaterial() {
   const grain = paint(512, 512, (c, w, h) => {
@@ -207,6 +208,7 @@ function kit() {
     c.fillText('FUEL  +  FIX', 256, 87)
   })
   return {
+    blossom: orchard(),
     pane: [
       new T.BoxGeometry(),
       lit(0xffffff, { map: windows, emissiveMap: windows }),
@@ -242,6 +244,14 @@ function props(group, assets, items, i, j) {
   }
   for (const { kind, x, z, y, size: h, shade } of items) {
     if (kind === 'pine') {
+      if (
+        (shade < 0.18 && Math.sin(x / 73 + z / 81) > 0.05) ||
+        (Math.hypot(x, z) < 90 && shade < 0.76)
+      ) {
+        const w = Math.min(9.4, h)
+        put('blossom', 0xffffff, x, y, z, w, w, w, shade * 6.28)
+        continue
+      }
       if (
         Math.sin(x / 91 + z / 143) + Math.cos(x / 78 - z / 122) > 0.67 &&
         shade > 0.22
@@ -347,6 +357,7 @@ function props(group, assets, items, i, j) {
       const wall = [0xe6d6bc, 0xb77149, 0xc9c5ad, 0xdbac72, 0x9a5739][
         Math.floor(shade * 5)
       ]
+      const modern = shade > 0.78 || shade < 0.16
       const levels = shade > 0.45 ? 2 : 1
       const top = levels * 3 * h + 0.92
       put('box', 0x837468, x, y - 0.45, z, 10 * h, 2.6, 8.6 * h)
@@ -366,16 +377,62 @@ function props(group, assets, items, i, j) {
             top,
             0.22,
           )
-      put(
-        'roof',
-        shade > 0.64 ? 0x46424a : 0x994832,
-        x,
-        y + top + 1.57 * h,
-        z,
-        7.75 * h,
-        3.2 * h,
-        6.65 * h,
-      )
+      if (modern) {
+        put('box', 0xc8cec7, x, y + top + 0.35, z, 10.9 * h, 0.43, 9.46 * h)
+        put(
+          'box',
+          wall,
+          x + 1.7 * h,
+          y + top + 1.16,
+          z,
+          5.3 * h,
+          1.32,
+          4.74 * h,
+        )
+        put(
+          'box',
+          0x393e46,
+          x + 1.7 * h,
+          y + top + 1.9,
+          z,
+          5.5 * h,
+          0.17,
+          4.96 * h,
+        )
+        for (const side of [-1, 1]) {
+          put(
+            'box',
+            0x475060,
+            x,
+            y + 3.28 * h,
+            z + side * 4.91 * h,
+            9.6 * h,
+            0.21,
+            1.76 * h,
+          )
+          for (const edge of [-1, 1])
+            put(
+              'box',
+              0xdac5ab,
+              x + edge * 4.51 * h,
+              y + 1.46 * h,
+              z + side * 5.4 * h,
+              0.25,
+              h * 3.66,
+              0.25,
+            )
+        }
+      } else
+        put(
+          'roof',
+          shade > 0.64 ? 0x46424a : 0x994832,
+          x,
+          y + top + 1.57 * h,
+          z,
+          7.75 * h,
+          3.2 * h,
+          6.65 * h,
+        )
       put(
         'box',
         0x75574c,

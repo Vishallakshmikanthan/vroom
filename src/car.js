@@ -37,7 +37,7 @@ function finishPaint(glass = false) {
  vec3 direction=normalize(vec3(3.5,6.,lamp));
  col+=vec3(1.,.83,.58)*pow(max(0.,dot(R,direction)),80.);
  col+=vec3(.76,.85,1.)*pow(max(0.,dot(R,normalize(vec3(-5.,6.,-3.)))),42.);
- gl_FragColor=vec4(col*brightness,1.);
+ gl_FragColor=vec4(pow(max(col,vec3(0.)),vec3(brightness<1.?1.6:1.))*brightness,1.);
  }`,
   })
 }
@@ -385,7 +385,7 @@ export function sportsCar(scene) {
     update(r, braking) {
       body.uniforms.brightness.value = glass.uniforms.brightness.value =
         r.climate?.hour !== undefined
-          ? 0.42 +
+          ? 0.4 +
             0.58 *
               T.MathUtils.smoothstep(
                 Math.sin(((r.climate.hour - 6) * Math.PI) / 12),
