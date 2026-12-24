@@ -47,6 +47,8 @@ export function vehicle() {
     steer: 0,
     offset: 0,
     impact: 0,
+    dentEnd: -1,
+    dentSide: 0,
     gear: 1,
     rpm: 900,
     shiftTime: 0,

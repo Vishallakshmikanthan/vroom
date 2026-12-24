@@ -225,6 +225,34 @@ function build(scene, spec) {
     },
   }
 }
+// Deform only body panels in vehicle coordinates. Recompute from the original
+// vertices so repairs are reversible and repeated hits cannot accumulate drift.
+function damageBody(car, r) {
+  const level = Math.round(r.damage / 4)
+  if ((car.userData.dent ?? 0) === level) return
+  car.userData.dent = level
+  const side = r.dentSide,
+    end = r.dentEnd
+  const v = new T.Vector3()
+  for (const part of car.children) {
+    if (!part.isMesh || part.material.transparent) continue
+    part.updateMatrix()
+    const inverse = part.matrix.clone().invert()
+    const pos = part.geometry.attributes.position
+    const clean = (part.userData.original ??= pos.array.slice())
+    for (let i = 0; i < pos.count; i++) {
+      v.fromArray(clean, i * 3).applyMatrix4(part.matrix)
+      const crush =
+        Math.max(0, v.z * end - 1.24) * level * 0.018 * (1 + side * v.x * 0.36)
+      v.z -= end * crush
+      v.y += Math.sin(v.x * 8 + v.y * 7) * crush * 0.4
+      v.x += crush * 0.13 * Math.sin(v.y * 11)
+      v.applyMatrix4(inverse)
+      pos.setXYZ(i, v.x, v.y, v.z)
+    }
+    pos.needsUpdate = true
+  }
+}
 export function motorPool(scene) {
   const cache = new Map([['coupe', sportsCar(scene)]])
   cache.get('coupe').car.traverse((o) => {
@@ -265,10 +293,11 @@ export function motorPool(scene) {
     for (const { car } of cache.values()) car.visible = car === current.car
     person.visible = r.walking
     current.update(r, r.brakeForce)
+    damageBody(current.car, r)
     headlights.intensity = r.walking || r.model === 'coupe' ? 0 : 690
     headlights.position.set(
       r.x + Math.sin(r.heading) * 2.7,
-      height(r.x, r.z) + r.altitude + 1.16,
+      height(r.x, r.z) + r.altitude + r.clearance + 1.16,
       r.z - Math.cos(r.heading) * 2.7,
     )
     headlights.target.position.set(

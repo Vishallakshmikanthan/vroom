@@ -4,17 +4,28 @@ import { clamp } from './vehicle.js'
 
 // Resolve closing speed in the car frame. A moving target takes momentum,
 // whereas a rock behaves as an effectively infinite mass.
-export function impact(r, actor) {
+export function impact(r, actor, contact) {
   const spec = fleet[r.model]
   const angle = actor ? actor.heading - r.heading : 0
   const relative = r.speed - (actor ? actor.speed * Math.cos(angle) : 0)
-  const severity = Math.hypot(
-    relative,
-    r.slip,
-    actor ? actor.speed * Math.sin(angle) : 0,
-  )
+  const closing = contact
+    ? r.speed * contact.forward + r.slip * contact.right
+    : 0
+  const severity = contact
+    ? Math.abs(closing)
+    : Math.hypot(relative, r.slip, actor ? actor.speed * Math.sin(angle) : 0)
   const transfer = actor ? 1550 / (spec.mass + 1550) : 1
-  if (r.impact > 0 || severity < 1.5) {
+  if (contact && closing < 0) {
+    const impulse = closing * 1.23
+    r.speed = clamp((r.speed - impulse * contact.forward) * 0.92, -12, 56)
+    r.slip = clamp(r.slip - impulse * contact.right, -12, 12)
+    r.yawRate = clamp(
+      r.yawRate - impulse * contact.right * contact.arm * 0.118,
+      -3,
+      3,
+    )
+    if (r.impact > 0 || severity < 1.5) return
+  } else if (r.impact > 0 || severity < 1.5) {
     r.speed = 0
     r.slip = 0
     return
@@ -37,9 +48,13 @@ export function impact(r, actor) {
     actor.braking = true
     actor.stun = 0.6
   }
-  r.speed = clamp(r.speed - impulse, -10, 21)
-  r.slip = clamp(-kick * severity * 0.22, -6, 6)
-  r.yawRate = clamp(-kick * severity * 0.11, -2, 2)
+  if (!contact) {
+    r.speed = clamp(r.speed - impulse, -10, 21)
+    r.slip = clamp(-kick * severity * 0.22, -6, 6)
+    r.yawRate = clamp(-kick * severity * 0.11, -2, 2)
+  }
+  r.dentEnd = contact ? Math.sign(contact.forward) || -1 : relative > 0 ? -1 : 1
+  r.dentSide = contact ? -contact.right : Math.sin(angle)
   r.impact = 0.45
   r.cruise = null
   r.impactFx = {

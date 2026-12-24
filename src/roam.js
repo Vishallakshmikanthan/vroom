@@ -257,18 +257,56 @@ function pilot(r, keys) {
     right: Math.max(steer, 0),
   }
 }
+// Contacts use a capsule along the wheelbase. The returned normal points out
+// of the obstacle and lets a glancing blow retain tangential speed.
 function collision(r) {
-  let hit = false
-  nearby(r.x, r.z, r.query, 13, (item) => {
-    const x = r.x - item.x,
-      z = r.z - item.z
-    if (['house', 'station', 'tower'].includes(item.kind)) {
-      const w = item.kind === 'house' ? 4.9 * item.size : 6.8
-      const d = item.kind === 'house' ? 4.2 * item.size : 5.8
-      if (Math.abs(x) < w + 1.65 && Math.abs(z) < d + 1.65) hit = true
-    } else if (x * x + z * z < (item.r + 1.55) ** 2) hit = true
+  const spec = fleet[r.model]
+  const half = r.walking
+    ? 0
+    : spec.kind === 'bike'
+      ? 0.73
+      : spec.id === 'bus'
+        ? 3.02
+        : spec.id === 'limo'
+          ? 2.42
+          : spec.kind === 'truck'
+            ? 1.48
+            : 1.19
+  const radius = r.walking
+    ? 0.36
+    : spec.kind === 'bike'
+      ? 0.48
+      : spec.kind === 'truck'
+        ? 1.16
+        : 1
+  const dx = Math.sin(r.heading),
+    dz = -Math.cos(r.heading)
+  let contact
+  nearby(r.x, r.z, r.query, 15, (item) => {
+    if (contact) return
+    if (item.kind === 'stone' && r.clearance > item.size * 0.68) return
+    const square = ['house', 'station', 'tower'].includes(item.kind)
+    const w = item.kind === 'house' ? 4.9 * item.size : 6.8
+    const d = item.kind === 'house' ? 4.2 * item.size : 5.8
+    const rad = square ? radius : radius + item.r
+    for (let k = -2; k <= 2; k++) {
+      const x = r.x - item.x + (dx * k * half) / 2,
+        z = r.z - item.z + (dz * k * half) / 2
+      const nx = square ? x - Math.max(-w, Math.min(w, x)) : x,
+        nz = square ? z - Math.max(-d, Math.min(d, z)) : z
+      if (nx * nx + nz * nz >= rad * rad) continue
+      const len = Math.hypot(nx, nz) || 1
+      // Drivers must be able to reverse out after a hit, even on a slope.
+      if (nx * (r.x - r.previous.x) + nz * (r.z - r.previous.z) > 0) continue
+      contact = {
+        forward: (dx * nx + dz * nz) / len,
+        right: (dx * nz - dz * nx) / len,
+        arm: (k * half) / 2,
+      }
+      break
+    }
   })
-  return hit
+  return contact
 }
 function tick(r, keys) {
   keys = pilot(r, keys)
@@ -327,10 +365,11 @@ function tick(r, keys) {
   r.z += -forward * travel + dir * side
   const actor = r.clearance < 1.7 && trafficContact(r)
   const flooded = r.clearance < 0.35 && depth(r.x, r.z) > 0.46
-  if (flooded || actor || collision(r)) {
+  const contact = collision(r)
+  if (flooded || actor || contact) {
     r.x = r.previous.x
     r.z = r.previous.z
-    if (!flooded && !actor?.walk) impact(r, actor)
+    if (!flooded && !actor?.walk) impact(r, actor, actor ? null : contact)
     else {
       r.speed = 0
       r.slip = 0
