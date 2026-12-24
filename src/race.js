@@ -1,8 +1,8 @@
+import { clamp, vehicle, integrate } from './vehicle.js'
+export { clamp, damp } from './vehicle.js'
 export const gates = [36, 700, 1350, 1970, 2620, 3280]
 export const finish = 3920
-export const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
-export const damp = (from, to, rate, dt) =>
-  from + (to - from) * (1 - Math.exp(-rate * dt))
+export const step = 1 / 120
 
 // Heading in radians along the centre line. Ease into each bend to keep
 // curvature continuous at the entrance and exit, including the hairpins.
@@ -65,66 +65,89 @@ export function road(s, offset = 0) {
     curve: b.heading - a.heading,
   }
 }
+
+const continuous = [
+  's',
+  'offset',
+  'speed',
+  'steer',
+  'slip',
+  'rpm',
+  'headingError',
+  'pitch',
+  'roll',
+  'wheelAngle',
+]
+function capture(r) {
+  for (const field of continuous) r.previous[field] = r[field]
+}
 export function freshRace() {
-  return {
+  const race = {
+    ...vehicle(),
     state: 'ready',
     time: 45,
     s: 0,
-    offset: 0,
-    speed: 0,
-    steer: 0,
-    slip: 0,
     gate: 0,
     bonus: 0,
-    impact: 0,
+    accumulator: 0,
+    previous: {},
+  }
+  capture(race)
+  return race
+}
+export function samplePose(r, out = {}) {
+  Object.assign(out, r)
+  if (r.state === 'running') {
+    const alpha = r.accumulator / step
+    for (const field of continuous)
+      out[field] = r.previous[field] + alpha * (r[field] - r.previous[field])
+  }
+  return out
+}
+export function resetVehicle(r) {
+  // Recovery cannot advance the route, refill the clock or award a second bonus.
+  if (r.state !== 'running') return
+  Object.assign(r, vehicle())
+  capture(r)
+}
+function tick(r, keys) {
+  capture(r)
+  const travel = integrate(r, keys, road, step)
+  const next = gates[r.gate] ?? finish
+  const crossing =
+    travel > 0 && r.s <= next ? ((next - r.s) * step) / travel : Infinity
+  r.bonus = Math.max(0, r.bonus - step)
+  // The timer wins exact ties. Crossing time is resolved inside the physics tick.
+  if (r.time <= Math.min(crossing, step) + 1e-10) {
+    r.s = Math.max(0, r.s + (travel * r.time) / step)
+    r.time = 0
+    r.state = 'over'
+  } else if (crossing <= step && next === finish) {
+    r.s = finish
+    r.time -= crossing
+    r.state = 'finished'
+  } else {
+    if (crossing <= step) {
+      r.gate++
+      r.time += 10
+      r.bonus = 1.45
+    }
+    r.s += travel
+    if (r.s <= 0 && travel < 0) {
+      r.s = 0
+      r.speed = 0
+      r.slip = 0
+    }
+    r.time -= step
   }
 }
 export function advance(r, keys, elapsed) {
   if (r.state === 'ready' && keys.gas) r.state = 'running'
-  while (elapsed > 0 && r.state === 'running') {
-    const dt = Math.min(elapsed, 1 / 120)
-    elapsed -= dt
-    const turn = Number(!!keys.right) - Number(!!keys.left)
-    const curve = road(r.s).curve
-    r.steer = damp(r.steer, turn, 10, dt)
-    const throttle = keys.gas ? 12 - 0.155 * r.speed : -3.6
-    const acceleration = keys.brake ? -24 : throttle
-    r.speed = clamp(r.speed + acceleration * dt, 0, 56)
-    const grip = keys.brake ? 4 : 6.4
-    const target =
-      r.steer * Math.min(10, r.speed * 0.49) - curve * r.speed * r.speed * 0.135
-    r.slip = damp(r.slip, target, grip, dt)
-    r.offset += r.slip * dt
-    r.impact = Math.max(0, r.impact - dt)
-    if (Math.abs(r.offset) > 3.96) {
-      const side = Math.sign(r.offset)
-      r.offset = side * 3.96
-      if (r.impact === 0) {
-        r.speed *= 0.73
-        r.impact = 0.45
-      }
-      r.slip = -side * Math.abs(r.slip) * 0.32
-    }
-    r.bonus = Math.max(0, r.bonus - dt)
-    // Resolve the exact time of a crossing, even on a slow frame.
-    const next = gates[r.gate] ?? finish
-    const crossing = r.speed > 0 ? (next - r.s) / r.speed : Infinity
-    if (r.time <= Math.min(crossing, dt)) {
-      r.s += r.speed * r.time
-      r.time = 0
-      r.state = 'over'
-    } else if (crossing <= dt && next === finish) {
-      r.s = finish
-      r.time -= crossing
-      r.state = 'finished'
-    } else {
-      if (crossing <= dt) {
-        r.gate++
-        r.time += 10
-        r.bonus = 1.45
-      }
-      r.s += r.speed * dt
-      r.time -= dt
-    }
+  if (r.state !== 'running' || !Number.isFinite(elapsed) || elapsed <= 0) return
+  r.accumulator += elapsed
+  while (r.accumulator + 1e-12 >= step && r.state === 'running') {
+    r.accumulator = Math.max(0, r.accumulator - step)
+    tick(r, keys)
   }
+  if (r.state !== 'running') r.accumulator = 0
 }
