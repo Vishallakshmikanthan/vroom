@@ -56,9 +56,11 @@ $('pause').onclick = $('resume').onclick = pause
 function orient() {
   if (rotating.matches) interrupt()
   $('rotate').hidden = !rotating.matches
+  $('menu').inert = rotating.matches
 }
 $('portrait').onclick = () => {
   $('rotate').hidden = true
+  $('menu').inert = false
 }
 rotating.addEventListener('change', orient)
 orient()

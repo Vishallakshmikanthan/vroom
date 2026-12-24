@@ -162,10 +162,36 @@ try {
   await page.evaluate(() => dispatchEvent(new Event('blur')))
   await step(20)
   assert.equal(await read('title'), 'Paused')
+  if (await page.locator('#tilt').isVisible()) {
+    await page.evaluate(async () => {
+      // Explicitly simulate the permission response. A real prompt is a
+      // hardware acceptance check and cannot be answered by this test.
+      DeviceOrientationEvent.requestPermission = async () => 'granted'
+      document.querySelector('#tilt').click()
+      await Promise.resolve()
+      dispatchEvent(
+        new DeviceOrientationEvent('deviceorientation', { beta: 0, gamma: 0 }),
+      )
+    })
+    assert.equal(await read('tilt'), 'Disable tilt')
+    await click('tilt')
+    assert.equal(await read('tilt'), 'Enable tilt')
+    console.log('PASS simulated tilt calibration and release')
+  }
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'getGamepads', {
+      value() {
+        throw new DOMException('Denied', 'SecurityError')
+      },
+    })
+  })
   await page.reload()
   await step(20)
   assert.equal(await read('mode'), 'simcade  /  MT')
   assert.equal(await page.locator('#view').inputValue(), 'Far')
+  await page.keyboard.down('w')
+  await step(1000)
+  assert.ok(Number(await read('speed')) > 0)
   console.log('PASS setup persistence, manual shifts and focus pause')
   assert.deepEqual(errors, [])
   console.log('PASS clean restart and no console or network errors')

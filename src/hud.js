@@ -126,6 +126,7 @@ export function renderHUD(r) {
   const paused = r.state === 'paused',
     done = r.state === 'finished'
   $('menu').hidden = ['ready', 'running'].includes(r.state)
+  $('hud').inert = !$('menu').hidden
   if (!$('menu').hidden) {
     $('title').textContent = paused ? 'Paused' : done ? 'Finished' : 'Game Over'
     $('help').hidden = $('resume').hidden = !paused

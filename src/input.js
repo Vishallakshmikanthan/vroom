@@ -26,6 +26,68 @@ const padButtons = {
   9: 'pause',
 }
 
+export function tiltValue(beta, gamma, angle) {
+  const radians = (angle * Math.PI) / 180
+  return gamma * Math.cos(radians) + beta * Math.sin(radians)
+}
+
+// A tilt session starts only after an explicit request and a valid reading.
+// The first orientation sample is the user's neutral pose.
+function tiltSteering() {
+  const button = document.getElementById('tilt')
+  if (
+    !window.DeviceOrientationEvent ||
+    !isSecureContext ||
+    !matchMedia('(pointer:coarse)').matches
+  )
+    return () => 0
+  button.hidden = false
+  let center = null,
+    angle,
+    reading = 0,
+    timeout,
+    updated = 0
+  function disable(message) {
+    clearTimeout(timeout)
+    removeEventListener('deviceorientation', sample)
+    center = null
+    reading = 0
+    button.textContent = message
+    button.disabled = false
+  }
+  function sample(e) {
+    if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return
+    const orientation = screen.orientation?.angle ?? window.orientation ?? 0
+    const value = tiltValue(e.beta, e.gamma, orientation)
+    if (center === null || orientation !== angle) {
+      clearTimeout(timeout)
+      center = value
+      angle = orientation
+      button.disabled = false
+      button.textContent = 'Disable tilt'
+    }
+    const delta = value - center
+    reading =
+      Math.sign(delta) * Math.min(1, Math.max(0, Math.abs(delta) - 2) / 24)
+    updated = performance.now()
+  }
+  button.onclick = async () => {
+    if (center !== null) return disable('Enable tilt')
+    button.disabled = true
+    button.textContent = 'Hold level…'
+    try {
+      const request = DeviceOrientationEvent.requestPermission
+      if (request && (await request.call(DeviceOrientationEvent)) !== 'granted')
+        return disable('Tilt denied · Retry')
+      addEventListener('deviceorientation', sample)
+      timeout = setTimeout(() => disable('No sensor · Retry'), 3000)
+    } catch {
+      disable('Tilt denied · Retry')
+    }
+  }
+  return () => (performance.now() - updated < 500 ? reading : 0)
+}
+
 export function readPad(pad, previous, action) {
   const state = {}
   if (!pad || pad.mapping !== 'standard') return state
@@ -46,6 +108,8 @@ export function readPad(pad, previous, action) {
 export function controls(action, active) {
   // Keys and pointers own separate entries, including simultaneous W and ↑.
   const held = new Map()
+  const tilt = tiltSteering()
+  let padEnabled = !!navigator.getGamepads
   let lastPad = {}
   addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return
@@ -80,15 +144,28 @@ export function controls(action, active) {
       held.clear()
     },
     sample(settings) {
-      const pad = navigator
-        .getGamepads?.()
-        ?.find((p) => p?.connected && p.mapping === 'standard')
+      let pad
+      if (padEnabled) {
+        try {
+          pad = Array.from(navigator.getGamepads()).find(
+            (p) => p?.connected && p.mapping === 'standard',
+          )
+        } catch {
+          // Embedded browsers can deny Gamepad API access.
+          padEnabled = false
+        }
+      }
       lastPad = readPad(pad, lastPad, action)
       const keys = { ...settings }
       if (!active()) return keys
       for (const key of ['left', 'right', 'gas', 'brake', 'handbrake'])
         keys[key] = lastPad[key] || 0
       for (const key of held.values()) keys[key] = 1
+      if (!keys.left && !keys.right) {
+        const axis = tilt()
+        keys.right = Math.max(0, axis)
+        keys.left = Math.max(0, -axis)
+      }
       return keys
     },
   }
