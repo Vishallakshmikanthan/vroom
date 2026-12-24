@@ -11,6 +11,7 @@ import { street } from './street.js'
 import { highway } from './network.js'
 import { effects } from './effects.js'
 import { orchard } from './orchard.js'
+import { debris } from './debris.js'
 import { atmosphere } from './sky.js'
 function groundMaterial() {
   const grain = paint(512, 512, (c, w, h) => {
@@ -561,7 +562,8 @@ export function landscape(renderer) {
   sun.shadow.normalBias = 0.05
   scene.add(sun, sun.target, ambient)
   const sky = atmosphere(scene, sun, ambient)
-  const pool = motorPool(scene)
+  const pool = motorPool(scene),
+    fragments = debris(scene)
   const actors = street(scene),
     recovery = flatbed(scene)
   const assets = kit(),
@@ -607,6 +609,7 @@ export function landscape(renderer) {
   return (r, keys, t, dt, camera) => {
     stream(r)
     actors(r)
+    fragments(r, keys.reduced)
     const { x, z, heading } = r
     const car = pool(r),
       spec = fleet[r.model],
@@ -724,6 +727,12 @@ export function landscape(renderer) {
       if (r.tow.lift > 0.95)
         car.rotation.set(r.tow.truck.grade, -r.tow.truck.heading, 0, 'YXZ')
     }
+    if (!keys.reduced && r.impactFx)
+      camera.position.y +=
+        Math.sin(r.impactFx.age * 54) *
+        Math.exp(-r.impactFx.age * 6) *
+        r.impactFx.strength *
+        0.23
     recovery(r.tow, camera)
     const day = sky(r.climate, camera, keys.reduced)
     assets.pane[1].emissive.set(0xffc882).multiplyScalar((1 - day) * 1.25)

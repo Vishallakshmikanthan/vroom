@@ -113,6 +113,13 @@ export function traffic(r, dt) {
       position(a)
       continue
     }
+    if (a.stun > 0) {
+      a.stun -= dt
+      a.speed *= Math.exp(-dt * 4)
+      a.p += a.speed * a.sign * dt
+      position(a)
+      continue
+    }
     const delta = (a.p - (a.vertical ? r.z : r.x)) * a.sign
     const side = abs(
       a.vertical ? here.u + a.sign * 2.45 : here.v - a.sign * 2.45,

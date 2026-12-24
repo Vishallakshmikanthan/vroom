@@ -14,6 +14,7 @@ import { traffic, trafficState, trafficContact } from './traffic.js'
 import { dispatch, moveTow } from './recovery.js'
 import { climate, forecast } from './climate.js'
 import { fleet, choose, offroad, onFoot, specialMotion } from './fleet.js'
+import { impact } from './impact.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -122,6 +123,7 @@ export function service(r, action) {
   if (r.tow) return 'Recovery in progress'
   if (action === 'repair') {
     r.damage = 0
+    r.impactFx = null
     return 'Repairs complete'
   }
   if (action === 'fuel') {
@@ -284,13 +286,12 @@ function tick(r, keys) {
   if (flooded || actor || collision(r)) {
     r.x = r.previous.x
     r.z = r.previous.z
-    if (!flooded && !actor?.walk && !r.impact && Math.abs(r.speed) > 1) {
-      r.damage = Math.min(100, r.damage + Math.abs(r.speed) * 0.87)
-      r.impact = 0.45
+    if (!flooded && !actor?.walk) impact(r, actor)
+    else {
+      r.speed = 0
+      r.slip = 0
+      r.yawRate = 0
     }
-    r.speed *= -0.12
-    r.slip = 0
-    r.yawRate = 0
   } else {
     r.s += Math.abs(travel)
     r.fuel = Math.max(0, r.fuel - Math.abs(travel) * (rough ? 0.007 : 0.0038))
@@ -316,6 +317,7 @@ export function drive(r, keys, dt) {
   r.accumulator += Math.min(dt, 4)
   while (r.accumulator + 1e-12 >= step) {
     r.accumulator = Math.max(0, r.accumulator - step)
+    if (r.impactFx && (r.impactFx.age += step) > 4.3) r.impactFx = null
     forecast(r.climate, step)
     traffic(r, step)
     if (r.tow) {
