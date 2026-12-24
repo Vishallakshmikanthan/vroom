@@ -1,5 +1,6 @@
 import { airMarine } from './airMarine.js'
-import { enamel, rounded, tube, shell, badge, coachwork } from './coachwork.js'
+import { chassis, bespoke } from './chassis.js'
+import { enamel, rounded, tube, badge, coachwork } from './coachwork.js'
 import * as T from 'three'
 import { mesh, box, flat, glow } from './art.js'
 import { fleet } from './fleet.js'
@@ -33,9 +34,32 @@ function build(scene, spec) {
     water = kind === 'boat',
     air = kind === 'air'
   const monster = id.startsWith('monster') || id === 'mine'
-  const radius = monster ? 0.68 : big ? 0.445 : 0.365
-  const length = id === 'bus' ? 7.3 : id === 'limo' ? 6.3 : big ? 5.05 : 4.34
-  const width = big ? 2.24 : 1.89
+  const radius = monster ? 0.68 : id === 'tractor' ? 0.71 : big ? 0.445 : 0.365
+  const length =
+    {
+      bus: 7.3,
+      limo: 6.3,
+      mini: 3.74,
+      hatch: 4.04,
+      classic: 4.93,
+      rally: 4.17,
+      sedan: 4.66,
+      patrol: 4.79,
+      taxi: 4.6,
+      formula: 4.79,
+      buggy: 4.16,
+      tractor: 3.78,
+      rocket: 4.88,
+      hotrod: 4.2,
+      van: 4.8,
+      parcel: 5.42,
+      rcTruck: 4.54,
+    }[id] ?? (big ? 5.05 : 4.34)
+  const width = big
+    ? 2.24
+    : ['sport', 'racer', 'formula', 'rocket'].includes(id)
+      ? 2.08
+      : 1.89
   const cab = big ? 2.48 : 1.47
   const high = radius * 1.67
   const short = [
@@ -65,15 +89,24 @@ function build(scene, spec) {
     })
   } else {
     const slim = bike ? 0.42 : width
-    for (const side of bike ? [0] : [-1, 1]) {
+    for (const side of id === 'tank' ? [] : bike ? [0] : [-1, 1]) {
       for (const k of [-1, 1]) {
         const x = side * (slim * 0.5 - 0.043),
           z = k * (bike ? 0.91 : length * 0.328)
         const pivot = new T.Group()
-        pivot.position.set(x, radius, z)
+        const size =
+          id === 'tractor' && k < 0 ? 0.64 : id === 'hotrod' && k > 0 ? 1.26 : 1
+        pivot.scale.setScalar(size)
+        pivot.position.set(x, radius * size, z)
         car.add(pivot)
         wheels.push(pivot)
-        const wide = bike ? 0.23 : monster ? 0.59 : 0.33
+        const wide = bike
+          ? 0.23
+          : monster || id === 'tractor'
+            ? 0.59
+            : id === 'formula' && k > 0
+              ? 0.49
+              : 0.33
         for (const [rad, w, m] of [
           [radius, wide, rubber],
           [radius * 0.62, wide + 0.024, trim],
@@ -92,7 +125,7 @@ function build(scene, spec) {
             0,
           )
           rim.rotation.y = Math.PI / 2
-          if (monster || id === 'tractor' || bike)
+          if (monster || id === 'tractor' || id === 'buggy' || id === 'trail')
             for (let k = 0; k < 24; k++) {
               const theta = (k * Math.PI) / 12
               box(
@@ -147,6 +180,21 @@ function build(scene, spec) {
           -0.36
         part(glass, 0.17, 0.71, 0.28, s * 0.339, 0.86, 0.12).rotation.x = 0.4
       }
+    } else if (bespoke.has(id)) {
+      chassis({
+        id,
+        car,
+        paint,
+        glass,
+        trim,
+        stripe,
+        rubber,
+        lamp,
+        beam,
+        part,
+        oval,
+        length,
+      })
     } else {
       coachwork({
         car,
@@ -163,32 +211,6 @@ function build(scene, spec) {
         short,
         big,
       })
-      if (id === 'tank') {
-        for (const s of [-1, 1]) {
-          part(rubber, 0.56, 0.92, 4.86, 1.1 * s, 0.53, 0)
-          for (let n = 0; n < 7; n++) {
-            mesh(
-              car,
-              new T.CylinderGeometry(0.31, 0.31, 0.11, 20),
-              paint,
-              1.35 * s,
-              0.5,
-              (n - 3) * 0.652,
-            ).rotation.z = Math.PI / 2
-          }
-        }
-        shell(car, paint, [
-          [-2.5, 1.27, 0.73, 1.23],
-          [-1.67, 1.43, 0.72, 1.79],
-          [1.89, 1.46, 0.74, 1.75],
-          [2.47, 1.24, 0.76, 1.43],
-        ])
-        oval(paint, 0, 1.86, 0, 1.27, 1.48, 1.66)
-        tube(car, paint, 0.155, [
-          [0, 2.8, -0.74],
-          [0, 2.81, -3.98],
-        ])
-      }
     }
   }
   if (['policeHeli', 'policeBike', 'fire', 'rescue'].includes(id)) {
@@ -208,9 +230,9 @@ function build(scene, spec) {
     update(r) {
       if (rotor) rotor(r.climate.elapsed)
       wheels.forEach((w, i) => {
-        w.position.y = radius + r.suspension[i].travel
+        w.position.y = radius * w.scale.y + r.suspension[i].travel / scale
         w.rotation.set(
-          -r.wheelAngle,
+          -r.wheelAngle / w.scale.y,
           w.position.z < 0 ? -r.steer * 0.38 : 0,
           0,
           'YXZ',
