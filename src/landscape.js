@@ -11,6 +11,7 @@ import { street } from './street.js'
 import { highway } from './network.js'
 import { effects } from './effects.js'
 import { orchard } from './orchard.js'
+import { marker } from './markers.js'
 import { debris } from './debris.js'
 import { atmosphere } from './sky.js'
 function groundMaterial() {
@@ -563,7 +564,8 @@ export function landscape(renderer) {
   scene.add(sun, sun.target, ambient)
   const sky = atmosphere(scene, sun, ambient)
   const pool = motorPool(scene),
-    fragments = debris(scene)
+    fragments = debris(scene),
+    mark = marker(scene)
   const actors = street(scene),
     recovery = flatbed(scene)
   const assets = kit(),
@@ -610,6 +612,7 @@ export function landscape(renderer) {
     stream(r)
     actors(r)
     fragments(r, keys.reduced)
+    mark(r)
     const { x, z, heading } = r
     const car = pool(r),
       spec = fleet[r.model],

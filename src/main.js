@@ -14,6 +14,7 @@ import {
   cruise,
 } from './roam.js'
 import { saveManager } from './saves.js'
+import { jobs } from './jobs.js'
 import { fleet } from './fleet.js'
 import { showMap } from './navigation.js'
 
@@ -119,6 +120,21 @@ $('fleet').onclick = () => {
   if (!active() || !r.roam || r.tow) return
   input.clear()
   engine.pause()
+  const job = $('job')
+  job.replaceChildren(
+    new Option('Downtown · Free drive', 'city'),
+    ...Object.entries(jobs).map(([key, value]) => new Option(value.name, key)),
+  )
+  job.onchange = () =>
+    ($('record').textContent =
+      r.completed +
+      ' jobs completed' +
+      (r.best[job.value] ? ' · Best ' + r.best[job.value] + ' s' : ''))
+  job.onchange()
+  $('startJob').onclick = () => {
+    assist(job.value === 'city' ? 'city' : 'job/' + job.value)
+    $('garage').close()
+  }
   let selected = r.model
   const render = () => {
     const spec = fleet[selected]

@@ -15,6 +15,7 @@ import { dispatch, moveTow } from './recovery.js'
 import { climate, forecast } from './climate.js'
 import { fleet, choose, offroad, onFoot, specialMotion } from './fleet.js'
 import { impact } from './impact.js'
+import { jobs, updateJob, downtown, startJob } from './jobs.js'
 import { step } from './race.js'
 const samples = [
   'x',
@@ -47,6 +48,10 @@ export function freshDrive(saved) {
     vertical: 0,
     walking: false,
     parked: null,
+    job: null,
+    completed: 0,
+    best: {},
+    result: null,
     impactFx: null,
     roam: true,
     x: 2.35,
@@ -74,6 +79,11 @@ export function freshDrive(saved) {
   ) {
     for (const k of ['x', 'z', 'heading', 's', 'fuel', 'damage'])
       r[k] = saved[k]
+    if (Number.isSafeInteger(saved.completed) && saved.completed >= 0)
+      r.completed = saved.completed
+    for (const id of Object.keys(jobs))
+      if (Number.isFinite(saved.best?.[id]) && saved.best[id] > 0)
+        r.best[id] = saved.best[id]
     if (Object.hasOwn(fleet, saved.model)) r.model = saved.model
     if (fleet[r.model].kind === 'air')
       r.altitude = Math.max(12, Math.min(110, Number(saved.altitude) || 56))
@@ -89,6 +99,8 @@ export function saveDrive(r) {
   const { elapsed, hour, preset, rate } = r.climate
   return {
     version: 1,
+    completed: r.completed,
+    best: { ...r.best },
     model,
     altitude,
     x,
@@ -102,6 +114,17 @@ export function saveDrive(r) {
 }
 export function service(r, action) {
   r.cruise = null
+  if (!['repair', 'fuel'].includes(action)) {
+    if (r.job) r.waypoint = null
+    r.job = r.result = null
+  }
+  if (action === 'city' || action.startsWith('job/')) {
+    if (r.tow) return 'Recovery in progress'
+    const result =
+      action === 'city' ? downtown(r) : startJob(r, action.slice(4))
+    snapshot(r)
+    return result
+  }
   if (action === 'foot' || action.startsWith('pick/')) {
     const result = action === 'foot' ? onFoot(r) : choose(r, action.slice(5))
     snapshot(r)
@@ -301,7 +324,11 @@ function tick(r, keys) {
     r.fuel = Math.min(100, r.fuel + step * 30)
     r.damage = Math.max(0, r.damage - step * 25)
   }
-  if (r.waypoint && Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z) < 12)
+  if (
+    !r.job &&
+    r.waypoint &&
+    Math.hypot(r.x - r.waypoint.x, r.z - r.waypoint.z) < 12
+  )
     r.waypoint = null
 }
 export function drive(r, keys, dt) {
@@ -318,11 +345,15 @@ export function drive(r, keys, dt) {
   while (r.accumulator + 1e-12 >= step) {
     r.accumulator = Math.max(0, r.accumulator - step)
     if (r.impactFx && (r.impactFx.age += step) > 4.3) r.impactFx = null
+    if (r.result && (r.result.seconds -= step) <= 0) r.result = null
     forecast(r.climate, step)
     traffic(r, step)
     if (r.tow) {
       snapshot(r)
       if (moveTow(r, step)) completeTow(r)
-    } else if (r.state === 'running') tick(r, keys)
+    } else if (r.state === 'running') {
+      tick(r, keys)
+      updateJob(r, step)
+    }
   }
 }

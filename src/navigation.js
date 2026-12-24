@@ -8,6 +8,7 @@ import {
   nearby,
   nearestStation,
 } from './valley.js'
+import { jobs } from './jobs.js'
 import { fleet } from './fleet.js'
 import { regionsNear } from './network.js'
 const $ = (id) => document.getElementById(id)
@@ -166,12 +167,15 @@ export function showMap(r) {
   const canvas = $('atlas')
   const draw = () => {
     drawMap(r, true)
-    $('fastTravel').hidden = !r.waypoint
-    $('mapTip').textContent = r.waypoint
-      ? 'Tap your marker to clear the waypoint'
-      : 'Tap the map to set a waypoint'
+    $('fastTravel').hidden = !r.waypoint || !!r.job
+    $('mapTip').textContent = r.job
+      ? 'Job active · Visit the marked stops'
+      : r.waypoint
+        ? 'Tap your marker to clear the waypoint'
+        : 'Tap the map to set a waypoint'
   }
   canvas.onclick = (e) => {
+    if (r.job) return
     const rect = canvas.getBoundingClientRect()
     const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 2 * extent
     const dz = ((e.clientY - rect.top) / rect.height - 0.5) * 2 * extent
@@ -236,7 +240,22 @@ export function driveHUD(r, force) {
         : 'STOP FOR SERVICE'
       : fleet[r.model].name
   const warning = $('notice')
-  if (r.tow) {
+  if (r.result || r.job) {
+    const job = r.job,
+      j = jobs[job?.id]
+    warning.textContent =
+      r.result?.message ??
+      (job.near && j.stop ? 'Stop here' : j.name) +
+        ' · ' +
+        job.index +
+        '/' +
+        (j.stops.length - 1) +
+        ' · ' +
+        Math.ceil(job.time) +
+        's'
+    warning.hidden = false
+    warning.dataset.warning = 'true'
+  } else if (r.tow) {
     warning.textContent = r.tow.phase
     warning.hidden = false
     warning.dataset.warning = 'true'
