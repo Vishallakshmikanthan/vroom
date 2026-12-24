@@ -39,6 +39,16 @@ function drawMap(r, large) {
   c.scale(scale, scale)
   if (!large) c.rotate(-r.heading)
   c.translate(-r.x, -r.z)
+  regionsNear(r.x, r.z, range, ({ lake }) => {
+    if (!lake) return
+    c.beginPath()
+    c.ellipse(lake.x, lake.z, lake.rx, lake.rz, 0, 0, Math.PI * 2)
+    c.fillStyle = '#216289'
+    c.fill()
+    c.strokeStyle = '#38869b'
+    c.lineWidth = 3
+    c.stroke()
+  })
   if (range <= 900)
     nearby(r.x, r.z, r.query, range, (item) => {
       if (item.kind === 'pine')
@@ -53,7 +63,7 @@ function drawMap(r, large) {
       c.beginPath()
       points.forEach(([x, z], k) => c[k ? 'lineTo' : 'moveTo'](x, z))
       c.strokeStyle = dirt ? '#cb955c' : '#8daab9'
-      c.lineWidth = dirt ? 4 : 6
+      c.lineWidth = (dirt ? 4 : 6) * Math.max(1, range / 1000)
       c.setLineDash(dirt ? [9, 6] : [])
       c.stroke()
     }
@@ -80,7 +90,7 @@ function drawMap(r, large) {
   c.lineWidth = large ? 15 : 11
   c.stroke()
   c.strokeStyle = large ? '#b5cadd' : '#cedbe9'
-  c.lineWidth = large ? 8 : 6
+  c.lineWidth = large ? 8 * Math.max(1, range / 1250) : 6
   c.stroke()
   for (
     let i = Math.round(r.x / spacing) - Math.ceil(range / spacing) - 1;
@@ -97,7 +107,7 @@ function drawMap(r, large) {
       point(c, p.x, p.z, large ? 14 : 6, '#d2ffff')
       if (large && range < 2000) {
         c.fillStyle = 'white'
-        c.font = '700 30px Barlow'
+        c.font = '700 ' + Math.max(26, range * 0.032) + 'px Barlow'
         c.fillText(district(p.x, p.z), p.x + 34, p.z + 8)
       }
     }

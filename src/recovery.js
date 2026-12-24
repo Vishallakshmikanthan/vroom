@@ -1,7 +1,15 @@
-import { height, nearby, nearestStation, onRoad, roads } from './valley.js'
+import {
+  depth,
+  height,
+  nearby,
+  nearestStation,
+  onRoad,
+  roads,
+} from './valley.js'
 const { sin, cos, atan2, hypot, min, max } = Math
 const distance = (a, b) => hypot(a.x - b.x, a.z - b.z)
 function clear(r, x, z) {
+  if (depth(x, z) > 0.38) return false
   let free = true
   nearby(x, z, r.query, 12, (item) => {
     const w = item.kind === 'house' ? 5 * item.size : item.r

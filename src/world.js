@@ -77,6 +77,7 @@ export function createWorld(canvas) {
         elapsed = 0
       }
     }
+    renderer.toneMapping = r.roam ? T.ACESFilmicToneMapping : T.NoToneMapping
     renderer.shadowMap.enabled = !!r.roam
     if (r.roam) {
       valley ??= landscape(renderer)

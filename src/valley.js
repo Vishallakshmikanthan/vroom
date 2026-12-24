@@ -1,8 +1,16 @@
-import { north, spacing, roads, highway, cityAt, hash } from './network.js'
+import {
+  north,
+  spacing,
+  roads,
+  highway,
+  cityAt,
+  hash,
+  lakeAt,
+} from './network.js'
 export { north, east, spacing, roads, onRoad } from './network.js'
 export const tileSize = 128
 const { sin, cos, abs } = Math
-export function height(x, z) {
+function terrain(x, z) {
   const { primary: d } = highway(x, z)
   const hills =
     7 * sin(x / 147) +
@@ -21,14 +29,45 @@ export function height(x, z) {
   )
 }
 const stations = new Map()
+export function waterLevel(lake) {
+  return (lake.level ??= terrain(lake.x, lake.z) - 3)
+}
+export function height(x, z) {
+  const ground = terrain(x, z),
+    l = lakeAt(x, z)
+  if (!l) return ground
+  const radius =
+    Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz) +
+    0.037 * sin(x / 9 + z / 11) +
+    0.043 * cos(x / 13 - z / 7)
+  if (radius > 1.53) return ground
+  const d = roads(x, z).d
+  const f = Math.min(
+    1,
+    Math.max(0, (1.53 - radius) / 0.44),
+    Math.max(0, (d - 8) / 20),
+  )
+  const bed = waterLevel(l) + Math.max(-5, (radius - 1) * 14)
+  return ground + (bed - ground) * f * f * (3 - 2 * f)
+}
+export function depth(x, z) {
+  const l = lakeAt(x, z)
+  if (
+    !l ||
+    Math.hypot((x - l.x) / l.rx, (z - l.z) / l.rz) > 1.1 ||
+    roads(x, z).d <= 8
+  )
+    return 0
+  return Math.max(0, waterLevel(l) - height(x, z))
+}
 export function station(i, j) {
   const key = i + ',' + j
   if (!stations.has(key)) {
     if (stations.size > 320) stations.delete(stations.keys().next().value)
-    for (let n = 0; n < 12; n++) {
+    for (let n = 0; n < 20; n++) {
       const z = j * spacing - 72 + n * 26,
         x = north(z, i) + 21
-      if (roads(x, z).d >= 15) {
+      if (roads(x, z).d >= 15 && !depth(x, z)) {
         stations.set(key, { x, z })
         break
       }
@@ -113,7 +152,13 @@ export function features(i, j) {
         z = oz + 16 * b + 5 + 6 * rand()
       const { u, v, d, col, row } = roads(x, z)
       const distance = Math.hypot(x - depot.x, z - depot.z)
-      if (d < 14 || distance < 25 || Math.hypot(x, z) < 19) continue
+      if (
+        depth(x, z) > 0.01 ||
+        d < 14 ||
+        distance < 25 ||
+        Math.hypot(x, z) < 19
+      )
+        continue
       const inTown =
         Math.max(abs(u), abs(v)) <
         (cityAt(col, row) ? 182 : 80 + hash(col, row, 3) * 57)
@@ -132,7 +177,7 @@ export function features(i, j) {
         0.2 * cos(z / 31 - x / 75)
       if (rand() < canopy) {
         add('pine', x, z, 0.53, 5 + rand() * 12)
-        if (!inTown && d > 22 && rand() < 0.6)
+        if (!inTown && d > 22 && rand() < 0.6 && !depth(x + 5, z - 4))
           add('pine', x + 5, z - 4, 0.41, 4 + rand() * 8)
       } else if (d > 14 && rand() < 0.1)
         add('stone', x, z, 1.65, 1 + rand() * 1.8)

@@ -170,10 +170,32 @@ function region(i, j) {
       false,
     )
   if (rand() < 0.76) {
-    const end = [X + spacing * (0.44 + rand() * 0.19), Z - 310]
-    curve(NS(-185), end, 90 + rand() * 70, true)
-    if (rand() < 0.65) curve(end, EW(572), -67, true)
+    const sign = rand() < 0.5 ? -1 : 1
+    const end = [
+      X + sign * spacing * (0.35 + rand() * 0.29),
+      Z - 180 - rand() * 207,
+    ]
+    curve(NS(-65 - rand() * 180), end, sign * (56 + rand() * 127), true)
+    if (rand() > 0.36) {
+      const lookout = [
+        end[0] + sign * (132 + rand() * 181),
+        end[1] - rand() * 234,
+      ]
+      curve(end, lookout, rand() * 122 - 55, true)
+      if (rand() > 0.49)
+        loop(...lookout, 33 + rand() * 41, 25 + rand() * 20, rand() * 3, true)
+    }
+    if (rand() < 0.65) curve(end, EW(sign * 572), -67 * sign, true)
     else loop(...end, 68, 42, rand(), true)
+  }
+  if (rand() > 0.62) {
+    const start = NS(198 + rand() * 150)
+    curve(
+      start,
+      [X - spacing + 270, east(X - spacing + 270, j + 1)],
+      rand() * 200 - 105,
+      false,
+    )
   }
   const lake =
     i === 0 && j === 0
@@ -221,6 +243,9 @@ function bucket(x, z) {
     buckets.set(key, data)
   }
   return data
+}
+export function lakeAt(x, z) {
+  return bucket(x, z).lake
 }
 export function roads(x, z) {
   const main = highway(x, z)

@@ -7,6 +7,7 @@ import { damp } from './vehicle.js'
 import { flatbed } from './flatbed.js'
 import { street } from './street.js'
 import { highway } from './network.js'
+import { effects } from './effects.js'
 import { atmosphere } from './sky.js'
 function groundMaterial() {
   const grain = paint(512, 512, (c, w, h) => {
@@ -20,9 +21,33 @@ function groundMaterial() {
   })
   grain.wrapS = grain.wrapT = T.RepeatWrapping
   grain.colorSpace = T.NoColorSpace
-  const mat = lit(0xffffff)
+  // Pack a tangent-space micro-normal and roughness field from tileable grain.
+  const pixels = grain.image.getContext('2d').getImageData(0, 0, 512, 512).data
+  const data = new Uint8Array(pixels.length)
+  for (let i = 0; i < 512 * 512; i++) {
+    const n = pixels[4 * i]
+    data.set(
+      [
+        128 + (pixels[4 * ((i + 1) % 262144)] - n) * 0.21,
+        128 + (pixels[4 * ((i + 512) % 262144)] - n) * 0.21,
+        245,
+        120 + n * 0.5,
+      ],
+      i * 4,
+    )
+  }
+  const surface = new T.DataTexture(data, 512, 512)
+  surface.wrapS = surface.wrapT = T.RepeatWrapping
+  surface.generateMipmaps = true
+  surface.minFilter = T.LinearMipMapLinearFilter
+  surface.magFilter = T.LinearFilter
+  surface.needsUpdate = true
+  const mat = new T.MeshStandardMaterial({ roughness: 0.84 })
+  mat.userData = { grain, wet: { value: 0 } }
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.grain = { value: grain }
+    shader.uniforms.micro = { value: surface }
+    shader.uniforms.wet = mat.userData.wet
     shader.vertexShader =
       'attribute vec3 secondary; varying vec2 terrainCoord; varying vec2 lanes; varying vec3 localRoad;\n' +
       shader.vertexShader.replace(
@@ -31,10 +56,11 @@ function groundMaterial() {
  localRoad=secondary;lanes=uv;terrainCoord=position.xz;`,
       )
     shader.fragmentShader =
-      'uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes; varying vec3 localRoad;\n' +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
+      'uniform sampler2D micro; uniform float wet;uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes; varying vec3 localRoad;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
  vec2 lane=abs(mod(lanes+28.,56.)-28.);
  float d=min(lane.x,lane.y);
  float along=lane.x<lane.y?terrainCoord.y:terrainCoord.x;
@@ -42,6 +68,8 @@ function groundMaterial() {
  float noise2=texture2D(grain,terrainCoord*.012).r;
  float noise3=texture2D(grain,terrainCoord*.00046).r;
  float noise4=texture2D(grain,terrainCoord*.00008).r;
+ vec4 detail=texture2D(micro,terrainCoord*.161);
+ float slick=(1.-smoothstep(4.93,5.21,d))*wet;
  float flecks=.6*noise1+.4*noise2;
  vec3 grass=mix(vec3(.034,.086,.033),vec3(.39,.385,.085),noise3*.48+noise4*.61);
  grass*=.42+flecks*1.04;
@@ -65,7 +93,23 @@ function groundMaterial() {
  rock=mix(laneCol,rock,smoothstep(3.66-trail,4.14-trail,localRoad.x+(noise2-.5)*trail));
  diffuseColor.rgb=mix(tar,rock,smoothstep(5.06,5.38,d+flecks*.21));
  `,
-      )
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+ roughnessFactor=mix(.54+.45*detail.a,.12+detail.a*.23,slick);
+ diffuseColor.rgb*=1.-slick*.34;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+ normal=normalize(normal+mat3(viewMatrix)*vec3(detail.r-.5,0.,detail.g-.5)*(.58-.35*slick));`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `outgoingLight+=vec3(.16,.22,.28)*slick*pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
+ #include <opaque_fragment>`,
+        )
   }
   return mat
 }
@@ -466,7 +510,8 @@ export function landscape(renderer) {
     recovery = flatbed(scene)
   const assets = kit(),
     ground = groundMaterial(),
-    tiles = new Map()
+    tiles = new Map(),
+    composite = effects(renderer, scene, ground.userData.grain)
   let lastTile,
     angle,
     lean = 0,
@@ -604,6 +649,7 @@ export function landscape(renderer) {
     const day = sky(r.climate, camera, keys.reduced)
     assets.pane[1].emissive.set(0xffc882).multiplyScalar((1 - day) * 1.25)
     assets.facade[1].emissive.set(0xffcb99).multiplyScalar((1 - day) * 0.68)
-    renderer.render(scene, camera)
+    ground.userData.wet.value = r.climate.wet
+    composite(camera, r, day, sun, car)
   }
 }

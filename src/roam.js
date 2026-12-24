@@ -2,6 +2,7 @@ import { vehicle, integrate } from './vehicle.js'
 import {
   roads,
   height,
+  depth,
   nearby,
   featureCache,
   onRoad,
@@ -238,10 +239,11 @@ function tick(r, keys) {
   r.x += dir * travel + forward * side
   r.z += -forward * travel + dir * side
   const actor = trafficContact(r)
-  if (actor || collision(r)) {
+  const flooded = depth(r.x, r.z) > 0.46
+  if (flooded || actor || collision(r)) {
     r.x = r.previous.x
     r.z = r.previous.z
-    if (!actor?.walk && !r.impact && Math.abs(r.speed) > 1) {
+    if (!flooded && !actor?.walk && !r.impact && Math.abs(r.speed) > 1) {
       r.damage = Math.min(100, r.damage + Math.abs(r.speed) * 0.87)
       r.impact = 0.45
     }
