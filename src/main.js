@@ -13,6 +13,7 @@ import {
   service,
   cruise,
 } from './roam.js'
+import { saveManager } from './saves.js'
 import { fleet } from './fleet.js'
 import { showMap } from './navigation.js'
 
@@ -26,17 +27,32 @@ let r,
   before,
   noticeTimer,
   saveTime = 0
+const report = (message) => ($('syncStatus').textContent = message)
+const saves = saveManager({
+  store: {
+    getItem: (key) => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+  },
+  report,
+  restore: (data) => {
+    if (!r?.roam) return
+    r = freshDrive(data)
+    engine.pause()
+    $('notice').hidden = true
+    if ($('dispatch').open) showMap(r)
+  },
+})
 function save() {
   if (!r?.roam || r.tow) return
   try {
-    localStorage.setItem('vroom.valley', JSON.stringify(saveDrive(r)))
+    saves.write(saveDrive(r))
   } catch {}
 }
 function selectMode(sim, restart = false) {
   save()
   let saved
   try {
-    if (!restart) saved = JSON.parse(localStorage.getItem('vroom.valley'))
+    if (!restart) saved = saves.read()
     localStorage.setItem('vroom.mode', sim ? 'drive' : 'rush')
   } catch {}
   r = sim ? freshDrive(saved) : freshRace()
@@ -59,6 +75,24 @@ try {
   sim = localStorage.getItem('vroom.mode') !== 'rush'
 } catch {}
 selectMode(sim)
+if (import.meta.env.VITE_FIREBASE_CONFIG) {
+  try {
+    const config = JSON.parse(import.meta.env.VITE_FIREBASE_CONFIG)
+    if (
+      config.apiKey &&
+      config.projectId &&
+      config.authDomain &&
+      config.appId
+    ) {
+      $('google').hidden = false
+      import('./google.js')
+        .then(({ google }) => google(config, saves, $('google'), report))
+        .catch(() => report('Google unavailable · Local saves only'))
+    }
+  } catch {
+    report('Invalid Firebase configuration · Local saves only')
+  }
+}
 addEventListener('pagehide', save)
 const rotating = matchMedia('(orientation: portrait) and (pointer: coarse)')
 const active = () =>
@@ -163,12 +197,14 @@ $('services').onclick = () => {
   if (r.tow) return assist('tow')
   input.clear()
   engine.pause()
+  save()
   showMap(r)
 }
 $('cruise').onclick = () => assist('cruise')
 $('map').onclick = () => $('services').click()
 $('closeMap').onclick = () => $('dispatch').close()
 $('dispatch').onclose = () => {
+  save()
   if (r.state === 'running') ignition()
 }
 for (const b of document.querySelectorAll('[data-service]'))
@@ -202,6 +238,7 @@ function pause() {
   }
 }
 function interrupt() {
+  if ($('dispatch').open) return
   input.clear()
   save()
   if ($('dispatch').open) $('dispatch').close()

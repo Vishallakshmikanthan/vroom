@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /vroomSaves/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['drive','revision','updatedAt']) &&
+          d.drive is map && d.drive.version == 1 &&
+          d.drive.fuel >= 0 && d.drive.fuel <= 100 &&
+          d.drive.damage >= 0 && d.drive.damage <= 100 &&
+          d.drive.s >= 0 && d.revision is int && d.updatedAt == request.time;
+      }
+      allow get: if owner();
+      allow create: if owner() && valid() && request.resource.data.revision == 1;
+      allow update: if owner() && valid() && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}
