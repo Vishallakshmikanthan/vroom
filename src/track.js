@@ -89,6 +89,11 @@ export function track(scene){
  const trees=flat(0xffffff,{map:pineTexture(),alphaTest:.48,side:T.DoubleSide})
  const rail=lit(0x65778e),edge=lit(0xb5c8db),shadow=lit(0x253044),bulb=flat(0xfff2c5),amber=flat(0xffac38)
  const arrow=flat(0xffffff,{map:signTexture(),side:T.DoubleSide})
+ const lamps=Array.from({length:5},()=>{
+ const light=new T.PointLight(0xffab55,38,13,1.8)
+ scene.add(light)
+ return light
+ })
  const sections=[]
  for(let start=-42;start<finish+216;start+=84){
  const chunk=new T.Group(),details=new T.Group()
@@ -97,13 +102,19 @@ export function track(scene){
  // Split the carriageway down the middle to handle rapid elevation changes.
  strip(chunk,pavement,rows(s=>[-5.48,0,5.48].map(x=>row(s,x,0))))
  strip(details,rock,rows(s=>{
+ const jitter=rng((s+124)*10773)
  const height=11+4.8*Math.sin(s*.058)+2.2*Math.sin(s*.124)
  return [[5.5,-.44],[6.3,1.8],[6.8,4],[8,6.4],[10,9],[13,13],[18,16]].map(([x,h],j)=>{
  const v=h*height/14
- const p=row(s,x+(random()-.27)*(j?2.65:.48),v+(j?random()*1.4:0))
+ const p=row(s,x+(jitter()-.27)*(j?2.65:.48),v+(j?jitter()*1.4:0))
  return [...p.slice(0,3),s/12,(v+x*.4)/12]
  })
  }))
+ // The seaward face carries the tarmac down to the water on switchbacks.
+ strip(details,rock,rows(s=>[[-5.41,.04],[-5.5,-1.4],[-4.6,-9],[-3,-45]].map(([x,h])=>{
+ const p=row(s,x,h)
+ return [...p.slice(0,3),s/12,h/12]
+ })))
  for(let s=start;s<start+84;s+=3){
  const h=5+random()*9
  const tree=at(details,s+random()*2,10+random()*6,5+3*Math.sin(s*.058))
@@ -151,10 +162,17 @@ export function track(scene){
  sections.push({start,chunk})
  }
  const arches=[...gates,finish].map(s=>({s,group:makeGate(scene,s)}))
- return (r,car)=>{
+ return (r,car,braking)=>{
  for(const {chunk,start} of sections)chunk.visible=start-r.s<260&&start-r.s>-104
  for(const {s,group} of arches)group.visible=s-r.s<250&&s-r.s>-14
+ const firstLamp=Math.floor((r.s-10)/21)
+ lamps.forEach((light,i)=>{
+ const n=firstLamp+i
+ const p=road(n*21+10,n%2===0?3.48:-3.48)
+ light.position.set(p.x,p.y+7.15,p.z)
+ })
  const uniforms=pavement.uniforms
+ uniforms.station.value=r.s;uniforms.brake.value=braking?1:0
  uniforms.car.value.copy(car.position);uniforms.angle.value=-car.rotation.y
  uniforms.gate.value=arches.reduce((a,b)=>Math.abs(a.s-r.s)<Math.abs(b.s-r.s)?a:b).s
  }

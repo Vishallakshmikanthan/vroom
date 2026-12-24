@@ -25,8 +25,8 @@ function finishPaint(glass=false){
  float sky=smoothstep(-.08,.83,R.y);
  float band=exp(-abs(R.y-.1-.08*sin(R.x*8.))*18.);
  float side=exp(-abs(R.x+.68)*8.);
- vec3 coat=mix(vec3(.034,.075,.16),vec3(.32,.58,.86),smoothstep(-.4,.8,N.y+N.x*(-.46)));
- vec3 col=coat*(.56+.46*sky)+sky*vec3(.1,.2,.31)+side*vec3(.18,.23,.29);
+ vec3 coat=mix(vec3(.034,.075,.16),vec3(.17,.38,.67),smoothstep(-.4,.8,N.y+N.x*(-.46)));
+ vec3 col=coat*(.56+.46*sky)+sky*vec3( .1,.17,.24)+side*vec3(.14,.17,.21);
  if(glass)col=vec3(.015,.028,.061)+sky*vec3(.04,.092,.155);
  col+=(glass?.14:.53)*vec3(.8,.91,1.)*(band+rim);
  float lamp=mod(s+11.,42.)-21.;
@@ -43,7 +43,7 @@ export function sportsCar(scene){
  scene.add(car)
  const body=finishPaint(),glass=finishPaint(true)
  const black=flat(0x060911),trim=lit(0x1d2630),rubber=flat(0x080910)
- const chrome=lit(0xa4b1c4),lamp=flat(0xff092b),hot=flat(0xffd0ce),lens=flat(0x800018)
+ const chrome=lit(0x697788),lamp=flat(0xff092b),hot=flat(0xffd0ce),lens=flat(0x800018)
  const wheels=[],flares=[],trails=[]
  function pipe(points,r,mat){
  const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
@@ -94,6 +94,10 @@ export function sportsCar(scene){
  for(let i=-3;i<=3;i++)box(car,trim,.026,.166,.215,i*.151,.188,2.225).rotation.x=-.22
  for(let i=0;i<4;i++)box(car,trim,1.68,.009,.012,0,.566+i*.036,2.211)
  for(const side of [-1,1]){
+ const beam=new T.SpotLight(0xcdeaff,360,47,.405,.71,1.86)
+ beam.position.set(side*.81,.64,-2.24)
+ beam.target.position.set(side*1.6,-.33,-21)
+ car.add(beam,beam.target)
  const curve=pts=>pts.map(([x,y,z])=>[side*x,y,z])
  const blade=curve([[.135,.704,2.228],[.45,.712,2.224],[.836,.726,2.19],[.969,.724,2.149],[.893,.627,2.181],[.644,.618,2.22],[.482,.622,2.225]])
  pipe(blade,.041,lens);pipe(blade.map(([x,y,z])=>[x,y,z+.022]),.028,lamp)
@@ -105,8 +109,8 @@ export function sportsCar(scene){
  pipe(curve([[.24,.507,2.259],[.74,.49,2.239],[.977,.528,2.168],[1.044,.632,2.093],[1.04,.788,2.08]]),.035,body)
  pipe(curve([[.682,.391,2.25],[.92,.419,2.2]]),.019,lens)
  for(const x of [.657,.857]){
- mesh(car,new T.CylinderGeometry(.093,.093,.16,24),chrome,side*x,.248,2.241).rotation.x=Math.PI/2
- mesh(car,new T.CircleGeometry(.077,24),black,side*x,.248,2.324)
+ mesh(car,new T.CylinderGeometry(.082,.082,.086,32),chrome,side*x,.262,2.253).rotation.x=Math.PI/2
+ mesh(car,new T.CircleGeometry(.068,32),black,side*x,.262,2.297)
  }
  for(const [w,a] of [[.028,.65],[.127,.28]]){
  const mat=flat(0xff0b24,{side:T.DoubleSide,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,map:paint(4,128,(c)=>{

@@ -36,10 +36,13 @@ export function createWorld(canvas){
  follow=damp(follow,r.offset,6,dt)
  lean=damp(lean,(bend*.31+r.steer*.032)*pace,5,dt)
  yaw=damp(yaw,p.heading+bend*.39+drift*.24,14,dt)
+ yaw=T.MathUtils.clamp(yaw,p.heading-.13,p.heading+.13)
  const distance=6.75+pace*.49+Math.max(0,1.2-camera.aspect)*3.3
  const behind=road(r.s-distance,follow)
  camera.position.set(behind.x,behind.y+2.49+pace*.18,behind.z)
- camera.rotation.set(-.147+grade,-yaw,lean,'YXZ')
+ const portrait=T.MathUtils.clamp(1.35-camera.aspect,0,1)
+ const aim=Math.atan2(p.x-behind.x,behind.z-p.z)
+ camera.rotation.set(-.147+grade,-T.MathUtils.lerp(yaw,aim,portrait*.78),lean,'YXZ')
  camera.fov=55+pace*5+Math.max(0,1-camera.aspect)*22
  camera.updateProjectionMatrix()
  update(r,keys.brake)
