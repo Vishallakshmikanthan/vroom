@@ -1,3 +1,5 @@
+import { airMarine } from './airMarine.js'
+import { enamel, rounded, tube, shell, badge, coachwork } from './coachwork.js'
 import * as T from 'three'
 import { mesh, box, flat, glow } from './art.js'
 import { fleet } from './fleet.js'
@@ -10,14 +12,14 @@ function build(scene, spec) {
   scene.add(car)
   const metal = (color, roughness = 0.46) =>
     new T.MeshStandardMaterial({ color, roughness, metalness: 0.23 })
-  const paint = metal(color),
+  const paint = enamel(color),
     rubber = metal(0x10121a, 0.85),
-    glass = metal(0x23364b, 0.18),
+    glass = enamel(0x17253a, true),
     trim = metal(0xb7c2c6),
     stripe = metal(0xf2ede0),
     lamp = flat(0xff3218),
     beam = flat(0xfff1c1)
-  const part = (m, ...args) => box(car, m, ...args)
+  const part = (m, ...args) => rounded(car, m, ...args)
   function oval(m, x, y, z, w, h, d) {
     const g = mesh(car, new T.SphereGeometry(1, 20, 12), m, x, y, z)
     g.scale.set(w, h, d)
@@ -37,6 +39,7 @@ function build(scene, spec) {
   const cab = big ? 2.48 : 1.47
   const high = radius * 1.67
   const short = [
+    'tank',
     'pickup',
     'monster',
     'mine',
@@ -46,46 +49,20 @@ function build(scene, spec) {
     'fire',
   ].includes(id)
   if (air || water) {
-    const sub = id === 'sub'
-    const helicopter = ['heli', 'gunship', 'policeHeli'].includes(id)
-    oval(paint, 0, 0.49, 0, 1.18, air ? 1.08 : 0.69, air ? 3.72 : 2.78)
-    oval(glass, 0, 1.01, -0.86, 0.96, 0.63, air ? 2.16 : 1.29)
-    if (water) {
-      if (sub) {
-        part(paint, 0.65, 0.84, 0.76, 0, 1.17, 0.43)
-        part(trim, 0.1, 0.65, 0.1, 0, 1.78, 0.36)
-      } else {
-        part(paint, 2.28, 0.32, 3.25, 0, 0.52, 0.56)
-        part(stripe, 2.31, 0.12, 3.3, 0, 0.645, 0.55)
-        part(rubber, 0.58, 1.12, 0.48, 0, 0.21, 2.42)
-        part(trim, 1.9, 0.08, 0.24, 0, 1.46, -0.6)
-      }
-    } else if (helicopter) {
-      part(paint, 0.38, 0.48, 4.01, 0, 1.08, 3.83).rotation.x = -0.18
-      part(paint, 0.26, 1.75, 0.86, 0, 1.79, 5.64)
-      part(trim, 0.17, 1.25, 0.17, 0, 1.81, 0)
-      rotor = new T.Group()
-      car.add(rotor)
-      rotor.position.y = 2.39
-      for (const s of [-1, 1]) {
-        box(rotor, rubber, 10.44, 0.075, 0.206, 0, 0, 0).rotation.y = s * 0.785
-        part(trim, 0.13, 0.14, 3.97, s * 0.93, -0.59, -0.34)
-        part(trim, 0.11, 0.92, 0.11, s * 0.93, -0.12, -0.22)
-      }
-    } else {
-      part(paint, 10, 0.19, 1.82, 0, 0.42, 0.5)
-      part(paint, 4.14, 0.16, 0.89, 0, 0.85, 3.4)
-      part(paint, 0.19, 1.94, 1.28, 0, 1.49, 3.32).rotation.x = -0.43
-      for (const s of [-1, 1]) {
-        part(s < 0 ? lamp : beam, 0.12, 0.19, 0.32, 4.98 * s, 0.49, 0.53)
-        oval(trim, s * 2.7, 0.1, 0.32, 0.43, 0.44, 1.49)
-        if (id === 'floatplane')
-          oval(paint, s * 0.93, -0.61, 0, 0.32, 0.27, 2.79)
-        if (id === 'airliner' || id === 'transport')
-          for (let n = 0; n < 8; n++)
-            part(glass, 0.14, 0.25, 0.23, s * 1.13, 0.67, n * 0.34 - 1.2)
-      }
-    }
+    rotor = airMarine({
+      id,
+      car,
+      paint,
+      glass,
+      trim,
+      stripe,
+      rubber,
+      lamp,
+      beam,
+      part,
+      oval,
+      water,
+    })
   } else {
     const slim = bike ? 0.42 : width
     for (const side of bike ? [0] : [-1, 1]) {
@@ -105,12 +82,58 @@ function build(scene, spec) {
           mesh(pivot, new T.CylinderGeometry(rad, rad, w, 24), m).rotation.z =
             Math.PI / 2
         }
+        for (const face of side ? [side] : [-1, 1]) {
+          const rim = mesh(
+            pivot,
+            new T.TorusGeometry(radius * 0.62, 0.02, 7, 28),
+            trim,
+            face * (wide * 0.5 + 0.021),
+            0,
+            0,
+          )
+          rim.rotation.y = Math.PI / 2
+          if (monster || id === 'tractor' || bike)
+            for (let k = 0; k < 24; k++) {
+              const theta = (k * Math.PI) / 12
+              box(
+                pivot,
+                rubber,
+                wide * 1.03,
+                0.036,
+                0.072,
+                0,
+                Math.cos(theta) * radius,
+                Math.sin(theta) * radius,
+              ).rotation.x = theta
+            }
+        }
         for (let n = 0; n < 5; n++)
           box(pivot, trim, wide + 0.052, 0.055, radius * 0.91).rotation.x =
             (n * Math.PI) / 5
       }
     }
     if (bike) {
+      for (const s of [-1, 1]) {
+        tube(car, trim, 0.042, [
+          [s * 0.118, 0.368, -0.91],
+          [s * 0.136, 0.84, -0.79],
+          [s * 0.306, 1.22, -0.62],
+        ])
+        tube(car, rubber, 0.041, [
+          [s * 0.147, 0.421, 0.86],
+          [s * 0.188, 0.531, 0.07],
+          [s * 0.153, 0.71, -0.62],
+        ])
+        tube(car, trim, 0.069, [
+          [s * 0.194, 0.483, 0.11],
+          [s * 0.24, 0.51, 0.62],
+          [s * 0.248, 0.674, 1.049],
+        ])
+        oval(rubber, s * 0.25, 0.68, 1.091, 0.063, 0.064, 0.071)
+        oval(glass, s * 0.428, 1.29, -0.789, 0.102, 0.047, 0.061)
+      }
+      badge(car, 'VROOM', 0, 0.772, 1.131, 0.312, 0.089)
+      glow(car, 0, 0.9, 0.849, 1.21, 0.42, 0xff1431, 0.89)
       oval(paint, 0, 0.66, 0, 0.32, 0.39, 0.88)
       part(rubber, 0.41, 0.18, 0.88, 0, 0.98, 0.24)
       part(paint, 0.43, 0.68, 0.38, 0, 0.82, -0.79).rotation.x = 0.33
@@ -125,124 +148,50 @@ function build(scene, spec) {
         part(glass, 0.17, 0.71, 0.28, s * 0.339, 0.86, 0.12).rotation.x = 0.4
       }
     } else {
-      part(rubber, width * 0.88, 0.36, length, 0, high - 0.15, 0)
-      part(paint, width, 0.6, length, 0, high + 0.26, 0)
+      coachwork({
+        car,
+        spec,
+        paint,
+        trim,
+        glass,
+        rubber,
+        lamp,
+        beam,
+        radius,
+        length,
+        width,
+        short,
+        big,
+      })
       if (id === 'tank') {
-        for (const s of [-1, 1])
-          part(rubber, 0.56, 0.92, 4.88, 1.06 * s, 0.51, 0)
-        part(paint, 2.65, 0.52, 4.8, 0, 1.11, 0)
-        oval(paint, 0, 1.52, -0.045, 1.12, 0.63, 1.42)
-        part(paint, 0.23, 0.24, 3.4, 0, 1.69, -2.68)
-      } else if (['formula', 'buggy', 'hotrod'].includes(id)) {
-        oval(glass, 0, high + 0.54, 0, 0.58, 0.42, 1.09)
-        part(trim, 1.12, 0.32, 1.01, 0, high + 0.6, -1.21)
-        part(paint, 2.24, 0.15, 0.61, 0, high + 0.98, 1.82)
-      } else {
-        const roof = high + cab - 0.4
-        const size = short
-          ? 1.96
-          : big
-            ? length * 0.92
-            : ['hatch', 'mini'].includes(id)
-              ? length * 0.74
-              : length * 0.63
-        const z = short ? -1.21 : big ? 0 : 0.17
-        part(
-          glass,
-          width * 0.88,
-          roof - high - 0.52,
-          size,
-          0,
-          (roof + high + 0.49) * 0.5,
-          z,
-        )
-        part(paint, width * 0.91, 0.152, size + 0.014, 0, roof, z)
         for (const s of [-1, 1]) {
-          const count = id === 'bus' ? 7 : 3
-          for (let n = 0; n < count; n++)
-            part(
+          part(rubber, 0.56, 0.92, 4.86, 1.1 * s, 0.53, 0)
+          for (let n = 0; n < 7; n++) {
+            mesh(
+              car,
+              new T.CylinderGeometry(0.31, 0.31, 0.11, 20),
               paint,
-              0.122,
-              roof - high - 0.45,
-              0.111,
-              s * width * 0.43,
-              (roof + high + 0.49) * 0.5,
-              z + size * (n / (count - 1) - 0.5),
-            )
-          if (short)
-            part(paint, 0.17, 0.56, 2.52, s * width * 0.45, high + 0.7, 1.2)
+              1.35 * s,
+              0.5,
+              (n - 3) * 0.652,
+            ).rotation.z = Math.PI / 2
+          }
         }
-        if (big && !short && id !== 'bus')
-          part(
-            paint,
-            width * 0.91,
-            1.61,
-            length * 0.62,
-            0,
-            roof - 0.87,
-            length * 0.19,
-          )
-        if (id === 'truck' || id === 'fire')
-          part(
-            id === 'fire' ? paint : trim,
-            width,
-            2.1,
-            2.66,
-            0,
-            high + 1.1,
-            1.16,
-          )
-        if (id === 'fire')
-          for (let n = 0; n < 11; n++)
-            part(trim, 1.02, 0.12, 0.08, 0, roof + 0.19, n * 0.34 - 1.58)
-        if (id === 'taxi' || id === 'ice')
-          part(beam, 0.91, 0.36, 0.38, 0, roof + 0.22, z)
-        if (id === 'mine')
-          part(paint, 2.57, 1.43, 2.83, 0, high + 1.19, 1.09).rotation.x = 0.18
-        if (['racer', 'rocket', 'rally', 'sport', 'rc'].includes(id)) {
-          part(rubber, 2.04, 0.11, 0.43, 0, high + 1.03, 1.87)
-          for (const s of [-1, 1])
-            part(rubber, 0.14, 0.53, 0.15, 0.67 * s, high + 0.79, 1.87)
-          part(stripe, 0.36, 0.04, size, 0, roof + 0.09, z)
-        }
+        shell(car, paint, [
+          [-2.5, 1.27, 0.73, 1.23],
+          [-1.67, 1.43, 0.72, 1.79],
+          [1.89, 1.46, 0.74, 1.75],
+          [2.47, 1.24, 0.76, 1.43],
+        ])
+        oval(paint, 0, 1.86, 0, 1.27, 1.48, 1.66)
+        tube(car, paint, 0.155, [
+          [0, 2.8, -0.74],
+          [0, 2.81, -3.98],
+        ])
       }
-      for (const s of [-1, 1]) {
-        part(
-          beam,
-          0.51,
-          0.16,
-          0.045,
-          s * width * 0.32,
-          high + 0.34,
-          -length * 0.505,
-        )
-        part(
-          lamp,
-          0.58,
-          0.17,
-          0.061,
-          s * width * 0.32,
-          high + 0.34,
-          length * 0.505,
-        )
-        part(trim, 0.23, 0.13, 0.21, s * width * 0.53, high + 0.62, -1.16)
-        part(trim, 0.041, 0.1, length * 0.89, s * width * 0.504, high + 0.07, 0)
-        if (id === 'rocket') oval(beam, 0.51 * s, high, 2.21, 0.21, 0.21, 0.12)
-      }
-      part(glass, 0.81, 0.26, 0.061, 0, high + 0.22, -length * 0.503)
-      part(stripe, 0.46, 0.146, 0.072, 0, high + 0.14, length * 0.505)
     }
   }
-  if (
-    [
-      'patrol',
-      'policeHeli',
-      'armored',
-      'policeBike',
-      'fire',
-      'rescue',
-    ].includes(id)
-  ) {
+  if (['policeHeli', 'policeBike', 'fire', 'rescue'].includes(id)) {
     for (const side of [-1, 1]) {
       const y = air || water ? 1.71 : bike ? 1.05 : high + cab - 0.18
       const tint = side > 0 ? 0x267dff : 0xff2525
@@ -257,14 +206,16 @@ function build(scene, spec) {
   return {
     car,
     update(r) {
-      if (rotor) rotor.rotation.y = r.climate.elapsed * 31
-      for (const w of wheels)
+      if (rotor) rotor(r.climate.elapsed)
+      wheels.forEach((w, i) => {
+        w.position.y = radius + r.suspension[i].travel
         w.rotation.set(
           -r.wheelAngle,
           w.position.z < 0 ? -r.steer * 0.38 : 0,
           0,
           'YXZ',
         )
+      })
       blinks.forEach(
         (b, i) =>
           (b.material.opacity =

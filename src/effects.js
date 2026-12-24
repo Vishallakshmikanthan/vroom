@@ -30,8 +30,9 @@ vec3 water(vec3 ray,float range,vec3 col){
    float radius=length(offset)+.037*sin(p.x/9.+p.y/11.)+.043*cos(p.x/13.-p.y/7.);
    if(radius>1.)continue;
    float depth=min(5.,(1.-radius)*14.);
-   float ripples=sin(p.y*8.+time*2.3+sin(p.x*2.))+sin(p.x*2.+p.y*14.-time*3.);
-   vec3 normal=normalize(vec3(.045*sin(p.x*5.+time)+.02*ripples,1.,.043*ripples));
+   float swell=field(p*.63+time*.48);
+   float ripples=sin(p.y*6.+time*2.3+sin(p.x*2.)+swell*7.)+sin(p.x*2.+p.y*14.-time*3.+field(p*2.3)*4.);
+   vec3 normal=normalize(vec3(.045*sin(p.x*3.+time+7.*swell)+.02*ripples,1.,.043*ripples));
    float fresnel=.035+.965*pow(1.-max(0.,dot(normal,-ray)),5.);
    vec3 transmitted=refract(ray,normal,.752);
    vec2 uv=vUv+(transmitted.xz-ray.xz)*.025+normal.xz*.095;

@@ -1,3 +1,5 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { coachwork, enamel } from './coachwork.js'
 import * as T from 'three'
 import { height } from './valley.js'
 import { flat } from './art.js'
@@ -14,7 +16,7 @@ export function street(scene) {
     const obj = new T.InstancedMesh(shape, mat, count)
     obj.instanceMatrix.setUsage(T.DynamicDrawUsage)
     obj.frustumCulled = false
-    obj.castShadow = mat === solid
+    obj.castShadow = !mat.isMeshBasicMaterial
     obj.receiveShadow = true
     scene.add(obj)
     batches[id] = obj
@@ -27,7 +29,7 @@ export function street(scene) {
     192,
   )
   batch('head', new T.SphereGeometry(1, 8, 6), solid, 128)
-  batch('lamp', cube, flat(0xffffff), 224)
+
   function put(id, tint, x, y, z, w, h, d, pitch = 0) {
     const obj = batches[id]
     if (obj.count >= obj.instanceMatrix.count) return
@@ -43,6 +45,45 @@ export function street(scene) {
   const paints = [
     0xc14c39, 0xf6e9d1, 0xa1abb4, 0x1b434f, 0xffb240, 0x21334e, 0x5598cb,
   ]
+  // Bake the same formed panels used by the garage into material batches.
+  for (const id of ['sedan', 'hatch', 'van']) {
+    const car = new T.Group(),
+      big = id === 'van'
+    const materials = {
+      paint: enamel(0xffffff),
+      glass: enamel(0x17253a, true),
+      trim: solid,
+      rubber: solid,
+      lamp: flat(0xff2a1b),
+      beam: flat(0xfff2d5),
+    }
+    coachwork({
+      car,
+      spec: { id },
+      ...materials,
+      radius: 0.365,
+      length: 4.34,
+      width: 1.89,
+      big,
+      short: false,
+      traffic: true,
+    })
+    const chunks = { paint: [], glass: [], black: [], lamp: [], beam: [] }
+    for (const o of car.children) {
+      o.updateMatrix()
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry
+      g.applyMatrix4(o.matrix)
+      g.deleteAttribute('uv')
+      const key = Object.keys(materials).find(
+        (k) => materials[k] === o.material,
+      )
+      chunks[
+        ['paint', 'glass', 'lamp', 'beam'].includes(key) ? key : 'black'
+      ].push(g)
+    }
+    for (const [k, geos] of Object.entries(chunks))
+      batch(id + k, mergeGeometries(geos), materials[k] ?? solid, 24)
+  }
   return (r) => {
     for (const obj of Object.values(batches)) obj.count = 0
     for (const a of r.actors) {
@@ -107,47 +148,17 @@ export function street(scene) {
         }
         continue
       }
-      const tint = paints[id % paints.length],
-        van = id % 4 === 0,
-        h = van ? 0.85 : 0.59
-      put('body', 0x1b2128, 0, 0.41, 0, 1.88, 0.31, 4.38)
-      put('body', tint, 0, 0.742, 0, 1.92, 0.53, 4.44)
-      put(
-        'body',
-        0x243749,
-        0,
-        1 + h * 0.5,
-        van ? 0.44 : 0.16,
-        1.7,
-        h,
-        van ? 3.4 : 2.66,
-      )
-      put(
-        'body',
-        tint,
-        0,
-        1 + h,
-        van ? 0.43 : 0.18,
-        1.74,
-        0.105,
-        van ? 3.46 : 2.35,
-      )
-      put('body', 0x13161a, 0, 0.73, -2.231, 0.89, 0.24, 0.05)
-      put('body', 0xf6e6c4, 0, 0.66, 2.236, 0.47, 0.17, 0.05)
+      const model = id % 4 === 0 ? 'van' : id % 3 === 0 ? 'hatch' : 'sedan'
+      for (const [key, tint] of [
+        ['paint', paints[id % paints.length]],
+        ['glass', 0xffffff],
+        ['black', 0x1b232c],
+        ['lamp', a.braking ? 0xffffff : 0xb8685d],
+        ['beam', 0xffffff],
+      ]) {
+        put(model + key, tint, 0, 0, 0, 1, 1, 1)
+      }
       for (const s of [-1, 1]) {
-        put('body', tint, 0.85 * s, 1 + h * 0.5, 0.32, 0.06, h, 0.13)
-        put('body', tint, 0.99 * s, 1.076, -0.91, 0.21, 0.14, 0.19)
-        put('lamp', 0xfffbe0, s * 0.685, 0.81, -2.24, 0.46, 0.16, 0.06)
-        put(
-          'lamp',
-          a.braking ? 0xff5733 : 0xd61915,
-          s * 0.701,
-          0.81,
-          2.238,
-          0.45,
-          0.194,
-          0.064,
-        )
         for (const b of [-1, 1]) {
           put('tyre', 0x101217, 0.893 * s, 0.36, b * 1.45, 1, 1, 1)
           put('tyre', 0xaab3c1, 1.006 * s, 0.36, b * 1.45, 1, 0.58, 0.58)
