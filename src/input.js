@@ -124,6 +124,30 @@ export function controls(action, active) {
     held.set(id, key)
     if (key === 'fire' || key === 'pulse') taps.add(key)
   }
+  // Capture only the canvas pointer so steering and the pedals remain independent.
+  const canvas = document.getElementById('scene')
+  let orbit = 0,
+    pointer,
+    start
+  canvas.onpointerdown = (e) => {
+    if (pointer !== undefined || !active() || e.button !== 0) return
+    pointer = e.pointerId
+    canvas.setPointerCapture(pointer)
+    start = e.clientX
+  }
+  canvas.onpointermove = (e) => {
+    if (e.pointerId === pointer)
+      orbit = ((start - e.clientX) * 2 * Math.PI) / canvas.clientWidth
+  }
+  canvas.onlostpointercapture =
+    canvas.onpointercancel =
+    canvas.onpointerup =
+      (e) => {
+        if (e.pointerId === pointer) {
+          pointer = undefined
+          orbit = 0
+        }
+      }
   const tilt = tiltSteering()
   let padEnabled = !!navigator.getGamepads
   let lastPad = {}
@@ -159,6 +183,8 @@ export function controls(action, active) {
     clear() {
       held.clear()
       taps.clear()
+      pointer = undefined
+      orbit = 0
     },
     sample(settings) {
       let pad
@@ -173,7 +199,7 @@ export function controls(action, active) {
         }
       }
       lastPad = readPad(pad, lastPad, action)
-      const keys = { ...settings }
+      const keys = { ...settings, orbit }
       if (!active()) return keys
       for (const key of [
         'left',

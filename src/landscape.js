@@ -631,7 +631,7 @@ export function landscape(renderer) {
   }
   return (r, keys, t, dt, camera) => {
     stream(r)
-    actors(r, keys.rear)
+    actors(r, keys.rear || keys.orbit)
     fragments(r, keys.reduced)
     shots(r, keys.reduced)
     mark(r)
@@ -693,7 +693,7 @@ export function landscape(renderer) {
     let limit = desired
     // Sweep the boom towards the desired position. Retract immediately on
     // obstruction, then ease back out as the car clears the building or tree.
-    const view = keys.rear ? angle + Math.PI : angle
+    const view = angle + (keys.rear ? Math.PI : keys.orbit || 0)
     const viewX = -Math.sin(view),
       viewZ = Math.cos(view)
     nearby(x, z, r.query, 24, (item) => {
