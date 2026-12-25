@@ -1,0 +1,32 @@
+Shader "Vroom/Coastal Sky" {
+ Properties { _Daylight("Daylight",2D)="white"{} }
+ SubShader {
+ Tags {"Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" "RenderPipeline"="UniversalPipeline"}
+ Cull Off ZWrite Off
+ Pass {
+ HLSLPROGRAM
+ #pragma vertex vert
+ #pragma fragment frag
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+ struct Output {float4 h:SV_POSITION;float3 ray:TEXCOORD0;};
+ Output vert(float4 p:POSITION) {
+    Output o;o.h=TransformObjectToHClip(p.xyz);o.ray=p.xyz;return o;
+ }
+ sampler2D _Daylight;
+ float _Evening;
+ half4 frag(Output i):SV_Target {
+   float3 d=normalize(i.ray);
+   float2 uv=float2(.5+atan2(d.x,d.z)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31830989);
+   uv.y=max(uv.y,.506);
+   float3 sky=tex2D(_Daylight,uv).rgb;
+   float sunlight=saturate(dot(d,GetMainLight().direction));
+   sky=lerp(float3(.77,.79,.82),sky*1.06,smoothstep(-.04,.11,d.y));
+   sky+=float3(1,.67,.36)*(.44*pow(sunlight,17)+3.6*pow(sunlight,270)+smoothstep(.99973,.99992,sunlight)*30);
+   float3 dusk=sky*float3(.058,.084,.178)+float3(.52,.177,.053)*exp(-max(0,d.y)*11)*(.24+sunlight);
+   return half4(lerp(sky,dusk,_Evening),1);
+ }
+ ENDHLSL
+ }
+ }
+}
