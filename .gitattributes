@@ -1,0 +1,10 @@
+*.blend binary
+*.glb binary
+*.bytes binary
+*.hdr binary
+*.ttf binary
+*.gz binary
+*.mp3 binary
+*.png binary
+*.jpg binary
+VroomUnity/Assets/Meridian/Baked/*.asset -diff -text

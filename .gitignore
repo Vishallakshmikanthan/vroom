@@ -5,3 +5,29 @@ dist/
 *.apk
 .env*
 !.env.example
+
+# Unity authoring caches and local players
+VroomUnity/[Ll]ibrary/
+VroomUnity/[Tt]emp/
+VroomUnity/[Oo]bj/
+VroomUnity/[Ll]ogs/
+VroomUnity/[Bb]uild*/
+VroomUnity/UserSettings/
+VroomUnity/.vs/
+VroomUnity/.vscode/
+VroomUnity/*.csproj
+VroomUnity/*.sln*
+*.blend1
+
+# Local reference media
+/Payback 3 Trailer*.mp4
+
+# This optional embedded editor package produces a machine-specific lockfile.
+# Fresh projects resolve the pinned registry version from manifest.json.
+/VroomUnity/Packages/com.unity.pipeline/
+/VroomUnity/Packages/packages-lock.json
+
+# Unused Unity starter content
+/VroomUnity/Assets/Readme.asset*
+/VroomUnity/Assets/TutorialInfo*
+/VroomUnity/Assets/Scenes/SampleScene.unity*
