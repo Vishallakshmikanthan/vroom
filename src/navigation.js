@@ -8,9 +8,9 @@ import {
   nearby,
   nearestStation,
 } from './valley.js'
-import { jobs } from './jobs.js'
+import { jobs, place } from './jobs.js'
 import { fleet } from './fleet.js'
-import { regionsNear } from './network.js'
+import { regionsNear, boulevard } from './network.js'
 import { arrestTime, escapeTime } from './pursuit.js'
 import { weapon } from './combat.js'
 const $ = (id) => document.getElementById(id)
@@ -27,7 +27,7 @@ function drawMap(r, large) {
   const c = canvas.getContext('2d')
   const w = canvas.width,
     h = canvas.height,
-    range = large ? extent : 207,
+    range = large ? extent : r.job?.id === 'sprint' ? 116 : 207,
     scale = w / (2 * range)
   c.setTransform(1, 0, 0, 1, 0, 0)
   c.clearRect(0, 0, w, h)
@@ -38,7 +38,7 @@ function drawMap(r, large) {
     c.arc(0, 0, h * 0.46, 0, Math.PI * 2)
     c.clip()
   }
-  c.fillStyle = large ? '#102431' : '#081b2bbc'
+  c.fillStyle = large ? '#102431' : '#1d202be0'
   c.fillRect(-w / 2, -h / 2, w, h)
   c.scale(scale, scale)
   if (!large) c.rotate(-r.heading)
@@ -58,7 +58,7 @@ function drawMap(r, large) {
       if (item.kind === 'pine')
         point(c, item.x, item.z, large ? 6 : 4, '#4caa873e')
       if (item.kind === 'house' || item.kind === 'tower') {
-        c.fillStyle = '#dcbf8d9e'
+        c.fillStyle = large ? '#dcbf8d9e' : '#63616d85'
         c.fillRect(item.x - 6, item.z - 5, 12, 10)
       }
     })
@@ -93,7 +93,7 @@ function drawMap(r, large) {
   c.strokeStyle = '#03121f'
   c.lineWidth = large ? 15 : 11
   c.stroke()
-  c.strokeStyle = large ? '#b5cadd' : '#cedbe9'
+  c.strokeStyle = large ? '#b5cadd' : '#93949b'
   c.lineWidth = large ? 8 * Math.max(1, range / 1250) : 6
   c.stroke()
   for (
@@ -118,7 +118,14 @@ function drawMap(r, large) {
   }
   if (range < 900)
     for (const a of r.actors)
-      if (!a.walk) point(c, a.x, a.z, large ? 6 : 3.2, '#ffc077')
+      if (!a.walk)
+        point(
+          c,
+          a.x,
+          a.z,
+          large ? 6 : a.rival ? 6 : 3.2,
+          a.rival ? '#ff3930' : '#ffc077',
+        )
   for (const u of r.combat.units) {
     const size = (large ? 15 : 6) / Math.min(scale, 1)
     point(c, u.x, u.z, size, '#fff')
@@ -134,17 +141,28 @@ function drawMap(r, large) {
     const { x, z } = r.waypoint
     c.strokeStyle = '#ffc16b'
     c.lineWidth = 4
-    c.setLineDash([10, 7])
     c.beginPath()
-    c.moveTo(r.x, r.z)
-    c.lineTo(x, z)
+    if (r.job?.id === 'sprint') {
+      c.strokeStyle = '#ffce49'
+      c.lineWidth = large ? 5 : 3.5
+      for (
+        let m = jobs.sprint.stops[0].x;
+        m <= jobs.sprint.stops.at(-1).x;
+        m += 5
+      )
+        c.lineTo(m, east(m))
+    } else {
+      c.setLineDash([10, 7])
+      c.moveTo(r.x, r.z)
+      c.lineTo(x, z)
+    }
     c.stroke()
     point(c, x, z, large ? 20 : 10, '#ffb549')
   }
   c.translate(r.x, r.z)
   c.rotate(r.heading)
   c.scale(1 / scale, 1 / scale)
-  c.fillStyle = tint
+  c.fillStyle = large ? tint : '#fff'
   c.shadowBlur = 8
   c.shadowColor = 'black'
   c.beginPath()
@@ -154,6 +172,20 @@ function drawMap(r, large) {
   c.lineTo(-15, 18)
   c.fill()
   c.restore()
+  if (!large) {
+    c.lineWidth = 4
+    c.strokeStyle = r.combat.level ? '#ff5249' : '#e8e2d2c9'
+    c.beginPath()
+    c.arc(w / 2, h / 2, h * 0.46, 0, Math.PI * 2)
+    c.stroke()
+    const dx = w / 2 - Math.sin(r.heading) * h * 0.46,
+      dy = h / 2 - Math.cos(r.heading) * h * 0.46
+    point(c, dx, dy, 19, '#14161b')
+    c.font = 'bold 24px Barlow'
+    c.fillStyle = '#fff'
+    c.textAlign = 'center'
+    c.fillText('N', dx, dy + 8)
+  }
   if (large) {
     c.fillStyle = 'white'
     c.font = 'bold 24px Barlow'
@@ -278,7 +310,7 @@ export function driveHUD(r, force) {
               roads(r.x, r.z).d <= 5.6 &&
               roads(r.x, r.z).primary > 5.6
             ? 'TRAIL'
-            : roads(r.x, r.z).d > 5.6
+            : roads(r.x, r.z).d > 5.6 + 3.25 * boulevard(r.x, r.z)
               ? 'OFF ROAD'
               : 'ASPHALT'
   $('target').textContent = r.waypoint
@@ -288,6 +320,13 @@ export function driveHUD(r, force) {
         ? 'PIT STOP'
         : 'STOP FOR SERVICE'
       : fleet[r.model].name
+  const sprint = r.job?.id === 'sprint'
+  document.body.classList.toggle('sprint', sprint)
+  $('standing').hidden = !sprint
+  if (sprint) {
+    const n = place(r)
+    $('place').textContent = n + (['', 'ST', 'ND', 'RD'][n] || 'TH')
+  }
   const warning = $('notice')
   if (r.result || r.job) {
     const job = r.job,

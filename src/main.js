@@ -1,4 +1,5 @@
 import './style.css'
+import { loadSunset } from './sunset.js'
 import { createWorld } from './world.js'
 import { freshRace, advance, samplePose, resetVehicle } from './race.js'
 import { shift } from './vehicle.js'
@@ -16,7 +17,7 @@ import {
 import { saveManager } from './saves.js'
 import { jobs } from './jobs.js'
 import { fleet } from './fleet.js'
-import { showMap } from './navigation.js'
+import { showMap, driveHUD } from './navigation.js'
 
 const $ = (id) => document.getElementById(id)
 const settings = setup(),
@@ -57,6 +58,9 @@ function selectMode(sim, restart = false) {
     localStorage.setItem('vroom.mode', sim ? 'drive' : 'rush')
   } catch {}
   r = sim ? freshDrive(saved) : freshRace()
+  if (sim && !saved) service(r, 'job/sprint')
+  document.body.classList.remove('sprint')
+  $('standing').hidden = true
   engine.pause()
   engine.currentTime = 0
   document.body.classList.toggle('roaming', sim)
@@ -106,6 +110,7 @@ function assist(key) {
   if (!r.roam) return
   const message = key === 'cruise' ? cruise(r) : service(r, key)
   if (key === 'cruise' && r.cruise) ignition()
+  driveHUD(r, true)
   const label = $('notice')
   delete label.dataset.warning
   label.textContent = message
@@ -122,9 +127,12 @@ $('fleet').onclick = () => {
   engine.pause()
   const job = $('job')
   job.replaceChildren(
+    new Option('Sunset Sprint · Race', 'sprint'),
     new Option('Downtown · Free drive', 'city'),
     new Option('Stunt park · Jumps', 'stunts'),
-    ...Object.entries(jobs).map(([key, value]) => new Option(value.name, key)),
+    ...Object.entries(jobs)
+      .filter(([key]) => key !== 'sprint')
+      .map(([key, value]) => new Option(value.name, key)),
   )
   job.onchange = () =>
     ($('record').textContent =
@@ -314,6 +322,7 @@ for (const event of ['pointerdown', 'keydown'])
     )
       ignition()
   })
+await loadSunset()
 const draw = createWorld($('scene'))
 let prior = performance.now()
 function frame(now) {

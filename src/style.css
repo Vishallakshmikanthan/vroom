@@ -1556,3 +1556,237 @@ body:not(.roaming) #event {
     transform: none;
   }
 }
+
+/* Keep the road and the rear glass clear in chase view. */
+.roaming {
+  --a: #ffda68;
+  --edge: clamp(12px, 2vw, 34px);
+  --radar: clamp(113px, 22vh, 198px);
+  --key: clamp(35px, 5.6vh, 48px);
+}
+.roaming #hud {
+  background: linear-gradient(
+    #1617194a,
+    transparent 25%,
+    transparent 78%,
+    #11121955
+  );
+  text-shadow: 0 1px 4px #100f0ecc;
+}
+.roaming #route {
+  left: calc(var(--edge) + var(--key) * 0.72);
+  top: var(--edge);
+  bottom: auto;
+  width: var(--radar);
+}
+.roaming #map {
+  width: 132%;
+  margin-left: -16%;
+  filter: drop-shadow(0 3px 4px #13111655);
+}
+.roaming .next {
+  font-size: 15px;
+  gap: 4px;
+}
+.roaming .next svg {
+  width: 14px;
+  color: var(--a);
+}
+.roaming .next .label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+.roaming #brand {
+  top: auto;
+  bottom: var(--edge);
+}
+.roaming #brand .word {
+  font-size: 22px;
+}
+.roaming #brand span {
+  margin: 7px 0 0;
+  font-size: 10px;
+}
+.roaming #mode {
+  display: none;
+}
+.roaming .actions {
+  gap: 6px;
+}
+.roaming #hud :is(.actions button, #event, #combat button, #cruise) {
+  color: #fff;
+  border: 1px solid #ffffff9c;
+  background: #17171866;
+  backdrop-filter: none;
+  border-radius: 7px;
+  height: var(--key);
+  padding: 0 11px;
+  margin: 0;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+.roaming #hud :is(.actions button, #event, #combat button, #cruise):hover,
+.roaming #hud #cruise[aria-pressed='true'] {
+  background: #12141ce0;
+  border-color: var(--a);
+}
+.roaming #hud :is(#camera, #pause) {
+  width: var(--key);
+  padding: 0;
+}
+.roaming #hud :is(.actions, #combat, #cruise) svg {
+  color: inherit;
+  width: 20px;
+  height: 20px;
+}
+.roaming #pause {
+  position: fixed;
+  left: var(--edge);
+  top: var(--edge);
+}
+.roaming #cruise {
+  left: calc(var(--edge) + var(--radar) + var(--key) * 1.05);
+  top: var(--edge);
+}
+.roaming #combat {
+  top: calc(var(--edge) + var(--key) + 6px);
+}
+.roaming #combat kbd {
+  display: none;
+}
+.roaming #trip {
+  top: calc(var(--edge) + 2 * var(--key) + 18px);
+  font-size: 10px;
+  gap: 8px;
+}
+.roaming #trip span + span {
+  padding-left: 8px;
+}
+.roaming #speedo {
+  width: clamp(112px, 17vh, 164px);
+  bottom: var(--edge);
+}
+.roaming #notice {
+  bottom: auto;
+  top: calc(var(--edge) + var(--key) + 14px);
+  font-size: 14px;
+  background: #12141999;
+  border: 0;
+  border-radius: 4px;
+  padding: 6px 12px;
+}
+.roaming:not(.sprint) #wanted:not([hidden]) ~ #notice {
+  top: calc(var(--edge) + 70px);
+}
+.roaming #prompt {
+  bottom: var(--edge);
+  left: var(--edge);
+  transform: none;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.roaming #hud:has(#prompt:not([hidden])) #brand {
+  bottom: calc(var(--edge) + 48px);
+}
+.roaming #standing {
+  top: calc(var(--edge) + 2 * var(--key) + 36px);
+  right: var(--edge);
+  font: italic 800 19px Barlow;
+}
+.roaming #standing strong {
+  font-size: clamp(30px, 5vh, 50px);
+  color: #ffda68;
+}
+.roaming.sprint #notice {
+  top: calc(var(--edge) + 2 * var(--key) + 42px + clamp(34px, 5.5vh, 54px));
+  right: var(--edge);
+  left: auto;
+  transform: none;
+  font: italic 800 15px Barlow;
+}
+@media (pointer: coarse), (max-height: 540px), (max-width: 900px) {
+  .roaming {
+    --radar: clamp(90px, 25vh, 145px);
+    --key: 34px;
+  }
+  .roaming #brand,
+  .roaming #trip,
+  .roaming .actions span,
+  .roaming #combat span,
+  .roaming #cruise span,
+  .roaming .next .label {
+    display: none;
+  }
+  .roaming #hud :is(.actions button, #combat button, #cruise) {
+    padding: 0;
+    width: var(--key);
+    justify-content: center;
+  }
+  .roaming #hud #event {
+    font-size: 9px;
+    padding: 0 7px;
+  }
+  .roaming #standing {
+    top: calc(var(--edge) + 2 * var(--key) + 8px);
+    font-size: 14px;
+  }
+  .roaming #standing strong {
+    font-size: 30px;
+  }
+  .roaming.sprint #notice {
+    top: calc(var(--edge) + 2 * var(--key) + 47px);
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .roaming #speedo {
+    top: calc(var(--edge) + 2 * var(--key) + 76px);
+    width: 82px;
+    bottom: auto;
+  }
+  .roaming #prompt {
+    left: var(--edge);
+    bottom: 12px;
+    font-size: 10px;
+  }
+  .roaming #hud #speedo {
+    pointer-events: none;
+  }
+  .roaming #prompt .touch {
+    display: none;
+  }
+  .roaming #controls button {
+    background: #18191b42;
+    border-color: #ffffff65;
+    backdrop-filter: none;
+  }
+  .roaming #controls button:active {
+    background: #ffffff70;
+  }
+}
+@media (max-width: 600px) {
+  .roaming {
+    --radar: 84px;
+    --key: 32px;
+  }
+  .roaming #event {
+    top: calc(var(--edge) + 2 * var(--key) + 8px);
+  }
+  .roaming #notice {
+    top: calc(var(--edge) + 116px);
+    font-size: 11px;
+  }
+  .roaming #wanted {
+    top: calc(var(--edge) + 115px);
+  }
+  .roaming #wanted:not([hidden]) ~ #notice {
+    top: calc(var(--edge) + 175px);
+  }
+  .roaming #speedo {
+    top: auto;
+    bottom: 100px;
+  }
+  .roaming #prompt {
+    display: none;
+  }
+}
