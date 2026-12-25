@@ -11,14 +11,14 @@ export { north, east, spacing, roads, onRoad } from './network.js'
 export const tileSize = 128
 const { sin, cos, abs } = Math
 function rolling(x, z) {
-  const { primary: d } = highway(x, z)
+  const { primary: d, v, row } = highway(x, z)
   const hills =
     7 * sin(x / 147) +
     10 * sin(z / 165) +
     4 * sin((x + z) / 104) +
     3 * cos((z - x) / 76)
   const t = Math.min(1, Math.max(0, (d - 10) / 125))
-  return (
+  const ground =
     hills +
     t *
       t *
@@ -26,7 +26,20 @@ function rolling(x, z) {
       ((12 + 9 * sin(x / 721 + z / 654)) * sin(x / 49) * cos(z / 64) +
         18 * cos((x - z) / 136) +
         7 * sin((x + z) / 33))
-  )
+  // Lift the causeway deck above the banks and ease it into both approaches.
+  if (row !== 0 || x < 590 || x > 900 || abs(v) > 110) return ground
+  const ease = (t) => t * t * (3 - 2 * t)
+  const blend =
+    ease(Math.min(1, (x - 590) / 90, (900 - x) / 95)) *
+    ease(Math.min(1, (47 - abs(v)) / 35))
+  const deck = -4.8 + 0.012 * (x - 719)
+  const bank =
+    ease(Math.min(1, (x - 590) / 88, (900 - x) / 90)) *
+    ease(Math.min(1, (110 - abs(v)) / 45))
+  const plain =
+    ground +
+    (deck - 2 + 0.36 * sin(x * 0.32 + v * 0.41) + 0.26 * cos(v) - ground) * bank
+  return plain + (deck - plain) * blend
 }
 // The stunt yard blends into the valley and shares its exact profile with physics.
 export function yard(x, z) {
@@ -180,11 +193,17 @@ export function features(i, j) {
         Math.hypot(x, z) < 19
       )
         continue
+      // Leave the approach open so the skyline reads across the viaduct.
+      if (row === 0 && x > 643 && x < 837 && abs(v) < 118) continue
       const inTown =
         Math.max(abs(u), abs(v)) <
         (cityAt(col, row) ? 182 : 80 + hash(col, row, 3) * 57)
       if (inTown && urban(x, z) && rand() < 0.68) {
-        add('tower', x, z, 7, 14 + rand() * 31)
+        const floors = Math.round(
+          (14 + rand() * 31) *
+            (x > 830 && x < 882 && z > -220 && z < 20 ? 0.25 : 0.47),
+        )
+        add('tower', x, z, 7, floors * 3)
         continue
       }
       if ((inTown && d < 55 && rand() < 0.65) || (d < 26 && rand() < 0.12)) {

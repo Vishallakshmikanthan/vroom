@@ -247,6 +247,13 @@ function bucket(x, z) {
 export function lakeAt(x, z) {
   return bucket(x, z).lake
 }
+// Four lanes along the Pine City arterial. Taper back to two at either end.
+export function boulevard(x, z) {
+  return max(
+    0,
+    min(1, (x - 590) / 75, (1630 - x) / 75, (42 - abs(z - east(x))) / 20),
+  )
+}
 export function roads(x, z) {
   const main = highway(x, z)
   const { segments, lake } = bucket(x, z)

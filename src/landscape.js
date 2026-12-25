@@ -8,7 +8,8 @@ import { damp } from './vehicle.js'
 
 import { flatbed } from './flatbed.js'
 import { street } from './street.js'
-import { highway } from './network.js'
+import { streetscape, pack } from './sunset.js'
+import { highway, boulevard, east } from './network.js'
 import { effects } from './effects.js'
 import { orchard } from './orchard.js'
 import { marker } from './markers.js'
@@ -50,20 +51,31 @@ function groundMaterial() {
   surface.magFilter = T.LinearFilter
   surface.needsUpdate = true
   const mat = new T.MeshStandardMaterial({ roughness: 0.84 })
-  mat.userData = { grain, wet: { value: 0 } }
+  const contact = Array.from({ length: 13 }, () => new T.Vector4())
+  const castOffset = { value: new T.Vector2() }
+  mat.userData = {
+    grain,
+    castOffset,
+    wet: { value: 0 },
+    contact,
+    count: { value: 0 },
+  }
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.castOffset = castOffset
+    shader.uniforms.contact = { value: contact }
+    shader.uniforms.count = mat.userData.count
     shader.uniforms.grain = { value: grain }
     shader.uniforms.micro = { value: surface }
     shader.uniforms.wet = mat.userData.wet
     shader.vertexShader =
-      'attribute vec3 secondary; varying vec2 terrainCoord; varying vec2 lanes; varying vec3 localRoad;\n' +
+      'attribute vec4 secondary;varying float wide; varying vec2 terrainCoord; varying vec2 lanes; varying vec3 localRoad;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
- localRoad=secondary;lanes=uv;terrainCoord=position.xz;`,
+ localRoad=secondary.xyz;wide=secondary.w;lanes=uv;terrainCoord=position.xz;`,
       )
     shader.fragmentShader =
-      'uniform sampler2D micro; uniform float wet;uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes; varying vec3 localRoad;\n' +
+      'uniform vec2 castOffset;uniform vec4 contact[13];uniform int count; varying float wide; uniform sampler2D micro; uniform float wet;uniform sampler2D grain;varying vec2 terrainCoord;varying vec2 lanes; varying vec3 localRoad;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -76,29 +88,37 @@ function groundMaterial() {
  float noise3=texture2D(grain,terrainCoord*.00046).r;
  float noise4=texture2D(grain,terrainCoord*.00008).r;
  vec4 detail=texture2D(micro,terrainCoord*.161);
- float slick=(1.-smoothstep(4.93,5.21,d))*wet;
+ float width=5.+3.25*wide;
+ float slick=(1.-smoothstep(width-.07,width+.21,d))*wet;
  float flecks=.6*noise1+.4*noise2;
  vec3 grass=mix(vec3(.034,.086,.033),vec3(.39,.385,.085),noise3*.48+noise4*.61);
  grass*=.42+flecks*1.04;
  vec3 rock=mix(vec3(.24,.15,.076),grass,smoothstep(5.7,7.8,d+noise2*1.8));
- float city=localRoad.z;
+ float city=max(localRoad.z,wide*.52);
+ float bank=smoothstep(643.,663.,terrainCoord.x)*(1.-smoothstep(792.,805.,terrainCoord.x))*step(-210.,terrainCoord.y)*step(terrainCoord.y,-40.);
+ city*=1.-bank;
+ rock=mix(rock,vec3(.178,.141,.088)*(.3+noise3+.66*noise2+.34*noise1),bank);
  vec2 joint=abs(fract(terrainCoord*.44)-.5);
- vec3 paving=vec3(.29,.295,.312)*(.86+flecks*.23-.20*smoothstep(.47,.5,max(joint.x,joint.y)));
+ vec3 paving=vec3(.31,.29,.254)*(.86+flecks*.23-.20*smoothstep(.47,.5,max(joint.x,joint.y)));
  rock=mix(rock,paving,city);
- vec3 tar=vec3(.094,.103,.12)*(.60+flecks*.63+noise3*.16);
- tar*=1.-.17*exp(-abs(abs(d-2.38)-.85)*3.);
+ vec3 tar=vec3(.139,.137,.134)*(.5+flecks*.76+noise3*.24);
+ float path=mix(d,mod(d,4.),wide);
+ tar*=1.-.22*exp(-abs(abs(path-2.)-.84)*3.);
+ tar*=.87+.22*texture2D(grain,vec2(along*.0013,d*.11)).r+.12*noise2;
  float aa=clamp(fwidth(d)*.6,.01,.38);
- float edge=1.-smoothstep(.065-aa,.065+aa,abs(d-4.58));
- float dash=(1.-smoothstep(.09-aa,.09+aa,d))*step(4.,mod(along,9.));
- float junction=smoothstep(5.,6.,max(lane.x,lane.y))*smoothstep(4.,5.,localRoad.x);
+ float edge=1.-smoothstep(.065-aa,.065+aa,abs(d-width+.42));
+ float dash=(1.-smoothstep(.09-aa,.09+aa,abs(d-4.*wide)))*step(4.,mod(along,9.));
+ float yellow=1.-smoothstep(.082-aa,.082+aa,abs(d-.18));
+ float junction=smoothstep(width,width+1.,max(lane.x,lane.y))*smoothstep(4.,5.,localRoad.x);
  tar=mix(tar,vec3(.87,.83,.68),junction*max(edge,dash)*(.68+.35*flecks));
- float crossing=step(7.,max(lane.x,lane.y))*(1.-step(10.,max(lane.x,lane.y)))*step(.48,fract(d));
+ tar=mix(tar,vec3(.95,.54,.029),wide*yellow*junction*(.54+flecks*.52));
+ float crossing=step(width+2.,max(lane.x,lane.y))*(1.-step(width+5.,max(lane.x,lane.y)))*step(.48,fract(d));
  tar=mix(tar,vec3(.81,.78,.68),city*crossing*.85);
  float trail=localRoad.y;
  vec3 dust=vec3(.38,.205,.103)*(.45+flecks+noise3*.22-.27*exp(-4.*abs(localRoad.x-1.05)));
  vec3 laneCol=mix(tar*1.14,dust,trail);
  rock=mix(laneCol,rock,smoothstep(3.66-trail,4.14-trail,localRoad.x+(noise2-.5)*trail));
- diffuseColor.rgb=mix(tar,rock,smoothstep(5.06,5.38,d+flecks*.21));
+ diffuseColor.rgb=mix(tar,rock,smoothstep(width+.06,width+.38,d+flecks*.21));
  vec2 lot=terrainCoord-vec2(432.,247.);
  if(abs(lot.x)<30.&&abs(lot.y)<105.){
  float u=lot.x>11.?lot.x-22.:lot.x< -11.?lot.x+22.:lot.x;
@@ -111,7 +131,7 @@ function groundMaterial() {
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
- roughnessFactor=mix(.54+.45*detail.a,.12+detail.a*.23,slick);
+ roughnessFactor=mix(.43+.36*detail.a,.12+detail.a*.23,slick);
  diffuseColor.rgb*=1.-slick*.34;`,
         )
         .replace(
@@ -122,6 +142,20 @@ function groundMaterial() {
         .replace(
           '#include <opaque_fragment>',
           `outgoingLight+=vec3(.16,.22,.28)*slick*pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
+ // Soft contact underneath each chassis, including outside the shadow frustum.
+ for(int i=0;i<13;i++){
+  if(i>=count)break;
+  vec2 delta=terrainCoord-contact[i].xy;
+  vec2 axis=contact[i].zw;
+  vec2 q=abs(vec2(dot(delta,axis),dot(delta,vec2(-axis.y,axis.x))));
+  float sdf=length(max(q-vec2(1.62,.69),0.));
+  outgoingLight*=.22+.78*smoothstep(.04,.83,sdf);
+  if(wide>.8){
+    vec2 penumbra=delta-castOffset;
+    vec2 edge=abs(vec2(dot(penumbra,axis),dot(penumbra,vec2(-axis.y,axis.x))));
+    outgoingLight*=.80+.20*smoothstep(.08,.91,length(max(edge-vec2(1.72,1.1),0.)));
+  }
+ }
  #include <opaque_fragment>`,
         )
   }
@@ -132,8 +166,8 @@ function land(i, j, material) {
   const geo = new T.PlaneGeometry(tileSize, tileSize, divisions, divisions)
   const { position, uv } = geo.attributes
   const secondary = new T.BufferAttribute(
-    new Float32Array(position.count * 3),
-    3,
+    new Float32Array(position.count * 4),
+    4,
   )
   geo.setAttribute('secondary', secondary)
   for (let n = 0; n < position.count; n++) {
@@ -147,7 +181,13 @@ function land(i, j, material) {
       road.col * 56 + Math.max(-28, Math.min(28, road.u)),
       road.row * 56 + Math.max(-28, Math.min(28, road.v)),
     )
-    secondary.setXYZ(n, road.side, Number(road.dirt), Number(urban(x, z)))
+    secondary.setXYZW(
+      n,
+      road.side,
+      Number(road.dirt),
+      Number(urban(x, z)),
+      boulevard(x, z),
+    )
   }
   geo.computeVertexNormals()
   const ground = new T.Mesh(geo, material)
@@ -248,14 +288,23 @@ function kit() {
 function props(group, assets, items, i, j) {
   const parts = {}
   const transform = new T.Object3D()
-  function put(type, color, x, y, z, w, h, d, angle = 0) {
+  function put(type, color, x, y, z, w, h, d, angle = 0, pitch = 0) {
     transform.position.set(x, y, z)
-    transform.rotation.y = angle
+    transform.rotation.set(pitch, angle, 0, 'YXZ')
     transform.scale.set(w, h, d)
     transform.updateMatrix()
     ;(parts[type] ??= []).push([transform.matrix.clone(), color])
   }
   for (const { kind, x, z, y, size: h, shade } of items) {
+    if (
+      kind === 'pine' &&
+      assets.Palm &&
+      (urban(x, z) || boulevard(x, z) > 0.1)
+    ) {
+      const s = h / 10
+      put('Palm', 0xffffff, x, y, z, s, s, s, shade * 6)
+      continue
+    }
     if (kind === 'pine') {
       if (
         (shade < 0.18 && Math.sin(x / 73 + z / 81) > 0.05) ||
@@ -313,6 +362,21 @@ function props(group, assets, items, i, j) {
     } else if (kind === 'stone') {
       put('rock', 0x88837a, x, y, z, h * 0.85, h * 0.68, h, shade * 5)
     } else if (kind === 'tower') {
+      const towerHeight = h
+      const tint = [0xffdd95, 0xe4f6ff, 0x8294a2, 0xf8bf8b, 0x8495a5][
+        Math.floor(shade * 5)
+      ]
+      if (assets.Spire)
+        put(
+          shade < 0.45 ? 'Spire' : 'Terrace',
+          tint,
+          x,
+          y + 2,
+          z,
+          1,
+          towerHeight / 36,
+          1,
+        )
       put('box', 0x48525c, x, y + 1, z, 12.7, 6, 10.7)
       for (const side of [-1, 1]) {
         for (let j = -2; j <= 2; j++) {
@@ -342,19 +406,19 @@ function props(group, assets, items, i, j) {
       }
       put(
         'facade',
-        shade > 0.55 ? 0xd5e7ff : 0xffffff,
+        tint,
         x,
-        y + h * 0.5 + 2,
+        y + towerHeight * 0.5 + 2,
         z,
-        11.9,
-        h,
-        10.15,
+        12.13,
+        towerHeight,
+        10.334,
       )
-      put('box', 0x343949, x, y + h + 2, z, 12.15, 0.6, 10.4)
-      put('box', 0x8e959f, x, y + h + 2.9, z, 6, 1.9, 5)
+      put('box', 0x343949, x, y + towerHeight + 2, z, 12.15, 0.6, 10.4)
+      put('box', 0x8e959f, x, y + towerHeight + 2.9, z, 6, 1.9, 5)
       put(
         'light',
-        shade > 0.55 ? 0xffb74a : 0x75f9ff,
+        shade > 0.55 ? 0xffc875 : 0xdfd6bd,
         x,
         y + 3.93,
         z,
@@ -363,8 +427,8 @@ function props(group, assets, items, i, j) {
         10.88,
       )
       if (shade > 0.6) {
-        put('box', 0xb6b7bc, x, y + h + 5, z, 0.25, 6, 0.25)
-        put('light', 0xff3528, x, y + h + 8, z, 0.4, 0.4, 0.4)
+        put('box', 0xb6b7bc, x, y + towerHeight + 5, z, 0.25, 6, 0.25)
+        put('light', 0xff3528, x, y + towerHeight + 8, z, 0.4, 0.4, 0.4)
       }
     } else if (kind === 'house') {
       const wall = [0xe6d6bc, 0xb77149, 0xc9c5ad, 0xdbac72, 0x9a5739][
@@ -521,6 +585,105 @@ function props(group, assets, items, i, j) {
       put('sign', 0xffffff, x - 7.65, y + 5.4, z, 10.5, 2.61, 1, -Math.PI / 2)
     }
   }
+  if (assets.LampPost) {
+    // Low scrub along the exposed banks. Keep it clear of the paved shoulders.
+    if (i >= 5 && i <= 6 && j >= -2 && j <= 0) {
+      const random = rng(9301 + i * 39 + j)
+      for (let n = 0; n < 210; n++) {
+        const x = i * tileSize + random() * tileSize,
+          z = j * tileSize + random() * tileSize
+        const lateral = Math.abs(z - east(x))
+        if (x > 837 || lateral < 13 || lateral > 95 || roads(x, z).d < 11)
+          continue
+        const y = height(x, z)
+        const h = 0.32 + random() * 0.89
+        if (x > 771 && random() < 0.09) {
+          put('Palm', 0xffffff, x, y, z, h, h, h, x)
+          continue
+        }
+        const stone = random() < 0.27
+        const tint = stone ? 0x89775f : random() < 0.44 ? 0x586329 : 0x8e8737
+        put(
+          'rock',
+          tint,
+          x,
+          y - 0.14,
+          z,
+          h,
+          h * (stone ? 0.47 : 0.81),
+          h * 0.8,
+          x,
+        )
+        if (!stone)
+          put(
+            'rock',
+            0x62652c,
+            x + h * 0.74,
+            y - 0.07,
+            z + 0.3,
+            h * 0.52,
+            h * 0.6,
+            h * 0.53,
+            z,
+          )
+      }
+    }
+    for (let x = i * tileSize + 2; x < (i + 1) * tileSize; x += 4) {
+      const z = east(x)
+      if (z < j * tileSize || z >= (j + 1) * tileSize || boulevard(x, z) < 0.99)
+        continue
+      const slope = (east(x + 2) - east(x - 2)) / 4
+      for (const s of [-1, 1]) {
+        const p = z + s * 9
+        const lane = roads(x, p)
+        if (lane.side < 6 || Math.abs(lane.u) < 9) continue
+        if (x < 804) {
+          const pitch = Math.atan(
+            (height(x + 2, east(x + 2) + s * 9) -
+              height(x - 2, east(x - 2) + s * 9)) /
+              (4 * Math.hypot(1, slope)),
+          )
+          put(
+            'Barrier',
+            0xffffff,
+            x,
+            height(x, p),
+            p,
+            1,
+            1,
+            Math.hypot(1, slope, pitch) + 0.014,
+            -Math.PI / 2 - Math.atan(slope),
+            pitch,
+          )
+        }
+        if ((x - 2) % 32 === 0 && x > 797) {
+          put(
+            'LampPost',
+            0xffffff,
+            x,
+            height(x, p),
+            p,
+            1,
+            1,
+            1,
+            (-s * Math.PI) / 2,
+          )
+          if (x < 1250)
+            put(
+              'Palm',
+              0xffffff,
+              x + 6,
+              height(x + 6, p + s * 3),
+              p + s * 3,
+              1,
+              1 + Math.sin(x) * 0.22,
+              1,
+              x,
+            )
+        }
+      }
+    }
+  }
   // Reflector posts flank the main roads and stop short of junctions.
   for (let z = j * tileSize + 5; z < (j + 1) * tileSize; z += 16) {
     const x = north(z, highway((i + 0.5) * tileSize, z).col)
@@ -579,7 +742,8 @@ export function landscape(renderer) {
     mark = marker(scene)
   const actors = street(scene),
     recovery = flatbed(scene)
-  const assets = kit(),
+  const rivals = pack(scene)
+  const assets = { ...kit(), ...streetscape() },
     ground = groundMaterial(),
     tiles = new Map(),
     composite = effects(renderer, scene, ground.userData.grain)
@@ -632,10 +796,12 @@ export function landscape(renderer) {
   return (r, keys, t, dt, camera) => {
     stream(r)
     actors(r, keys.rear || keys.orbit)
+    rivals(r)
     fragments(r, keys.reduced)
     shots(r, keys.reduced)
     mark(r)
     const { x, z, heading } = r
+    r.reduced = keys.reduced
     const car = pool(r),
       spec = fleet[r.model],
       air = spec.kind === 'air',
@@ -689,7 +855,11 @@ export function landscape(renderer) {
     zoom = damp(zoom, [0, -1, 2.2][keys.camera], 6, dt)
     const pace = Math.abs(r.speed) / 56
     const desired =
-      6.95 + extra + zoom + pace * 0.45 + Math.max(0, 1.2 - camera.aspect) * 3.1
+      (r.model === 'coupe' && !r.walking ? 6.06 : 6.95) +
+      extra +
+      zoom +
+      pace * 0.45 +
+      Math.max(0, 1.2 - camera.aspect) * 3.1
     let limit = desired
     // Sweep the boom towards the desired position. Retract immediately on
     // obstruction, then ease back out as the car clears the building or tree.
@@ -745,13 +915,16 @@ export function landscape(renderer) {
         height(bx, bz),
       ) +
       Math.max(0, extra) * (air ? 0.46 : 0.53) +
-      2.58 +
+      (r.model === 'coupe' && !r.walking ? 3.0 : 2.58) +
       pace * 0.24 +
       zoom * 0.39 +
       lift
     camera.position.set(bx, cy, bz)
     camera.rotation.set(
-      -Math.atan2(cy - y - 1.45, distance),
+      -Math.atan2(
+        cy - y - (r.model === 'coupe' && !r.walking ? 1.92 : 1.45),
+        distance,
+      ),
       -view,
       lean,
       'YXZ',
@@ -776,7 +949,25 @@ export function landscape(renderer) {
     const day = sky(r.climate, camera, keys.reduced)
     assets.pane[1].emissive.set(0xffc882).multiplyScalar((1 - day) * 1.25)
     assets.facade[1].emissive.set(0xffcb99).multiplyScalar((1 - day) * 0.68)
-    ground.userData.wet.value = r.climate.wet
+    ground.userData.wet.value = Math.max(r.climate.wet, 0.235)
+    const { contact, count, castOffset } = ground.userData
+    castOffset.value
+      .set(x - sun.position.x, z - sun.position.z)
+      .multiplyScalar(0.5 / Math.max(25, sun.position.y - y))
+    count.value = 0
+    if (!air && !boat && !r.walking && r.clearance < 0.45) {
+      contact[count.value++].set(x, z, dx, dz)
+    }
+    for (const a of r.actors) {
+      if (count.value === contact.length) break
+      if (!a.walk && Math.hypot(a.x - x, a.z - z) < 90)
+        contact[count.value++].set(
+          a.x,
+          a.z,
+          Math.sin(a.heading),
+          -Math.cos(a.heading),
+        )
+    }
     composite(camera, r, day, sun, car)
   }
 }
