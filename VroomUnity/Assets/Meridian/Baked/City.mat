@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Meridian
+  m_Shader: {fileID: 4800000, guid: c4e0ab56d8cde8a48a62164ca67e116c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Asphalt:
+        m_Texture: {fileID: 2800000, guid: e4a3ca0221bdae740bae8e9bf79c5b3e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AsphaltSurface:
+        m_Texture: {fileID: 2800000, guid: 75a443e5d9c390c419c32a10a5183f19, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Broadleaf:
+        m_Texture: {fileID: 2800000, guid: 150b5de8f17abdb499bd8a19ee9f0571, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Daylight:
+        m_Texture: {fileID: 2800000, guid: 9be1e304e52a87447887d30cdc57b502, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Fir:
+        m_Texture: {fileID: 2800000, guid: adb469634d312014896956384a7df1ea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Meadow:
+        m_Texture: {fileID: 2800000, guid: b41d0d5585b0a2442803b1f4fa697e11, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Paving:
+        m_Texture: {fileID: 2800000, guid: f116e00b27ac3c34f9ee00ed787bc84e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PavingSurface:
+        m_Texture: {fileID: 2800000, guid: a339f966191daa0439eb6202c939ca23, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Ridge:
+        m_Texture: {fileID: 2800000, guid: c86a4df6ef260624fb2833fded22d6a8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Stone:
+        m_Texture: {fileID: 2800000, guid: 341143ea65d1e604a8723de65d490419, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StoneSurface:
+        m_Texture: {fileID: 2800000, guid: be49f9653d526554b94ec2a95418e3d5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 0
+    - _Cutoff: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _Paint: {r: 0.65, g: 0.012, b: 0.018, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
