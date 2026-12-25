@@ -79,6 +79,7 @@ export function createWorld(canvas) {
     }
     renderer.toneMapping = r.roam ? T.ACESFilmicToneMapping : T.NoToneMapping
     renderer.shadowMap.enabled = !!r.roam
+    camera.near = r.roam ? 0.21 : 0.06
     if (r.roam) {
       valley ??= landscape(renderer)
       return valley(r, keys, t, dt, camera)

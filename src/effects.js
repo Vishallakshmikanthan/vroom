@@ -87,6 +87,14 @@ void main(){
  float shafts=pow(max(0.,dot(ray,lightDir)),20.)*day;
  col=mix(col,haze+vec3(.74,.46,.24)*shafts,min(.62,scattering));
  col+=vec3(.44,.64,1.)*beam*min(span,36.)*(.0018+.004*weather)*(1.-day*.85);
+ // Low sun warms the highlights. Lift the toe in shaded city streets.
+ float amber=day*(1.-smoothstep(.2,.66,abs(lightDir.y)));
+ col+=vec3(.16,.084,.024)*amber*shafts;
+ col=mix(col,vec3(dot(col,vec3(.22,.7,.08))),.105);
+ col*=mix(vec3(1.),vec3(1.04,1.01,.89),amber);
+ col+=vec3(.005,.006,.007)*day;
+ vec2 deltaUV=vUv-.5;
+ col*=1.-.79*dot(deltaUV,deltaUV);
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

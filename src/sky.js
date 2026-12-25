@@ -36,6 +36,7 @@ export function atmosphere(scene, sun, ambient) {
  vec3 panorama=texture2D(alps,vec2(.44+az*.31831,.134+e*1.29)).rgb;
  float noon=smoothstep(.08,.64,sunDir.y);
  vec3 sky=mix(vec3(.009,.018,.055),mix(vec3(.77,.36,.22),vec3(.13,.37,.77),noon),day);
+ panorama=mix(panorama,vec3(.165,.342,.52),day*smoothstep(-.01,.27,e)*.84);
  vec3 col=mix(panorama*mix(vec3(.018,.047,.13),vec3(1.),day),sky,smoothstep(.13,.54,e));
  vec2 stars=vec2(az,e)*246.;
  col+=smoothstep(.994,1.,rand(floor(stars)))*(1.-smoothstep(.025,.28,length(fract(stars)-.5)))*(1.-day)*smoothstep(.08,.22,e);
@@ -74,17 +75,18 @@ export function atmosphere(scene, sun, ambient) {
     }),
   )
   scene.add(drops)
-  const dayFog = new T.Color(0xb0cbdf),
+  const dayFog = new T.Color(0xbfcfd7),
     nightFog = new T.Color(0x172b4a),
     stormFog = new T.Color(0x7b8d9f)
-  const warm = new T.Color(0xffad68),
+  const gold = new T.Color(0xffcf8e)
+  const warm = new T.Color(0xffb150),
     white = new T.Color(0xfff5e8),
     moon = new T.Color(0x91baff)
   sun.shadow.radius = 2.5
   return (c, camera, reduced) => {
     const a = ((c.hour - 6) * Math.PI) / 12
     const dir = uniforms.sunDir.value
-      .set(-0.3 * Math.cos(a), Math.sin(a), -0.95 * Math.cos(a))
+      .set(0.58 * Math.cos(a), Math.sin(a), 0.82 * Math.cos(a))
       .normalize()
     const day = T.MathUtils.smoothstep(dir.y, -0.16, 0.16)
     const flash = reduced ? 0 : c.flash
@@ -111,7 +113,11 @@ export function atmosphere(scene, sun, ambient) {
       .lerp(dayFog, day)
       .lerp(stormFog, c.cloud * day * 0.8)
       .multiplyScalar(1 + flash)
-    scene.fog.density = 0.00465 + c.mist * 0.014 + c.cloud * 0.0011
+    scene.fog.color.lerp(
+      gold,
+      day * (1 - c.cloud) * Math.max(0, 1 - dir.y * 1.5),
+    )
+    scene.fog.density = 0.00295 + c.mist * 0.014 + c.cloud * 0.0011
     sun.position
       .copy(sun.target.position)
       .addScaledVector(dir, dir.y < 0 ? -114 : 114)
@@ -120,8 +126,8 @@ export function atmosphere(scene, sun, ambient) {
       .copy(warm)
       .lerp(white, Math.max(0, dir.y))
       .lerp(moon, 1 - day)
-    sun.intensity = (0.35 + day * 2.32) * (1 - 0.81 * c.cloud) + flash * 2
-    ambient.intensity = 0.42 + day * 1.12 + flash * 2
+    sun.intensity = (0.35 + day * 2.64) * (1 - 0.81 * c.cloud) + flash * 2
+    ambient.intensity = 0.42 + day * 0.93 + flash * 2
     ambient.color.set(0x829ed8).lerp(dayFog, day)
     return day
   }
