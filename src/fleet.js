@@ -88,7 +88,7 @@ function group(category, kind, rows) {
     }
 }
 group('Street', 'car', [
-  ['coupe', 'Apex GT', 0x376baf, 1440, 56, 1, 1],
+  ['coupe', 'Apex GT', 0xc91022, 1440, 56, 1, 1],
   ['sedan', 'Civic sedan', 0x547773, 1570, 46, 0.74, 0.97],
   ['mini', 'City compact', 0xd4b83c, 960, 40, 0.59, 1.22, 0.86],
   ['sport', 'Veloce RS', 0xee5533, 1300, 56, 1.17, 1.06],

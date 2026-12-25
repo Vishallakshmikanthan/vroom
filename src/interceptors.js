@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { hasKit } from './sunset.js'
 import { build } from './models.js'
 import { fleet } from './fleet.js'
 import { flat, glow, mesh, box } from './art.js'
@@ -12,6 +13,7 @@ function interceptor(scene, id) {
   const { car } = rig
   const air = id === 'policeHeli',
     heavy = id === 'armored'
+  const equipped = id === 'patrol' && hasKit()
   const y = air ? 1.84 : heavy ? 2.733 : 1.63
   const light = []
   for (const s of [-1, 1]) {
@@ -26,8 +28,9 @@ function interceptor(scene, id) {
       1.71,
       color,
     )
+    if (equipped) beacon.visible = false
     light.push([beacon, strobe])
-    if (!air) {
+    if (!air && !equipped) {
       const sign = badge(
         car,
         'POLICE',
@@ -53,7 +56,7 @@ function interceptor(scene, id) {
       )
     }
   }
-  if (!air)
+  if (!air && !equipped)
     box(
       car,
       flat(0x14191f),
@@ -94,6 +97,7 @@ function interceptor(scene, id) {
       car.position.set(x, u.y - (air ? 0 : 0.89), z)
       car.rotation.set(grade, -heading, 0, 'YXZ')
       motion.climate = r.climate
+      motion.reduced = reduced || u.stun > 0
       motion.wheelAngle = (x * dx + z * dz) / 0.37
       rig.update(motion)
       light.forEach((pair, i) => {

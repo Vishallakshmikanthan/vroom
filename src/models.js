@@ -1,3 +1,4 @@
+import { blenderCar, hasKit } from './sunset.js'
 import { equipment } from './equipment.js'
 import { airMarine } from './airMarine.js'
 import { chassis, bespoke } from './chassis.js'
@@ -10,6 +11,7 @@ import { sportsCar } from './car.js'
 
 export function build(scene, spec) {
   const { id, kind, color, scale } = spec
+  if (id === 'patrol' && hasKit()) return blenderCar(scene, true)
   const car = new T.Group()
   scene.add(car)
   const metal = (color, roughness = 0.46) =>
@@ -255,7 +257,7 @@ function damageBody(car, r) {
   }
 }
 export function motorPool(scene) {
-  const cache = new Map([['coupe', sportsCar(scene)]])
+  const cache = new Map([['coupe', blenderCar(scene) ?? sportsCar(scene)]])
   cache.get('coupe').car.traverse((o) => {
     if (o.isMesh && !o.material.transparent) o.castShadow = true
   })
@@ -295,7 +297,11 @@ export function motorPool(scene) {
     person.visible = r.walking
     current.update(r, r.brakeForce)
     damageBody(current.car, r)
-    headlights.intensity = r.walking || r.model === 'coupe' ? 0 : 690
+    headlights.intensity = r.walking
+      ? 0
+      : Math.abs(r.climate.hour - 12) < 5.85
+        ? 20
+        : 690
     headlights.position.set(
       r.x + Math.sin(r.heading) * 2.7,
       height(r.x, r.z) + r.altitude + r.clearance + 1.16,
