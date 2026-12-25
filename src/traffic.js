@@ -3,7 +3,11 @@ const { abs, hypot, min, max } = Math
 function position(a) {
   const { vertical, sign, base, p } = a
   const road = vertical ? north : east
-  const offset = a.walk ? a.side * 7.4 : (vertical ? -1 : 1) * sign * 2.45
+  const offset = a.rival
+    ? a.lane
+    : a.walk
+      ? a.side * 7.4
+      : (vertical ? -1 : 1) * sign * 2.45
   const b = road(p, base) + offset
   const slope = road(p + 0.5, base) - road(p - 0.5, base)
   a.x = vertical ? b : p
@@ -88,7 +92,59 @@ export function trafficState() {
     lead: Infinity,
   }
 }
+export function grid(r) {
+  // Six ahead and six behind. Faster entrants lead each lane.
+  const offsets = [11, 13, 22, 29, 36, 46, -11, -13, -22, -29, -36, -43]
+  r.actors = [
+    -0.95, 5.65, 1.95, -5.65, -1.95, 5.65, -1.95, 5.65, 1.95, -5.65, -1.95,
+    5.65,
+  ].map((lane, i) => {
+    const a = {
+      id: i + 1,
+      rival: true,
+      vertical: false,
+      base: 0,
+      sign: 1,
+      speed: 0,
+      lane,
+      limit: i < 6 ? 23 + i * 1.85 : 22 - (i - 6) * 0.7,
+      p: r.x + offsets[i],
+    }
+    position(a)
+    return a
+  })
+}
 export function traffic(r, dt) {
+  if (r.job?.id === 'sprint') {
+    if (!r.job.started) return
+    for (const a of r.actors) {
+      a.stun = Math.max(0, (a.stun || 0) - dt)
+      a.speed = a.stun
+        ? a.speed * (1 - 1.6 * dt)
+        : Math.min(
+            a.limit,
+            a.speed + dt * (a.id <= 6 ? 5.2 + a.id * 0.34 : 5.1),
+          )
+      const slope = east(a.p + 0.5) - east(a.p - 0.5)
+      const motion = (dt * a.speed) / Math.hypot(1, slope)
+      const gap = r.x - a.x
+      const yielding = gap > 0 && gap < 6 + motion && Math.abs(a.z - r.z) < 2.15
+      const blocked =
+        yielding ||
+        r.actors.some(
+          (b) =>
+            b !== a &&
+            Math.abs(b.lane - a.lane) < 2 &&
+            b.p > a.p &&
+            b.p - a.p < 5 + motion,
+        )
+      if (!blocked) a.p += motion
+      else a.speed = Math.max(0, a.speed - 14 * dt)
+      position(a)
+    }
+    return
+  }
+  if (r.actors[0]?.rival) r.actors = []
   r.trafficTime += dt
   if (r.trafficTime < 1 / 30) return
   dt = r.trafficTime

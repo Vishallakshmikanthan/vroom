@@ -1,5 +1,6 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { coachwork, enamel } from './coachwork.js'
+import { hasKit } from './sunset.js'
 import * as T from 'three'
 import { height } from './valley.js'
 import { flat } from './art.js'
@@ -89,6 +90,7 @@ export function street(scene) {
     const forwardX = Math.sin(r.heading),
       forwardZ = -Math.cos(r.heading)
     for (const a of r.actors) {
+      if (a.rival && hasKit()) continue
       const { x, z, heading, id } = a
       if (!rear && !r.tow && (x - r.x) * forwardX + (z - r.z) * forwardZ < -28)
         continue

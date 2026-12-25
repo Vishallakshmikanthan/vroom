@@ -1,10 +1,17 @@
 import { hub, east, north, onRoad } from './network.js'
+import { grid } from './traffic.js'
 import { choose } from './fleet.js'
 const city = hub(1, 0)
 const eastEnd = (n) => ({ x: city.x + n, z: east(city.x + n) })
 const northEnd = (n) => ({ x: north(city.z + n, 1), z: city.z + n })
 const lake = (x, z) => ({ x, z })
 export const jobs = {
+  sprint: {
+    name: 'Sunset Sprint',
+    model: 'coupe',
+    seconds: 55,
+    stops: [-260, -160, -60, 40, 140, 240, 340, 440, 540].map(eastEnd),
+  },
   taxi: {
     name: 'Downtown taxi',
     model: 'taxi',
@@ -64,6 +71,14 @@ export function startJob(r, id) {
     job: { id, index: 1, time: j.seconds, started: false },
     result: null,
   })
+  if (id === 'sprint') {
+    r.z += 1.95
+    r.heading = onRoad(a.x, a.z).heading
+    r.climate.hour = 16.72
+    r.climate.elapsed = 0
+    r.climate.name = r.climate.preset === 'Dynamic' ? 'Clear' : r.climate.preset
+    grid(r)
+  }
   return j.name + ' · ' + (j.stop ? 'Stop at the markers' : 'Pass each marker')
 }
 export function downtown(r) {
@@ -93,7 +108,13 @@ export function updateJob(r, dt) {
     r.completed++
     const seconds = +(j.seconds - job.time).toFixed(2)
     r.best[job.id] = Math.min(seconds, r.best[job.id] ?? Infinity)
-    r.result = { message: j.name + ' complete · ' + seconds + ' s', seconds: 5 }
+    const name =
+      job.id === 'sprint' ? j.name + ' · ' + place(r) + '/13' : j.name
+    r.result = { message: name + ' complete · ' + seconds + ' s', seconds: 5 }
   } else return
+  if (job.id === 'sprint') r.actors = []
   r.job = r.waypoint = null
+}
+export function place(r) {
+  return 1 + r.actors.filter((a) => a.rival && a.x > r.x).length
 }

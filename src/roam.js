@@ -1,3 +1,4 @@
+import { boulevard } from './network.js'
 import { pursuit, endChase } from './pursuit.js'
 import { combatState, weapons, escalate } from './combat.js'
 import { vehicle, integrate } from './vehicle.js'
@@ -95,6 +96,7 @@ export function freshDrive(saved) {
     if (fleet[r.model].kind === 'boat' && depth(r.x, r.z) < 0.7)
       r.model = 'coupe'
   }
+  if (saved?.atGrid === true) startJob(r, 'sprint')
   snapshot(r)
   return r
 }
@@ -104,6 +106,7 @@ export function saveDrive(r) {
   const { elapsed, hour, preset, rate } = r.climate
   return {
     version: 1,
+    atGrid: r.job?.id === 'sprint' && !r.job.started,
     completed: r.completed,
     longest: r.longest,
     best: { ...r.best },
@@ -226,8 +229,13 @@ export function cruise(r) {
     return 'Cruise off'
   }
   const { u, v, primary: d, col, row } = roads(r.x, r.z)
-  if (d > 5.5) return 'Cruise follows the main roads'
+  if (d > 5.5 + 3.25 * boulevard(r.x, r.z))
+    return 'Cruise follows the main roads'
   if (!r.fuel || r.damage >= 100) return 'Open services to get moving'
+  if (r.job?.id === 'sprint') {
+    r.job = r.waypoint = null
+    r.actors = []
+  }
   const vertical = Math.abs(u) < Math.abs(v)
 
   const direction = vertical ? -Math.cos(r.heading) : Math.sin(r.heading)
@@ -291,6 +299,30 @@ function collision(r) {
   const dx = Math.sin(r.heading),
     dz = -Math.cos(r.heading)
   let contact
+  // Match the two concrete lines along the raised causeway.
+  if (r.x > 660 && r.x < 808 && r.clearance < 0.9) {
+    for (const k of [-1, 0, 1]) {
+      const x = r.x + dx * k * half,
+        z = r.z + dz * k * half
+      if (x < 664 || x > 804) continue
+      const lane = z - east(x)
+      const slope = east(x + 0.5) - east(x - 0.5)
+      const distance = Math.abs(lane) - 9
+      const nz =
+        ((Math.sign(distance) || -1) * Math.sign(lane)) / Math.hypot(1, slope)
+      const nx = -slope * nz
+      if (
+        Math.abs(distance) > (radius + 0.24) * Math.hypot(1, slope) ||
+        nx * (r.x - r.previous.x) + nz * (r.z - r.previous.z) >= 0
+      )
+        continue
+      return {
+        forward: dx * nx + dz * nz,
+        right: dx * nz - dz * nx,
+        arm: k * half,
+      }
+    }
+  }
   nearby(r.x, r.z, r.query, 15, (item) => {
     if (contact) return
     if (item.kind === 'stone' && r.clearance > item.size * 0.68) return
@@ -333,7 +365,8 @@ function tick(r, keys) {
   }
   const surface = roads(r.x, r.z)
   const rough =
-    surface.d > 5.6 && !(Math.abs(r.x - 432) < 31 && Math.abs(r.z - 247) < 106)
+    surface.d > 5.6 + 3.25 * boulevard(r.x, r.z) &&
+    !(Math.abs(r.x - 432) < 31 && Math.abs(r.z - 247) < 106)
   const dir = Math.sin(r.heading),
     forward = Math.cos(r.heading)
   const probe = (s, side) => ({
@@ -381,6 +414,7 @@ function tick(r, keys) {
     r.z = r.previous.z
     if (
       actor &&
+      !actor.rival &&
       !actor.walk &&
       r.speed > 17 &&
       !r.cruise &&
@@ -434,7 +468,12 @@ export function drive(r, keys, dt) {
     if (r.impactFx && (r.impactFx.age += step) > 4.3) r.impactFx = null
     if (r.result && (r.result.seconds -= step) <= 0) r.result = null
     r.combat.disabled = Math.max(0, r.combat.disabled - step)
-    forecast(r.climate, step)
+    if (r.job?.id !== 'sprint' || r.job.started) forecast(r.climate, step)
+    else if (r.climate.preset !== 'Dynamic') {
+      const hour = r.climate.hour
+      forecast(r.climate, step)
+      r.climate.hour = hour
+    }
     traffic(r, step)
     if (r.tow) {
       snapshot(r)
