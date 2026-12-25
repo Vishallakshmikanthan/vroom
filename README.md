@@ -1,13 +1,68 @@
 # Vroom
 
-**Simulation** opens in Cedar Vale. Take an untimed drive through rolling hills, forests, villages and city districts. Follow the winding roads, turn at intersections or leave the pavement and choose your own path. More terrain appears as you travel in any direction. A WebGL 2 browser is required. The game runs locally with no backend.
+**[Download Vroom.exe](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.1.0/Vroom.exe)** · [Portable ZIP](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.1.0/Vroom-Windows.zip) · [Release notes and checksums](https://github.com/Vishallakshmikanthan/vroom/releases/tag/v0.1.0)
+
+**Windows x64 · v0.1.0 · Port Meridian**
+
+Start in free roam beside Sunpier Market. Park the coupe, walk the waterfront, or leave the road and head into the hills. The Meridian Sprint starts only when you press **Enter** while driving.
+
+![Gold coupe driving through downtown Port Meridian](docs/meridian-downtown.png)
+
+## Play on Windows
+
+Open **Vroom.exe** to unpack and launch the game. The first launch stores a copy in `%LOCALAPPDATA%\Vroom\Players`. The launcher is unsigned, so Windows may show an unknown publisher warning.
+
+For the portable version, extract the entire ZIP and run **Vroom\Vroom.exe**. Keep the data folder and DLLs beside it. Both downloads include the same game. You can play without Unity or Blender.
+
+## Explore Port Meridian
+
+Stop and press **F** to get out. Walk up to a parked car or wait beside the road for a driver to slow down. When the prompt appears, press **F** to take the wheel. Your old car stays where you left it until the session ends.
+
+Follow the blue marker and press **E** to ride the observation wheel. Switch to evening with **L** for a view of the skyline. Collect all six gold records to turn your current car gold.
+
+| Sunpier Market on foot | Taking a driver's seat |
+| --- | --- |
+| ![Running past the market stalls](docs/sunpier-player.png) | ![Standing beside a sedan with the take-seat prompt](docs/sunpier-traffic.png) |
+| **Sierra Pass** | **Observation wheel at night** |
+| ![Red coupe on the highway through the highlands](docs/meridian-highlands.png) | ![City lights from a cabin above the waterfront](docs/sunpier-ride.png) |
+
+*All five screenshots above were captured in the Windows v0.1.0 player at 1280 × 720.* [More screenshots](VroomUnity/README.md#windows-gameplay-captures)
+
+### Quick controls
+
+| Keys | Action |
+| --- | --- |
+| **W A S D** | Drive or walk |
+| **Mouse** | Look around on foot, or hold the right button to orbit the car |
+| **F** | Leave a stopped vehicle or take a nearby car |
+| **Shift** / **Space** | Run / jump on foot. Space applies the handbrake while driving |
+| **E** / **G** | Board or leave the wheel / toggle the record guide |
+| **H** / **L** | Travel to Sierra Pass / change the lighting |
+| **Enter** / **Tab** | Start or leave the sprint. Tab in free roam returns to Sunpier |
+| **Esc** | Pause and view controls |
+
+Progress and vehicles reset when you close the game.
+
+### Build from source
+
+Open [VroomUnity](VroomUnity/) in **Unity 6000.3.29f1**, load `Assets/Scenes/PortMeridian.unity` and press Play. The [project guide](VroomUnity/README.md) covers the [editable Blender city](art/PortMeridian.blend), Terrain3D height data, the Windows build and gameplay checks.
+
+## Browser edition
+
+The separate Three.js version has its own modes and controls.
+
+**Sunset Sprint** opens on the Pine City approach for new players. Start seventh in a field of 13. Follow the green arrows through eight yellow gates in 55 seconds. The timer starts when you move. Use **W** to accelerate and **A / D** to steer. Press **V** and pick **Sunset Sprint** to race again. **G** leaves the sprint and engages cruise control.
+
+![Sunset Sprint on the Pine City approach](docs/sunset-sprint.jpg)
+
+**Simulation** also offers untimed driving through rolling hills, forests, villages and city districts. Follow the winding roads, turn at intersections or leave the pavement and choose your own path. More terrain appears as you travel in any direction. A WebGL 2 browser is required. The game runs locally with no backend.
 
 ![Free driving in the valley](docs/cedar-vale.jpg)
 
-## Explore
+### Explore
 
 - **V · Garage** opens 44 selectable vehicles across Street, Utility, Bikes, Water and Air. Choose a category and model, then press Drive, Launch or Fly. Switching gives you a fresh vehicle.
-- Pick **Downtown**, **Stunt park**, **Downtown taxi**, **Express delivery**, **Valley air rally** or **Cedar slalom** above the garage tabs, then press Start. Timed jobs start when you move. Stop in each taxi or courier marker. Pass through the markers in air and water events. Changing vehicle or travelling elsewhere ends the job.
+- Pick **Sunset Sprint**, **Downtown**, **Stunt park**, **Downtown taxi**, **Express delivery**, **Valley air rally** or **Cedar slalom** above the garage tabs, then press Start. Timed jobs start when you move. Stop in each taxi or courier marker. Pass through the markers in air and water events. Changing vehicle or travelling elsewhere ends the job.
 - **F** exits a stopped land vehicle. Use the driving controls to walk and turn. Return beside the vehicle and press F again to get in. Garage also has a touch button for this.
 - In aircraft, accelerate to move and climb, brake to descend and use the handbrake to hover. Aircraft have arcade altitude assistance. Boats launch at a nearby lake. Hold the handbrake in the mini submarine to submerge.
 - **G · Cruise** follows the current main road through intersections and adapts to traffic. Steer or brake to take over. Dirt trails and local streets use manual steering.
@@ -17,9 +72,9 @@
 
 ![Downtown taxi job](docs/downtown.jpg)
 
-Position, vehicle, fuel, damage, clock, job records and longest jump save in the browser. Returning players begin at rest. Google login and cross-device saves are opt-in and need [Firebase setup](docs/GOOGLE.md). **New drive** clears the current drive and its records.
+Position, vehicle, fuel, damage, clock, job records and longest jump save in the browser. Returning players begin at rest. Reloading on the starting grid keeps the race ready. Reloading during a race returns to free driving at the saved position. Google login and cross-device saves are opt-in and need [Firebase setup](docs/GOOGLE.md). **New drive** clears the current drive and its records.
 
-## Combat and pursuits
+### Combat and pursuits
 
 In Simulation, tap **J** to start a pursuit. Hold to keep firing. Auto-aim prioritises visible police units in range, including those behind you. A shot at traffic can briefly stop a car. Pedestrians are never targets. Switch to a tank or Rocket sprint for the cannon, a fighter or gunship for rotary fire, or go on foot for the blaster.
 
@@ -31,7 +86,7 @@ In Simulation, tap **J** to start a pursuit. Hold to keep firing. Auto-aim prior
 
 ![A patrol car approaching in Cedar Vale](docs/pursuit.jpg)
 
-## Checkpoint Rush
+### Checkpoint Rush
 
 Switch at the starting view or from Pause to race the 3.92 km Midnight Coast course. Your Simulation trip is saved separately.
 
@@ -39,7 +94,7 @@ Switch at the starting view or from Pause to race the 3.92 km Midnight Coast cou
 
 Hold the accelerator to start the 45-second countdown. Each of the six cyan gates adds 10 seconds. Reach the gold finish gate before time runs out. The finish screen shows your remaining time.
 
-## Controls
+### Controls
 
 | Action | Keyboard | Touch | Standard gamepad |
 | --- | --- | --- | --- |
@@ -61,7 +116,7 @@ Pause to switch between Arcade, Simcade and Simulation, pick a transmission and 
 
 On touchscreens, rotate to landscape for simultaneous steering and pedal control or choose to continue in portrait. Left-handed mode swaps steering and pedals. On a compatible secure origin, hold the device in your neutral driving position and enable tilt from pause. Disable and re-enable to recalibrate. Buttons remain available. Fullscreen and orientation locking depend on browser support.
 
-## Run locally
+### Run locally
 
 Use Node.js 22.12+ or 24 and npm.
 
@@ -72,7 +127,7 @@ npm run dev
 
 Open the URL printed by Vite. To play on a phone on the same trusted network, use `npm run dev -- --host` and open the network URL on the phone.
 
-## Test and build
+### Test and build
 
 - `npm test` runs the deterministic handling, checkpoint and finish-line tests.
 - `npm run test:browser` builds and runs a scripted race in headless Chrome, including touch, pause and restart checks. Install Google Chrome locally or set `BROWSER=msedge` to use installed Edge.
@@ -80,7 +135,9 @@ Open the URL printed by Vite. To play on a phone on the same trusted network, us
 - `npm run preview` serves the production build locally.
 - `npm run benchmark` samples 15 seconds of cruising for desktop and touch viewports on the host GPU.
 
-## Implementation
+### Implementation
+
+The [Blender source](art/Vroom.blend) includes the Apex GT, patrol sedan and streetscape modules. See [asset notes](docs/ASSETS.md) for mesh names and export instructions.
 
 Three.js renders a custom coupe, a sectioned road mesh, moving lights and a shader-based coastal panorama. The city windows and trees are drawn procedurally. The sky and slate textures were generated with ImageGen and the engine loop with Sound. Fonts are bundled locally through Fontsource.
 
