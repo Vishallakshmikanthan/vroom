@@ -72,6 +72,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(guide.worldBytes!=source.BaseStream.Length)throw new InvalidDataException("Run architecture.py after rebuilding the city tiles.");
         replaced=new HashSet<int>(guide.replaced);
         ReadGrounds();
+        OpenDistricts();
         spots=guide.places;
         ReadServices();
         for(int i=0;i<spots.Length;i++){
@@ -101,7 +102,7 @@ public sealed partial class Chennai : MonoBehaviour {
         int photos=Array.IndexOf(args,"-chennaiLandmarks");
         if(photos>=0 && photos+1<args.Length)StartCoroutine(LandmarkReview(args[photos+1]));
     }
-    void OnDestroy(){source?.Dispose();verge?.Dispose();Destroy(landCover);Cursor.lockState=CursorLockMode.None;}
+    void OnDestroy(){source?.Dispose();verge?.Dispose();districts?.Dispose();Destroy(landCover);Cursor.lockState=CursorLockMode.None;}
     sealed class Fleet {
         public Transform body;
         public LineRun run;

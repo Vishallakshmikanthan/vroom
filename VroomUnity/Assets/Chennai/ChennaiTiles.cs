@@ -385,7 +385,7 @@ public sealed partial class Chennai {
     }
     void LoadTile(Vector2Int key){
         live[key]=null;
-        if(!index.TryGetValue(key,out var slot)&&!vergeIndex.ContainsKey(key)&&!deckTiles.ContainsKey(key))return;
+        if(!index.TryGetValue(key,out var slot)&&!vergeIndex.ContainsKey(key)&&!deckTiles.ContainsKey(key)&&!districtTiles.ContainsKey(key))return;
         sector=new GameObject("Chennai "+key).transform;live[key]=sector.gameObject;
         buildingBays=facades[key]=new();
         assigned.Clear();lastShop=-1;
@@ -450,6 +450,7 @@ public sealed partial class Chennai {
         DrawGrounds(key);
         DrawDecks(key);
         Verges(key);
+        DrawDistrict(key);
         var mesh=new Mesh{name="Chennai streets",indexFormat=IndexFormat.UInt32};
         mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
         sector.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;

@@ -257,5 +257,6 @@ public sealed partial class Chennai {
         if(GUI.Button(new Rect(area.xMax-54,23,54,28),"Reset")){zoom=1;mapCenter=new(.5f,.5f);}
         DrawMap(area,mapCenter,(north-south)/zoom,true);
         Text(area.x,area.yMax+10,mw,14,"© OpenStreetMap contributors   •   openstreetmap.org/copyright",paper);
+        Text(area.x,area.yMax+30,mw,13,"Google Open Buildings (ODbL)   •   ESA WorldCover 2021 (CC BY 4.0)",paper);
     }
 }
