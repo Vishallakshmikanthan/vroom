@@ -2,7 +2,7 @@
 
 ## Chennai
 
-Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the six-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
+Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the 58-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
 
 **[City gallery](docs/Chennai-gallery.md) · [Controls and coverage](docs/Chennai.md) · [Blender scene](art/Chennai.blend) · [City data](VroomUnity/Assets/StreamingAssets/Chennai/)**
 
@@ -18,7 +18,7 @@ Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Ta
 
 1. Open [VroomUnity](VroomUnity/) in **Unity 6000.3.29f1**, load `Assets/Scenes/Chennai.unity` and press **Play**. The compiled city data and models are included.
 2. Press **M** to choose a landmark, search for an area or drop a pin. Select **Drive there** for directions or **Spawn there** to jump to a nearby road.
-3. Press **T** to toggle the tour or **F** to leave a stopped car. Stop near a passenger and press **G** to start a fare.
+3. Press **T** to toggle the tour and **←** or **→** to change stops. You can also select **View landmark** on a modelled destination. Press **F** to leave a stopped car. Stop near a passenger and press **G** to start a fare.
 
 For a Windows build, choose **Vroom → Build Chennai for Windows** and run `VroomUnity/Builds/ChennaiMetro/Chennai.exe`. The older v0.1.0 downloads below contain Port Meridian only.
 

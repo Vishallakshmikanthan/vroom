@@ -6,8 +6,9 @@ Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders
 
 | Control | Action |
 | --- | --- |
-| T | Start or stop the six-stop camera tour |
-| M or Esc | Open the map. Select a result, landmark miniature or point on land. Choose **Drive there** or **Spawn there**. Drag to pan and scroll to zoom. Esc backs out. |
+| T | Start or stop the 58-stop camera tour |
+| ← / → | Previous or next stop during the tour |
+| M or Esc | Open the map. Select a result, landmark miniature or point on land. Choose **Drive there**, **Spawn there** or **View landmark** where available. Drag to pan and scroll to zoom. Esc backs out. |
 | Enter | Select the top search result, then confirm Drive there. |
 | G | Pick up a nearby passenger while stopped. Follow the route and stop within 26 m of road access to complete the fare. |
 | F | Return to the car from a landmark or step out of a stopped car into third-person view. Stand at the door and tap F to get back in. |
@@ -27,15 +28,16 @@ Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders
 
 The road database contains 902,098 connected vertices and 1,777,821 directed edges. The compiler uses shared OSM node IDs, explicit one-way tags, default roundabout directions and motor access tags. It adds intermediate points along longer segments for snapping. A spatial grid handles nearest-node queries. Fastest mode uses directed A* lower bounds from eight precomputed anchors. Offline estimates omit turn restrictions, live traffic and closures. Walking uses the motor network. Use these routes only in the game.
 
-For the original 1,260 places, the [destination access report](Chennai-access.csv) gives the distance between each route endpoint and the pin. The median gap is 24 m. For 90% of entries the gap is within 76 m, while Thamaraipakkam has a gap of about 1.7 km. These are straight-line distances. A lake centre, for example, cannot be reached by road.
+For the 1,266 directory entries, the [destination access report](Chennai-access.csv) gives the distance between each route endpoint and the pin. The median gap is 24 m. For 90% of entries the gap is within 76 m, while Thamaraipakkam has a gap of about 1.7 km. These are straight-line distances. A lake centre, for example, cannot be reached by road.
 
 ## Coverage
 
 This is an exterior exploration prototype. The area is a geographic crop from 80.029 to 80.35 degrees east and 12.855 to 13.231 degrees north, about 35 by 42 km. This excludes some outer suburbs. The local projection uses 108,484 metres per longitude degree and 110,631 per latitude degree at Chennai. North is positive Z. The mapped centre of Tambaram is around 15.4 km inland. The suburb marker for Besant Nagar is around 530 m inland. Search for Karl Schmidt Memorial to visit the sand at Elliot’s Beach.
 
 - The 22,484 streamed world tiles include 376,435 mapped building polygons plus 65,804 generated frontage buildings tagged as type 4. Mapped shapes do not establish facade accuracy. Heights and road widths fall back to estimates where necessary. Shops, tree placement, vehicle movement and pedestrians are illustrative. The base terrain is flat. Junctions, bridge levels, water boundaries, kerbs and traffic collisions are simplified. Cars and pedestrians can overlap. Some blocks are sparse.
-- Six custom Blender landmarks cover Chennai Central’s front elevation, Chennai Lighthouse, Karl Schmidt Memorial, Ripon Building, San Thome Cathedral Basilica and the eastern gateway of Kapaleeshwarar Temple. They approximate appearance and proportions. The temple complex, interiors, sculptures, individual commercial premises and most heritage monuments still need detailed modelling.
-- The [coverage table](Chennai-coverage.csv) records all 712 input rows. 371 have position candidates, including name-only matches requiring review. 240 remain unresolved. The remaining 83 routes and 18 waterway records are not single locations. The original 1,260 directory entries also include independently mapped neighbourhoods, heritage features and stations. Multiple entries in the input can refer to the same object. A pin does not imply a custom building. Port and fishing harbour pins represent water-facing facilities. Their travel points use roads.
+- The 58 camera stops include different parts of the same site. At Mylapore you can visit the eastern gateway, the inner court and the pavilion in the tank. At Fort St. George you can see the museum, church and Secretariat. Some models show only a front elevation, gateway or wing. Dimensions, nearby buildings and decorative details are approximate. Interiors are outside this model set.
+- The [structure report](Chennai-structures.csv) tracks all 712 reference rows. 51 have a custom exterior and one more has a model at an estimated temple site. 51 use shared campus facades, 270 have a base map feature or pin only, and 238 remain unresolved. The remaining rows describe 83 routes and 18 waterways. Some places appear more than once. The [original atlas](Chennai-coverage.csv) predates the two additional site identifications at Kilambakkam and George Town. Name-only matches still need review.
+- The grounds layer styles 821 building parts inside mapped campuses and places 1,953 shelter bays on mapped platforms. It adds 2,001 planting positions in selected grounds. These details are procedural. Their exact appearance and locations have not been surveyed.
 - [Bus data](Chennai-buses.csv) identifies continuous mapped sections of MTC relations. The player simulates movement along those sections and along elevated metro alignments. Service dates, frequency, operating status and timetables are not simulated. The MTC boards update in simulation time using 27 route numbers on 265 connected sections. Destinations come from relation tags. Nearby areas use the closest mapped locality. Stops are inferred from bus stops along each line and may include stops for other routes. Sections restart at their beginning. The [official MTC live service](https://mtcbus.tn.gov.in/) is separate. There is no live GPS connection or bus boarding.
 
 ## Flyovers and rail
@@ -83,6 +85,9 @@ python tools/chennai/buses.py
 python tools/chennai/mobility.py
 ./tools/chennai/signs.ps1
 & 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup --python-exit-code 1 -P art/chennai.py
+python tools/chennai/architecture.py
+python tools/chennai/grounds.py
+python tools/chennai/check_architecture.py
 python tools/chennai/check.py
 python tools/chennai/check_clearance.py
 python tools/chennai/check_routes.py
@@ -90,3 +95,11 @@ python tools/chennai/check_mobility.py
 ```
 
 The Blender script regenerates art/Chennai.blend and Models.gz. Save manual changes separately. **Vroom → Build Chennai for Windows** builds the saved scene. **Vroom → Create Chennai scene** regenerates the scene from the local Port Meridian rig and replaces scene edits. Run `./tools/chennai/verify_player.ps1` to run the checks on the built player. For manual diagnostics, launch the visible Windows build with `-chennaiTest <absolute-output-folder> -logFile <absolute-log-path>`. It visits 11 destinations, captures the guide and a walking view, tests movement, vehicle entry and takeover, route selection and recalculation, then exits. Search the log for “check failed” and exceptions before accepting the run.
+
+
+### Regenerating landmark placements
+
+The [site table](../art/chennai-sites.csv) holds metre coordinates, orientation and camera settings for the 52 additional views. Blender writes local base geometry to `.local/bases.json`. Run the architecture and grounds scripts after each Blender or city rebuild. They bind models to atlas entries and identify which base-map objects to hide by their byte offsets in `World.bin`. Keep `Places.json`, `Grounds.bin`, `World.bin` and `Models.gz` from the same build.
+
+The architecture compiler checks simplified ground outlines for these 52 models against one another and mapped driving and surface rail corridors, allowing at least 0.5 m from those corridors. This check excludes upper projections, pedestrians and moving vehicles. The offline architecture test reads the exported meshes, checks selected heights, and verifies the streaming offsets. Launch the player with `-chennaiLandmarks <absolute-output-folder> -logFile <absolute-log-path>` for one 1280 × 720 camera capture per model without the HUD.
+Run `python tools/chennai/landmark_gallery.py <capture-folder>` to check image dimensions and contrast and create a searchable local gallery in that folder.
