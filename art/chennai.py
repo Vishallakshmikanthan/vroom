@@ -47,7 +47,14 @@ def label(text,x,y,z,size,c):
     obj=t.evaluated_get(bpy.context.evaluated_depsgraph_get());m=obj.to_mesh()
     for p in m.polygons:face([tuple(t.matrix_world@m.vertices[v].co) for v in p.vertices],c)
     obj.to_mesh_clear();bpy.data.objects.remove(t,do_unlink=True)
+# Site-specific plan adjustments for the driving and rail corridors.
+plan_fit={'Moore':(1,.91),'Dare':(.8,1),'Ezhilagam':(.69,1),
+          'PostOffice':(1,.96),'RailHQ':(1,.91),'Royapuram':(1,.96),
+          'FortMuseum':(1,.96),'Secretariat':(.69,.86),'Mylapore':(1,.96)}
 def finish(name):
+    if name in plan_fit:
+        sx,sy=plan_fit[name]
+        V[:]=[(x*sx,y*sy,z) for x,y,z in V]
     mesh=bpy.data.meshes.new(name);mesh.from_pydata(V,[],F);mesh.update()
     materials=list(dict.fromkeys(C))
     for col in materials:
@@ -57,7 +64,8 @@ def finish(name):
         m['surface']=int(kind or 17);mesh.materials.append(m)
     mesh.polygons.foreach_set('material_index',[materials.index(k) for k in C])
     o=bpy.data.objects.new(name,mesh);scene.collection.objects.link(o)
-    o.location.x=(len(scene.objects)-1)*160
+    o.location.x=((len(scene.objects)-1)%12)*215
+    o.location.y=((len(scene.objects)-1)//12)*215
     V.clear();F.clear();C.clear()
 def clock(y,z,r):
     for i,(R,c) in enumerate([(1.16,cream),(1.05,ink),(.99,white)]):rod((0,y,z),(0,y-.08*(i+1),z),r*R,c,48)
@@ -156,7 +164,7 @@ for central in [True,False]:
             rail(0,yy-.52,19.36,5.54,iron)
             for x in (-2.31,-1.54,-.77,0,.77,1.54,2.31):box(x,yy,18.57,.32,.68,.52,cream)
         else:
-            clock(yy-.15,27,1.44)
+            clock(yy-.15,27,1.25)
             for x in (-4.1,-3.53,3.53,4.1):
                 pole(x,yy,21,.27,9.93,white,12)
                 box(x,yy,30.27,.83,.83,.49,cream)
@@ -206,7 +214,21 @@ for central in [True,False]:
         for i in (-3,0,3):arch(i,Y+1.59,32,.83,2.8,cream,ink)
         box(0,front+3.3,37,9,9,.68,cream)
         pole(0,front+3.3,37.68,4.38,4.6,white,24,.91);pole(0,front+3.3,42.28,.34,.72,gold)
-    finish('Central' if central else 'Ripon')
+        # Recessed clock base and shallow stepped crown.
+        for i in range(4):
+            start=len(V)
+            for x in (-3.3,3.3):
+                pole(x,front-1,31,.32,6.21,white)
+            rotate_section(start,0,front+3.3,i*pi/2)
+        for j in range(4):
+            box(0,front+3.3,37.5+j*.82,9.2-j*1.26,9.2-j*1.26,.44,white)
+        for x in (-33.8,-20.7,20.7,33.8):
+            box(x,front-.36,5.4,4.41,.8,10.84,white)
+            arch(x,front-1.09,7.21,1.39,6.49,cream,glass,.23,1.19)
+            for a in (-1.86,1.86):
+                pole(x+a,front-1,5.41,.23,10.93,white)
+            rod((x,front-.88,15.21),(x,front-1.09,15.21),2.02,white,24)
+    finish('Central'  if central else 'Ripon')
 
 # Triangular daymark with a ventilated screen, wraparound gallery and curved annex.
 for i in range(5):
@@ -432,6 +454,20 @@ for j in range(8):
 for height in (1.1,5.6,10.3,17.44):
     for sign in (-1,1):
         box(sign*3.53,-29.11,height,1.1,1.1,.24,cream)
+# Extend the nave to the apse, with a narrower body and two transepts.
+for i,(x,y,z) in enumerate(V):
+    V[i]=(x*(1 if abs(x)<4.8 else .72), y*1.14, z)
+box(0,15,0,30,11,12,white)
+for sign in (-1,1):
+    start=len(V)
+    gable(0,-15.1,12,5.5,5.14,white,cream)
+    for x in (-2.61,0,2.61):
+        arch(x,-15.5,2.02,.94,6.38,cream,glass,.23,2.16)
+        lancet(x,-15.64,8.4,.93,2.24)
+    rotate_section(start,0,0,sign*pi/2)
+    for i in range(start,len(V)):
+        x,y,z=V[i];V[i]=(x,y+15,z)
+    face([(-15,15+sign*5.5,12),(15,15+sign*5.5,12),(15,15,17),(-15,15,17)][::-sign],roof)
 finish("Santhome")
 
 borders=['456b87','ad5541','589187','c48947','c56a78','638298']
@@ -504,6 +540,20 @@ for s in (-1,1):
     for x in (-4.39,4.39):pole(x,s*2.15,33.26,.544,2.72,'5d9297',9,.068)
 for j in range(-4,5):pole(j*.82,0,35.71,.27,1.32,gold,10,.03)
 finish('Gopuram')
+exec(compile((here/'landmarks.py').read_text(encoding='utf8'),'landmarks.py','exec'))
+# Low-level geometry is used for street clearance checks by architecture.py.
+import json
+cache=here.parent/'.local'
+cache.mkdir(exist_ok=True)
+bases={}
+for o in scene.objects:
+    if o.type!='MESH':continue
+    if o.name=='Gopuram' or bases:
+        bases[o.name]=[[round(v.co.x,3),round(v.co.y,3)] for v in o.data.vertices if v.co.z<2.7]
+terminal=scene.objects['Kilambakkam'].data.vertices
+bases['Kilambakkam']=[[[round(terminal[i].co.x,3),round(terminal[i].co.y,3)]
+                       for i in range(a,b) if terminal[i].co.z<2.7] for a,b in zip(terminal_parts,terminal_parts[1:])]
+(cache/'bases.json').write_text(json.dumps(bases))
 scene.render.engine='CYCLES'
 bpy.ops.wm.save_as_mainfile(filepath=str(here/'Chennai.blend'),compress=True)
 runpy.run_path(str(here/'transfer.py'), init_globals={'scene_prefix':'Chennai',
