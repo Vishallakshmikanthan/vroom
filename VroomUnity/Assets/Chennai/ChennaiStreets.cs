@@ -71,10 +71,14 @@ public sealed partial class Chennai {
         float distance=i switch{0=>83,1=>68,2=>18,3=>77,4=>85,_=>53};
         float height=i switch{0=>11,1=>12,2=>3,3=>13,4=>25,_=>17};
         float side=i switch{0=>36,1=>28,2=>6,3=>-18,4=>22,_=>5};
+        float aim=i==2?2.6f:i==4?20:17;
+        if(s.distance>0){
+            distance=s.distance;height=s.height;side=s.side;aim=s.aim;
+        }
         var front=-Forward(s.yaw);
         var view=s.Pin+front*(distance-time*.53f)+Vector3.Cross(U,front)*(side-time*1.18f);
         player=view+U*(height+time*.21f);
         yaw=Quaternion.LookRotation(s.Pin-view).eulerAngles.y;
-        pitch=-Atan2((i==2?2.6f:i==4?20:17)-player.y,(view-s.Pin).magnitude)*Rad2Deg;
+        pitch=-Atan2(aim-player.y,(view-s.Pin).magnitude)*Rad2Deg;
     }
 }

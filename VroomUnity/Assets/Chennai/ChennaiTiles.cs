@@ -147,7 +147,11 @@ public sealed partial class Chennai {
         for(int sign=-1;sign<=1;sign+=2)
             Box(start+width*.96f*sign-U*.27f+normal*.2f,dir*.024f,normal*.29f,.049f,metal);
     }
-    void Structure(int kind,float height,int count){
+    void Structure(int kind,float height,int count,int record){
+        if(campusUse.TryGetValue(record,out var use)){
+            for(int j=0;j<count;j++)CampusWall(use,poly[j],poly[(j+1)%count],height);
+            return;
+        }
         int rgb=palette[Pick(palette.Length)];
         int style=Pick(11);
         int family=Pick(12);
@@ -376,7 +380,12 @@ public sealed partial class Chennai {
         pos.Clear();colors.Clear();tris.Clear();walls.Clear();
         var f=source;f.BaseStream.Position=slot.start;
         while(f.BaseStream.Position<slot.end){
+            int record=(int)f.BaseStream.Position;
             int kind=f.ReadByte();float h=f.ReadSingle();int n=f.ReadUInt16(),size=f.ReadUInt16();
+            if((kind<5||kind>=30) && replaced.Contains(record)){
+                f.BaseStream.Position+=8*n+2*size;
+                continue;
+            }
             poly.Clear();
             for(int j=0;j<n;j++)poly.Add(V(f.ReadSingle(),f.ReadSingle()));
             if(kind>=30){
@@ -397,7 +406,7 @@ public sealed partial class Chennai {
             }
             if(kind>=10){Route(kind,h,paths);continue;}
             int exterior=n;
-            if(kind<5){exterior=f.ReadUInt16();Structure(kind,h,exterior);size--;}
+            if(kind<5){exterior=f.ReadUInt16();Structure(kind,h,exterior,record);size--;}
             // Only courtyard roofs have inner boundary edges.
             var inner=exterior<n ? new HashSet<(int,int)>() : null;
             void Edge(int a,int b){
@@ -420,6 +429,7 @@ public sealed partial class Chennai {
             }
 
         }
+        DrawGrounds(key);
         DrawDecks(key);
         Verges(key);
         var mesh=new Mesh{name="Chennai streets",indexFormat=IndexFormat.UInt32};

@@ -17,11 +17,17 @@ public sealed partial class Chennai : MonoBehaviour {
     public Texture2D signs;
     [Serializable] public class Place {
         public string name,group,source,model;
-        public float x,z,sx,sz,angle,yaw;
+        public float x,z,sx,sz,angle,yaw,distance,height,side,aim;
         public Vector3 Pin=>V(x,z);
         public Vector3 Road=>V(sx,sz);
     }
-    [Serializable] public class Guide { public Place[] places; }
+    [Serializable] public class Guide {
+        public Place[] places;
+        public int worldBytes;
+        public int[] replaced;
+    }
+    HashSet<int> replaced;
+    readonly List<int> tourStops=new();
     Place[] spots;
     readonly Dictionary<string,Mesh> models=new();
     ReflectionProbe probe;
@@ -57,9 +63,16 @@ public sealed partial class Chennai : MonoBehaviour {
         cityMaterial.SetTexture("_BaseMap",signs);
         network=new Network();
         LoadModels();OpenWorld();ReadStreets();
-        spots=JsonUtility.FromJson<Guide>(File.ReadAllText(FileAt("Places.json"))).places;
+        var guide=JsonUtility.FromJson<Guide>(File.ReadAllText(FileAt("Places.json")));
+        if(guide.worldBytes!=source.BaseStream.Length)throw new InvalidDataException("Run architecture.py after rebuilding the city tiles.");
+        replaced=new HashSet<int>(guide.replaced);
+        ReadGrounds();
+        spots=guide.places;
         ReadServices();
-        foreach(var s in spots)if(s.model.Length>0){
+        for(int i=0;i<spots.Length;i++){
+            var s=spots[i];
+            if(string.IsNullOrEmpty(s.model))continue;
+            tourStops.Add(i);
             var model=Model(s.model,s.Pin,s.yaw);
             model.gameObject.AddComponent<MeshCollider>().sharedMesh=models[s.model];
         }
@@ -80,6 +93,8 @@ public sealed partial class Chennai : MonoBehaviour {
         SetupGuide();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
+        int photos=Array.IndexOf(args,"-chennaiLandmarks");
+        if(photos>=0 && photos+1<args.Length)StartCoroutine(LandmarkReview(args[photos+1]));
     }
     void OnDestroy(){source?.Dispose();verge?.Dispose();Cursor.lockState=CursorLockMode.None;}
     sealed class Fleet {
@@ -194,6 +209,11 @@ public sealed partial class Chennai : MonoBehaviour {
             else tour=false;
             SetCursor();
         }
+        if(tour && (kb.rightArrowKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame)){
+            int step=kb.rightArrowKey.wasPressedThisFrame?1:-1;
+            Arrive(tourStops[(tourStops.IndexOf(target)+step+tourStops.Count)%tourStops.Count]);
+            tour=true;shotTime=0;SetCursor();
+        }
         if(tour && (kb.wKey.isPressed||kb.aKey.isPressed||kb.sKey.isPressed||kb.dKey.isPressed||kb.fKey.wasPressedThisFrame||
             kb.eKey.isPressed||kb.qKey.isPressed||kb.cKey.wasPressedThisFrame||kb.mKey.wasPressedThisFrame||kb.escapeKey.wasPressedThisFrame||
             (mouse!=null&&mouse.leftButton.wasPressedThisFrame))){tour=false;SetCursor();}
@@ -213,7 +233,7 @@ public sealed partial class Chennai : MonoBehaviour {
         float dt=Min(.066f,Time.deltaTime);
         if(tour){
             shotTime+=dt;
-            if(shotTime>=10){Arrive((target+1)%6);tour=true;shotTime=0;SetCursor();}
+            if(shotTime>=10){Arrive(tourStops[(tourStops.IndexOf(target)+1)%tourStops.Count]);tour=true;shotTime=0;SetCursor();}
             LandmarkView(target,shotTime);Transit(dt);CameraPose();return;
         }
         helpTime-=dt;
@@ -273,6 +293,30 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         while(count<contacts.Length)contacts[count++]=new(-55000,0,1,0);
         Shader.SetGlobalVectorArray("_Contact",contacts);
+    }
+    // Render the same tour camera even when the player has no visible window.
+    IEnumerator LandmarkReview(string path){
+        review=true;tour=false;hidden=true;SetCursor();Directory.CreateDirectory(path);
+        var targetTexture=new RenderTexture(1280,720,24);
+        var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+        cam.targetTexture=targetTexture;
+        foreach(int id in tourStops){
+            Arrive(id);
+            var place=spots[id];
+            if(mode!=Mode.Fly || models[place.model].vertexCount<100)throw new InvalidDataException(place.model);
+            yield return null;
+            cam.Render();
+            var previous=RenderTexture.active;
+            RenderTexture.active=targetTexture;
+            image.ReadPixels(new Rect(0,0,1280,720),0,0);
+            RenderTexture.active=previous;
+            File.WriteAllBytes(Path.Combine(path,place.model+".png"),image.EncodeToPNG());
+            Debug.Log("CHENNAI landmark "+place.model);
+            yield return null;
+        }
+        cam.targetTexture=null;
+        Destroy(image);Destroy(targetTexture);
+        Debug.Log("CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
     IEnumerator Tour(string path){
         void Verify(bool ok,[System.Runtime.CompilerServices.CallerLineNumber]int line=0){if(!ok)Debug.LogError("CHENNAI check failed at "+line);}
@@ -337,13 +381,9 @@ public sealed partial class Chennai : MonoBehaviour {
         Verify(network.suffix[0]<=fast+1);
         // Player test runs at 1280x720. Send pointer-up events through the same
         // hit testing and inverse projection as the interactive map.
-        OpenGuide();simulatedClick=new Event{type=EventType.MouseUp,mousePosition=new Vector2(882,349),button=0};
-        yield return null;yield return null;
-        Verify(map&&selection==pinID);
+        OpenGuide();TestMapClick(882,349);Verify(map&&selection==pinID);
         ChooseTrip(true);Verify(!map&&target==pinID&&routing);
-        OpenGuide();simulatedClick=new Event{type=EventType.MouseUp,mousePosition=new Vector2(1107,157),button=0};
-        yield return null;yield return null;
-        Verify(map&&selection==3);
+        OpenGuide();TestMapClick(1107,157);Verify(map&&selection==3);
         ScreenCapture.CaptureScreenshot(Path.Combine(path,"choose.png"));yield return null;
         ChooseTrip(false);Verify(!map&&target==3&&!routing&&mode==Mode.Drive && (player-spots[3].Road).magnitude<35);
         Arrive(6);

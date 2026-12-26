@@ -35,7 +35,12 @@ public sealed partial class Chennai {
             Text(r.x+15,r.y+51,220,15,i==0?"Follow directions from your car":"Start at nearby road access",paper);
             if(GUI.Button(r,"",GUIStyle.none)){ChooseTrip(i==0);GUIUtility.ExitGUI();}
         }
-        Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
+        if(!string.IsNullOrEmpty(dest.model)){
+            if(GUI.Button(new Rect(x+29,y+260,165,32),"View landmark")){
+                Arrive(selection);GUIUtility.ExitGUI();
+            }
+            Text(x+214,y+265,251,15,"T   Tour     /     F   Return to car",paper);
+        }else Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
         if(GUI.Button(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
     }
     void DropPin(Vector3 p){
@@ -70,6 +75,11 @@ public sealed partial class Chennai {
     }
     void Search(){
         found.Clear();scroll=Vector2.zero;
+        if(string.IsNullOrWhiteSpace(query)){
+            found.AddRange(tourStops);
+            for(int i=0;i<pinID;i++)if(string.IsNullOrEmpty(spots[i].model))found.Add(i);
+            return;
+        }
         for(int i=0;i<pinID;i++){
             var p=spots[i];
             if((p.name+" "+p.group).Contains(query.Trim(),System.StringComparison.OrdinalIgnoreCase))found.Add(i);
@@ -87,15 +97,24 @@ public sealed partial class Chennai {
         GUI.Label(new Rect(x,y,w,size+9),value,Style(size,color,large));
     }
     Vector2 UV(Vector3 p)=>new((p.x-west)/(east-west),(p.z-south)/(north-south));
-    void DrawMap(Rect area,Vector2 center,float span,bool overview){
+    Rect MapArea(float w,float h){
+        float mh=Min(h-115,(w-607)*1.195f),mw=mh*(east-west)/(north-south);
+        return new Rect((w+534-mw)/2,63,mw,mh);
+    }
+    void DrawMap(Rect area,Vector2 center,float span,bool overview,Vector2? hitTest=null){
         var range=new Vector2(span/(east-west)*area.width/area.height,span/(north-south));
         center.x=Clamp(center.x,range.x/2,1-range.x/2);center.y=Clamp(center.y,range.y/2,1-range.y/2);
         var start=center-range/2;
-        GUI.DrawTextureWithTexCoords(area,atlas,new Rect(start,range));
+
         Vector2 Pixel(Vector3 pt){
             var uv=(UV(pt)-start)/range;
             return new Vector2(area.x+area.width*uv.x,area.y+area.height*(1-uv.y));
         }
+        if(hitTest!=null){
+            MapControls(area,center,Pixel,hitTest);
+            return;
+        }
+        GUI.DrawTextureWithTexCoords(area,atlas,new Rect(start,range));
         for(int i=0;i<pinID;i++){
             if(i>20&&i!=target && !(overview&&zoom>5))continue;
             var v=Pixel(spots[i].Pin);if(!area.Contains(v))continue;
@@ -113,11 +132,14 @@ public sealed partial class Chennai {
         Panel(new Rect(here.x-4,here.y-6,8,13),mint);Panel(new Rect(here.x-2,here.y-10,4,4),paper);
         GUI.matrix=baseMatrix;
     }
-    Event simulatedClick;
-    void MapControls(Rect area,Vector2 center,System.Func<Vector3,Vector2> pixel){
+    // Reuse the projection and hit regions without depending on a window repaint.
+    void TestMapClick(float x,float y){
+        DrawMap(MapArea(1280,720),mapCenter,(north-south)/zoom,true,new Vector2(x,y));
+        Debug.Log($"CHENNAI map click {x},{y} selected {selection} of {pinID}");
+    }
+    void MapControls(Rect area,Vector2 center,System.Func<Vector3,Vector2> pixel,Vector2? hitTest=null){
         var e=Event.current;
-        if(review && simulatedClick!=null && e.type==EventType.Repaint){e=simulatedClick;simulatedClick=null;}
-        var pointer=e.mousePosition;
+        var pointer=hitTest??e.mousePosition;
         mapCenter=center;
         Vector2 frac=new((pointer.x-area.center.x)/area.width,(area.center.y-pointer.y)/area.height);
         bool inside=area.Contains(pointer);
@@ -132,6 +154,7 @@ public sealed partial class Chennai {
             if(zoom>1.4f && pt.x>card.x-30)card.x=area.x+5;
             bool hit=card.Contains(pointer)||(pt-pointer).sqrMagnitude<38;
             if(hit)hover=id;
+            if(hitTest!=null)continue;
             var accent=hit||id==target?new Color(1,.72f,.34f):mint;
             Link(pt,new Vector2(card.x>pt.x?card.x:card.xMax,card.center.y),new Color(accent.r,accent.g,accent.b,.69f));
             Panel(new Rect(pt.x-3,pt.y-3,6,6),accent);
@@ -140,19 +163,19 @@ public sealed partial class Chennai {
             GUI.color=new Color(1.3f,1.3f,1.3f);GUI.DrawTexture(thumb,icons[id],ScaleMode.ScaleToFit);GUI.color=Color.white;
             GUI.Label(new Rect(card.x,card.yMax-20,card.width,20),captions[id],new GUIStyle(Style(id==5?11:13,accent)){alignment=TextAnchor.MiddleCenter});
         }
-        if(query.Length>0 && found.Count>0){
+        if(hitTest==null && query.Length>0 && found.Count>0){
             var pt=pixel(spots[found[0]].Pin);
             if(area.Contains(pt))Panel(new Rect(pt.x-6,pt.y-6,12,12),mint);
         }
-        if(inside&&e.type==EventType.ScrollWheel){
+        if(hitTest==null&&inside&&e.type==EventType.ScrollWheel){
             ZoomMap(frac,e.delta.y<0?1.42f:1/1.42f);e.Use();
         }
-        if(inside&&e.type==EventType.MouseDown&&e.button==0){dragging=false;e.Use();}
-        if(inside&&e.type==EventType.MouseDrag&&e.button==0){
+        if(hitTest==null&&inside&&e.type==EventType.MouseDown&&e.button==0){dragging=false;e.Use();}
+        if(hitTest==null&&inside&&e.type==EventType.MouseDrag&&e.button==0){
             dragging=true;mapCenter+=new Vector2(-e.delta.x/area.width,e.delta.y/area.height)/zoom;e.Use();
         }
-        if(inside&&e.type==EventType.MouseUp&&e.button==0){
-            e.Use();
+        if(inside&&(hitTest.HasValue||e.type==EventType.MouseUp&&e.button==0)){
+            if(!hitTest.HasValue)e.Use();
             if(dragging){dragging=false;return;}
             if(hover>=0)SelectPlace(hover);
             else{
@@ -161,6 +184,7 @@ public sealed partial class Chennai {
             }
             if(!review)GUIUtility.ExitGUI();
         }
+        if(hitTest!=null)return;
         if(hover>=0){
             var preview=new Rect(area.x+8,area.y+8,212,176);
             Panel(preview,dark);
@@ -194,7 +218,7 @@ public sealed partial class Chennai {
             Panel(new Rect(26,h-215,205,190),dark);
             DrawMap(new Rect(31,h-210,195,144),UV(player),1400,false);
             Text(40,h-60,180,19,mode==Mode.Drive?RoundToInt(Abs(velocity)*3.6f)+"  km/h":"  "+mode.ToString().ToUpper(),paper,true);
-            string keys=tour?"T   Stop tour      WASD   Explore      F   Drive      M   Search":mode==Mode.Fly?"WASD   Move     Q / E   Height     Shift   Fast     F   Return to car":mode==Mode.Drive?"WASD   Drive     Space   Brake     F   Walk     C   Fly":"WASD   Walk     Shift   Run     F   Enter nearby car     C   Fly";
+            string keys=tour?"Left / Right   Change stop     T   Stop tour     F   Drive     M   Search":mode==Mode.Fly?"WASD   Move     Q / E   Height     Shift   Fast     F   Return to car":mode==Mode.Drive?"WASD   Drive     Space   Brake     F   Walk     C   Fly":"WASD   Walk     Shift   Run     F   Enter nearby car     C   Fly";
             if(helpTime>0){Panel(new Rect(w-640,h-98,616,36),dark);Text(w-625,h-95,595,17,keys,paper);}
             Panel(new Rect(w-400,h-60,376,35),dark);Text(w-385,h-58,356,16,"M   Map      T   Tour      L   Light      H   Hide",mint);
             return;
@@ -226,8 +250,7 @@ public sealed partial class Chennai {
         Text(x+112,h-42,145,15,"ROUTE MODE",mint);
         if(GUI.Button(new Rect(x+222,h-42,123,29),network.shortest?"Fastest":"●  Fastest"))network.shortest=false;
         if(GUI.Button(new Rect(x+352,h-42,123,29),network.shortest?"●  Shortest":"Shortest"))network.shortest=true;
-        float mh=Min(h-115,(w-607)*1.195f),mw=mh*(east-west)/(north-south);
-        var area=new Rect((w+534-mw)/2,63,mw,mh);
+        var area=MapArea(w,h);float mw=area.width;
         Text(area.x,24,mw-138,15,"Click to select    /    Scroll to zoom    /    Drag",paper);
         if(GUI.Button(new Rect(area.xMax-126,23,34,28),"–"))ZoomMap(Vector2.zero,.62f);
         if(GUI.Button(new Rect(area.xMax-90,23,34,28),"+"))ZoomMap(Vector2.zero,1.6f);
