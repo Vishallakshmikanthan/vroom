@@ -2,13 +2,29 @@
 
 [Play from source](../README.md#play-chennai-from-source) · [City guide](Chennai.md) · [Art references](Chennai-art.md) · [Editable Blender scene](../art/Chennai.blend)
 
-These 23 images come from the same 1280 × 720 Windows player run. Open any screenshot for the full view.
+The Windows player opens on a 58-stop tour. Use **←** and **→** to change stops or **T** to pause or restart the tour. To go straight to a model, press **M**, search its name and choose **View landmark**.
+
+## Around Chennai
+
+These 1280 × 720 captures show the game camera without the HUD. See the [structure report](Chennai-structures.csv) for the coverage of each reference entry.
+
+| Madras High Court and old lighthouse | Valluvar Kottam |
+| --- | --- |
+| ![Red arcades, central dome and old lighthouse](chennai-highcourt.png) | ![Stone chariot and elevated walkway](chennai-kottam.png) |
+| **Chennai Egmore** | **Victoria Public Hall** |
+| ![Arched station facade](chennai-egmore.png) | ![Public hall and corner tower](chennai-victoria.png) |
+| **Kapaleeshwarar Temple** | **Anna Nagar Tower** |
+| ![Gateway, inner court and tank in Mylapore](chennai-mylapore.png) | ![Spiral ramp and viewing platform](chennai-annatower.png) |
+
+## Earlier street and landmark views
+
+The following 23 screenshots predate the expanded tour.
 
 ![The elevated ramps of Kathipara Interchange seen from above](chennai-bridge.png)
 
 ## The landmark tour
 
-Press **T** to visit the six sites in order. The map uses [miniatures](../VroomUnity/Assets/StreamingAssets/Chennai/Icons/) rendered from the same models.
+The tour starts with these six sites. The map uses [miniatures](../VroomUnity/Assets/StreamingAssets/Chennai/Icons/) rendered from the same models.
 
 | 1 · MGR Chennai Central | 2 · Chennai Lighthouse |
 | --- | --- |
