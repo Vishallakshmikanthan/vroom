@@ -18,25 +18,22 @@ Sri Sairam Engineering College,w740106806,98101,373.2,377.3
 Jeppiaar Engineering College,w1067904862,576255,351.8,362.4
 Theosophical Society Headquarters,Q17070077,890461,338.5,359.6
 Pallikaranai Marshland,r15046539,334968,0.0,352.8
-"Anna University (College of Engineering, Guindy)",Q165053,292941,371.0,350.7
 Sri Ramachandra Institute of Higher Education and Research,w28493363,33509,336.0,348.6
+"Anna University (College of Engineering, Guindy)",Q165053,778417,0.0,346.8
 Retteri Lake,w25474749,658649,4.0,338.5
 Institute of Mental Health,w30973303,765015,220.6,286.6
 Government Hospital of Thoracic Medicine,w31240956,98619,217.8,271.1
 Park Town,n254150702,499024,228.8,233.1
 Central Leather Research Institute,w211900030,546716,195.1,230.8
-Jawaharlal Nehru Stadium,w1241304916,893224,186.7,224.0
-TIDEL Park,Q566225,889641,193.5,211.0
 Marina Beach,w22902280,124870,0.4,211.0
 Raj Bhavan,n304287902,311355,199.6,206.3
+TIDEL Park,Q566225,889641,0.0,203.5
 Paruthipattu Lake,Q60775679,451697,4.1,201.2
 Anna Nagar Tower Park (Visvesvaraya Park),w24240071,762219,76.2,200.6
 Chitlapakkam Lake,w23648229,622183,0.0,184.3
 Chennai Central High Speed Railway station,w1574427076,893224,183.2,182.5
-M. A. Chidambaram Stadium,r60961,1855,67.9,182.2
 Integral Coach Factory (ICF),w28348128,871079,164.2,178.4
 Island Grounds,n247689931,85578,162.6,176.0
-Madras High Court,w34326333,79038,162.0,171.6
 Guru Nanak College,Q17054255,537543,140.9,158.7
 Pachaiyappa's College,Q3523242,856123,133.3,157.8
 Cooum River Fountain,w1128362740,2162,214.6,157.7
@@ -50,6 +47,7 @@ Kadapakkam,n1446805943,880661,0.0,140.5
 Women's Christian College,Q8030853,517983,152.3,138.5
 Chettinad House,w354739431,167401,150.6,138.0
 Guindy,n249497729,240543,104.7,137.5
+Jawaharlal Nehru Stadium,w1241304916,291388,0.0,136.2
 Sri Ramachandra Medical Centre,Q18392584,783712,132.9,135.5
 Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology,w1596000771,388412,134.8,133.9
 Central Polytechnic College,w775868429,840312,180.6,131.9
@@ -57,13 +55,11 @@ Karl Schmidt Memorial,w379696345,768572,8.9,130.7
 Rathinamangalam,n332382930,229238,146.8,127.8
 Anna Nagar,n248559557,52049,100.7,126.5
 Kuthambakkam Mofussil Bus Terminus,Q140263290,602985,6.8,123.6
+M. A. Chidambaram Stadium,r60961,30059,0.0,122.5
 Gleneagles Global Health City,w765605778,500898,121.7,121.6
 Rajiv Gandhi Government General Hospital,w27618339,311370,106.9,119.9
 Pallavaram,n256197928,507794,105.2,117.9
-Anna Centenary Library,w1128434720,890897,135.9,116.4
-Yale-Hynmers Obelisk,w1103974957,783383,73.5,116.3
 National Institute of Siddha,Q6973705,896841,114.7,114.9
-St. Mary's Church,Q3595679,300927,115.1,114.7
 Birla Planetarium,n410718772,29259,158.6,112.8
 Anna Nagar West,n257937900,258401,71.6,112.6
 Amudurmedu,n294078135,561631,1.1,112.2
@@ -74,7 +70,9 @@ Basin Bridge,n254151476,506884,0.0,110.1
 "Apollo Hospital, Greams Road",Q119040712,27693,75.0,109.8
 Madras Medical College,r12135513,311891,72.8,108.2
 Porur Lake,w23633592,107473,6.6,108.1
+St. Mary's Church - Fort St. George,Q3595679,300942,0.0,107.4
 University of Madras,w23895842,325858,106.0,106.9
+Fort St. George - Secretariat,w1178009706,300950,0.0,106.6
 Thiruvalluvar Statue,n1962285673,688,114.0,106.3
 Amma Memorial,n9904715181,311413,0.0,105.5
 Chennai Park Town,n2481258995,16903,103.0,104.7
@@ -86,11 +84,13 @@ Selaiyur Lake,w28260577,272486,0.0,100.9
 Phoenix Marketcity Chennai,r15321422,65075,34.3,100.6
 Grace Garden,n289741257,783654,75.8,99.1
 The New College,w23954873,83948,93.0,96.5
-Chepauk Palace,r14377429,790037,68.2,95.4
+Madras High Court,w34326333,809422,0.0,95.3
+Chepauk Palace - Khalsa Mahal,r14377429,790037,0.0,95.1
 Rajam Statue,n582775241,212535,94.7,93.8
 Siruniam,n344731812,117200,5.5,93.5
 X Block,n368392410,23156,4.3,92.8
 Vyasarpadi MTC Depot,w125180638,795058,88.8,90.8
+Anna Centenary Library,w1128434720,890895,0.0,90.3
 Public Works Department,w31897155,325831,78.7,89.9
 Perumbakkam MTC Depot,n9796683105,735637,0.3,89.9
 Besant Nagar,n249497705,768683,63.0,89.5
@@ -100,11 +100,11 @@ Amir Mahal,w1237662330,20285,65.0,87.2
 Ampa Skywalk,w393560243,114719,78.8,87.2
 Ramee mall,n13991336278,723546,57.7,87.0
 Saidapet,n247689106,12381,45.9,86.8
-Anna Nagar Tower,n295552094,22950,0.3,86.0
+Anna Nagar Tower,n295552094,22950,0.0,86.0
 Kasturba Gandhi Hospital,w211423281,899034,74.6,85.3
 "Kamarajar Memorial, Guindy",n312011930,891559,0.6,85.2
-Kalaignar Memorial,w1080616303,311413,0.0,85.1
-M.G.R. Memorial,n5694124024,311413,0.0,85.0
+Kalaignar Memorial,w1080616303,311413,0.0,84.9
+M.G.R. Memorial,n5694124024,311413,0.0,84.7
 MIOT International,n364650995,808947,63.6,84.2
 Ampa Skywalk,w355458015,114719,70.9,83.2
 "Our Lady of Lourdes Shrine, Perambur",Q65285614,838920,1.3,82.2
@@ -116,8 +116,8 @@ Pammadukulam,n403108669,548194,0.0,80.6
 Shenoy Nagar Metro,w393560244,869468,2.9,80.4
 Christ King Girls Higher Secondary School,r13129405,537094,64.0,80.4
 Thousand Lights,n247689799,27517,58.4,80.3
+Mylapore Kapaleeshwarar Temple Tank,w208567688,25049,0.0,79.9
 Adityaram Palace,w1237149555,817448,58.2,79.7
-Mylapore Kapaleeshwarar Temple Tank,w208567688,25049,7.9,79.7
 P.S. Senior Secondary School,w24270436,175304,4.0,79.5
 Vengaivasal,n14356320034,193602,7.8,79.0
 Anna Adarsh College for Women,w32551143,57171,44.8,79.0
@@ -125,34 +125,35 @@ Ripon Building,r60184,9820,47.5,78.7
 Mystery of life,n13272072692,85341,76.3,77.5
 Ampa Skywalk,Q2844086,114719,62.3,77.5
 Kamakshiamman Nagar,n14283897673,698298,54.2,76.4
+Kalaignar Centenary Bus Terminus - Kilambakkam,w1065815388,899297,0.0,75.9
 Connemara Public Library,Q5161767,502198,71.1,75.8
 Gandhi Mandapam,Q5520701,318204,2.9,75.6
 St. Thomas Mount National Shrine,Q136689599,86547,0.0,75.5
 Adyar MTC Depot,w27954967,717928,79.9,75.4
+Yale-Hynmers Obelisk,w1103974957,78988,0.0,74.0
 Somangalam,n331918549,899551,4.8,72.6
 Ambattur,n262308390,32104,4.5,72.3
 Express Avenue,w154030370,499942,20.3,72.2
-Senate House,w23894473,325854,47.8,72.1
-Fort Museum,w1089790865,300957,86.1,71.8
+Government Museum Egmore - Museum Theatre,Q3536763,144234,0.0,72.0
+Senate House,w23894473,325854,0.0,71.9
 "Kendriya Vidyalaya, HVF Avadi",w1540212297,672557,1.4,71.5
 Teynampet,n243059228,16575,81.4,71.4
 D.G. Vaishnav College,w30853376,860176,91.9,70.9
+Fort Museum,w1089790865,300957,0.0,70.7
 ISKCON Chennai Temple,Q5974012,505034,58.4,69.9
 Cornwallis Cupola,w1089790103,300955,68.9,69.4
 Government Madrasa-i-Azam Higher Secondary School,Q139710724,28178,80.3,69.1
-National Art Gallery,w1126975438,886789,61.2,68.5
 Annanur,n5310778035,488574,0.0,67.5
 SBOA School and Junior College,w487967170,115547,4.3,67.1
 Panagal Park,Q7129811,290299,1.4,66.8
-Thyagaraja (Vadivudai Amman) Temple,w33071134,141666,2.5,66.6
 Palladium,w1132414645,106152,13.9,66.5
 Chinnaiyan Colony,n14351637237,116354,33.0,66.2
+National Art Gallery,w1126975438,2769,0.0,65.9
 Sir Theagaraya College,Q7529010,45263,34.5,65.8
 "Heavy Vehicles Factory Area, Avadi",n14369473265,490766,4.6,65.6
 Heavy Vehicles Factory,Q5695213,490766,4.6,65.6
 Tondiarpet Railway Station,n5311732458,97169,0.8,65.5
 Bharathi Women's College,w28345323,777911,37.6,65.2
-Madras Law College Old Building,w1122111817,78993,16.2,65.1
 Robert Clive Memorial,n9992734837,30084,73.8,64.3
 Taj Connemara Hotel,w211864551,27899,15.5,63.8
 Vellakkal,n14221313466,278181,4.8,63.8
@@ -163,14 +164,16 @@ Perungavoor,n344731817,429881,8.1,62.0
 Rail Nagar,n340005582,258404,75.9,61.5
 Neelamangalam,n14038759248,636029,38.8,61.2
 Tiruninravur,n5286998286,496326,49.6,61.2
-Southern Railways Headquarters,r60175,295895,29.6,60.6
 Poonamallee,n243327788,446599,0.0,60.6
+Thyagaraja (Vadivudai Amman) Temple,w33071134,141666,0.0,60.4
 Vadakkupattu,n14356320037,789843,58.2,60.0
 Periyapanicheri,n294073649,642085,0.0,59.7
+Southern Railway Headquarters,r60175,295895,0.0,59.7
 Dhanalakshmi Nagar,n401847726,679109,0.0,59.2
 Vadapalani,n14074374538,67504,0.0,58.6
 Attanthangal,n14267408304,747709,1.8,58.5
 Padi,n248559737,784888,8.6,58.3
+Ezhilagam,w29267007,503638,0.0,58.2
 Gopalapuram,n243059957,722784,52.3,57.6
 Vengal,w1361984382,528847,47.2,57.6
 Manali,n282003688,112427,2.6,57.3
@@ -181,10 +184,10 @@ Mylapore,n247677540,25345,28.6,56.6
 Poonamallee MTC Depot,w33630018,144352,0.0,56.6
 Don Bosco Matriculation Higher Secondary School,w29044877,502194,5.5,56.6
 Sekkadu,n5227554919,676638,0.9,56.2
+Royapuram Railway Station,w26399018,298538,0.0,56.0
 Mittanamalli,n14063612825,622296,0.0,55.8
 Royapettah,n247689739,292337,53.4,55.8
 Old Washermanpet,n289513621,42501,55.2,55.5
-Royapuram Railway Station,w26399018,298538,0.1,55.5
 Parivakkam,n401847717,814951,8.0,55.2
 Thendral Nagar,n14061917326,122366,21.5,55.1
 Kilpauk Medical College Hospital,n7252333314,869050,67.6,55.1
@@ -203,13 +206,12 @@ San Thome Cathedral Basilica,w1115403900,777669,47.2,53.2
 Vikram Sarabhai Industrial Estate,n1457526998,890711,37.4,52.9
 Paleripattu,n14249221764,848808,0.0,52.8
 Chennai Beach Railway Station,w217653510,897169,5.6,52.4
-Anna Memorial,n5849458088,311413,0.0,52.1
 Thandalam,n294073645,435541,3.3,52.1
 Meenambakkam,n4885094689,72322,6.4,52.0
+Anna Memorial,n5849458088,311413,0.0,52.0
 Veerapuram,n344736705,775284,5.5,51.9
 CMBT Metro,n5321248890,193941,4.8,51.9
 Sriram Nagar,n355515108,4710,4.0,51.4
-"Government Museum, Egmore",Q3536763,144234,34.6,51.4
 Challa Mall,n4407798965,897665,31.5,50.9
 Magaral,n359133783,557422,3.2,50.7
 Akkarai,n14352457270,522692,3.9,50.5
@@ -218,15 +220,14 @@ New Vellanur,n14352175928,415016,9.1,49.7
 Saidapet,n2481259029,12232,0.0,49.7
 Alstom Metropolis,n10036499280,816292,44.6,49.6
 Vadaperumbakkam,n1449920417,441364,2.9,49.6
-Ezhilagam,w29267007,325846,16.7,49.4
 Ranganathan Street,w209535291,249919,5.3,49.1
 DLF Cybercity Chennai,Q17007967,251160,56.4,49.1
 Tiruvottiyur Railway Station,n5311732459,142239,7.6,49.0
 Quaid-E-Millath Government College for Women,Q15270388,783846,0.0,48.8
+Victoria Public Hall,w23885061,764894,0.0,48.7
 Nallur,n14355174765,723383,3.0,48.6
 Neelankarai Beach,w1373821452,773574,4.5,48.5
 Ezhil Nagar,n402291704,479700,6.7,48.0
-Government College of Fine Arts,Q3577799,82085,8.9,47.8
 "Dr. Ambedkar Government Law College, old Parrys campus",Q5303959,78993,14.8,47.6
 Iswarya Garden,n14356320036,650468,8.0,47.5
 Gerugambakkam,n12255709754,34574,4.9,47.3
@@ -235,23 +236,24 @@ Melappedu,n403212238,812441,7.1,46.9
 Arumandhai,n344722374,789442,5.9,46.9
 Selaiyur,n256197930,535838,0.0,46.7
 Tondiarpet,n282001734,97149,3.4,46.7
+Old Lighthouse at Madras High Court,w1188619718,809448,0.0,46.7
 Mettupalayam,n401859158,845712,3.7,46.6
 Avadi,n3678939665,37248,6.5,46.5
 Koyambedu,n14074374537,791169,5.3,46.4
 Panagal Park Metro,n14018223517,247253,2.7,46.2
 Thiruvanmiyur,n5311755239,808955,6.8,46.2
+Madras Law College Old Building,w1122111817,78990,0.0,46.1
 Mannivakkam,n340358334,847261,0.0,45.7
 Gandhinagar,n249497704,4387,9.1,45.7
-Moore Market Complex,w1115820281,16957,72.6,45.6
 Jamalia,n14351637236,50087,2.9,45.6
 Akash Nagar,n14269098218,447868,0.7,45.6
 Venkatapuram,n402517481,162355,2.1,45.5
+Kapaleeshwarar Temple - inner court,w208567700,25055,0.0,45.2
 Kodambakkam Railway Station,n2481259002,296209,1.3,45.1
 Kilkondaiyur,n403149393,491996,4.6,45.0
 Kavalcheri,n14038743353,484542,5.8,44.9
 Avadi MTC Depot,w30078054,681358,0.0,44.9
 Muthamizh Nagar,n290019906,688558,15.9,44.7
-Valluvar Kottam,w209535268,7384,4.2,44.5
 Washermanpet Metro,n5337658099,761299,44.4,44.3
 Hindu Senior Secondary School,w374662995,254207,8.7,44.2
 Iyyappanthangal MTC Depot,w125180610,768046,43.6,44.2
@@ -260,14 +262,14 @@ Madhavaram,n321661517,442542,8.4,44.0
 Kalyana Varadharaja Perumal Temple,Q28178758,95992,9.2,44.0
 Sai Nagar,n12718947448,448358,2.1,43.9
 Ashtalakshmi Temple,w29047216,94555,35.0,43.9
+Moore Market Complex,w1115820281,16956,0.0,43.8
 Meenakshi College for Women,w217750108,542977,7.4,43.8
 Indian Institute of Technology Madras,w24730814,28681,0.0,43.7
 Spencer Plaza,Q3493024,768182,0.0,43.5
 Perungudi,n5311755241,469643,3.3,43.2
 Velachery,n14306417136,77816,32.5,43.1
 Arasankazhani,n14356320035,565184,2.2,42.9
-Masilamaniswarar Temple,r21439944,457980,5.4,42.9
-Armenian Church of the Holy Virgin Mary,w1076727642,756465,4.0,42.6
+Armenian Church of the Holy Virgin Mary,w1076727642,756465,0.0,42.6
 Thiruvottiyur MTC Bus Depot,w29200545,95567,5.3,42.1
 Paruthipattu,n14031505897,852379,0.0,42.1
 Tiruvottiyur Government Hospital,w907941478,765382,33.4,42.1
@@ -280,20 +282,20 @@ Karunakaracheri,n14212442843,477119,6.8,41.4
 St. Mary's Anglo-Indian Higher Secondary School,w1116172431,756463,9.3,41.3
 Valasaravakkam,n294073565,156344,8.8,41.2
 Karapakkam,n306115629,827594,15.7,40.9
-Thiruvalithayam (Vallishwarar) Temple,r21203773,257741,3.1,40.9
 Mannurpet,n14059825730,196556,1.4,40.9
 Pattinathar Temple,file0,694790,0.0,40.8
 Jeppiar Nagar,n14352457272,282976,3.2,40.7
+Marundeeswarar Temple,w680969892,14800,0.0,40.6
 Presidency College,Q3276757,325821,24.6,40.6
 Ispahani Centre,w28152559,27461,29.5,40.6
 Thiruvanmiyur MTC Depot,w397915364,101755,39.6,40.5
 Vellanur,n344732795,416445,4.3,40.5
 Jyothi Nagar,n14185672302,690759,0.0,40.4
-Marundeeswarar Temple,w680969892,14800,5.6,40.4
 K.K.Nagar,n12899837948,770421,8.1,40.3
 VR Chennai,Q56064045,721767,0.0,40.2
 St. Michael's Academy,w30347107,4355,41.4,40.2
 Puthagaram,n1446805947,626659,0.0,40.0
+Chepauk Palace - Humayun Mahal,w31897159,503645,0.0,40.0
 Perambur Railway Station,n5276205560,806843,5.2,40.0
 Tollgate,n289687358,600891,2.2,39.9
 Noombal,n14052117841,702155,3.8,39.8
@@ -327,6 +329,7 @@ Natesan Park,Q6968765,886338,7.0,37.4
 Konnimedu,n403094749,755822,2.5,37.4
 Lakshmipuram,n14185617495,436349,4.3,37.3
 Semmancheri,n14352457273,574481,4.0,37.2
+Valluvar Kottam,w209535268,7376,0.0,37.1
 Washermanpet Railway Station,n6460934200,761337,0.0,37.1
 Pattabiram,n5274201086,189739,2.5,37.0
 "Varadaraja Perumal Temple, Poonamallee",Q7915386,126844,1.9,36.8
@@ -336,22 +339,25 @@ Kovilanchery,n335748452,853354,0.8,36.5
 Madhavaram Milk Colony (Aavin dairy),Q15243461,453685,7.1,36.3
 Government Estate,n11039921594,783052,25.4,36.2
 Government RSRM Lying-in Hospital,w178747899,777988,4.3,36.2
+Masilamaniswarar Temple,r21439944,884274,0.0,36.1
+Victory War Memorial,r15256242,300971,0.0,36.1
 May Day Monument,n10313205137,50128,3.1,36.1
 Thandurai,n14031505896,851195,5.7,36.1
 Ambattur Railway Station,n5310778033,894138,0.0,36.0
 Morai,n403149390,400255,6.9,36.0
 Pazhavanthangal,n3187977875,506066,2.7,36.0
-Victory War Memorial,r15256242,300971,2.2,35.9
 New Colony,n13277610183,328316,0.7,35.8
 Evening Bazaar,n303284338,16700,0.1,35.5
 Payasumbakkam,n1449921906,692656,2.6,35.2
 Mambalam Railway Station,n2481259006,60029,0.0,35.1
 Spectrum Mall,Q7575300,783971,17.7,35.1
 Echangadu,n14041638036,238277,5.0,34.9
+Thiruvalithayam (Vallishwarar) Temple,r21203773,174835,0.0,34.8
 Veera Raghavapuram,n14031505900,676268,1.6,34.8
 Varadapuram,n410703648,29008,6.3,34.7
 Alandur Metro,n5308690568,82129,2.4,34.5
 Kummanur,n344731814,117417,2.7,34.5
+Luz Church,w1419893342,167668,0.0,34.4
 Casagrand Connect Mall,w1544754962,901939,4.1,34.4
 J Block,n14297294863,22518,4.0,34.3
 Arikkambedu,n344732792,728532,0.0,34.3
@@ -390,18 +396,17 @@ TNHB Colony,n12557371740,65056,5.6,32.9
 Chendurpuram,n14283897664,845531,0.0,32.9
 Okkiyampet,n14352457269,499348,7.5,32.9
 Kumananchavadi,n332089675,144443,0.0,32.8
-St. Mary's Co-Cathedral (Armenian Street),w1076727632,887598,19.3,32.8
 Palavoyal,n14031990824,426571,0.0,32.7
 Guindy,n3264712327,789802,0.0,32.6
 Nadukuthagai,n14294062722,634999,9.3,32.6
 M Block,n14297294860,181119,8.8,32.6
 Periya Thoppu,n14356415842,625925,29.0,32.5
 Kadhavur,n403149391,591461,3.3,32.4
+St. Mary's Co-Cathedral (Armenian Street),w1076727632,887598,0.0,32.4
 Alsa Mall Shopping Complex,n366848592,799848,28.3,32.4
 U Block,n368392415,23368,5.4,32.4
 Dwaraka Nagar,n1184470607,730382,7.6,32.4
 JEeva Illam,n10130887522,85442,34.3,32.4
-Luz Church,w1419893342,167668,4.9,32.3
 Senneer Kuppam,n14031534001,674444,2.4,32.3
 Arunachalapuram,n313774973,91916,6.5,32.2
 Bharat Insurance Building,w211864557,727637,6.3,32.2
@@ -416,7 +421,6 @@ Ram Nagar,n3187965967,66365,0.5,31.8
 Lock Nagar,n259006493,18509,4.2,31.6
 Rajakilpakkam,n256197946,830787,0.0,31.5
 Jayaram Nagar,n402309952,521001,3.9,31.5
-Thousand Lights Mosque,w217662069,311508,0.8,31.5
 Apex Plaza,w28503859,183785,13.7,31.5
 R Block,n368392412,23274,4.1,31.4
 CIT Colony,n243060531,78286,9.6,31.4
@@ -424,7 +428,6 @@ Sir Theagaraya College Metro,n8430632406,45257,10.3,31.3
 St. Thomas Mount Metro,n5319202812,507209,3.5,31.2
 Nandanam,n243060007,777467,49.9,31.2
 Muthialpet Higher Secondary School,w1104424886,756574,6.2,31.2
-Fort St. George,w1178009706,761665,0.0,31.2
 Secretariat Colony,n618743795,182046,6.5,31.1
 Ambattur Lake,Q4741174,633558,23.7,31.1
 Trustpuram,n314913063,232506,4.3,31.0
@@ -438,9 +441,10 @@ Urapakkam,n5287023930,527307,2.2,30.9
 Thiru Vi Ka Nagar,n14061518908,246230,0.7,30.9
 St. Thomas Mount,n14197430211,507205,8.3,30.9
 Rajiv Gandhi Nagar,n14058818063,479284,0.5,30.8
+Dare House,w1076583951,756688,0.0,30.8
 Raja Annamalai Puram,n243060039,803852,0.0,30.7
 Puliambedu,n14249665511,827315,0.0,30.7
-Ramanatheswarar Temple,Q126415846,107669,3.0,30.7
+Ramanatheswarar Temple,Q126415846,107669,0.0,30.7
 Natesan Nagar,n14197390559,474839,6.9,30.6
 Nedungundram,n313281569,56152,6.8,30.5
 Paraniputhur,n294073653,339079,3.3,30.5
@@ -462,21 +466,22 @@ Arch Antoniyar Nagar,n14352175934,384156,0.1,30.0
 Samathuvapuram,n14038743355,78483,3.2,30.0
 Basin Bridge MTC Depot,w125221016,18197,5.3,30.0
 TNUHDB Thiruvottiyur Scheme,file1,142448,0.0,30.0
+Kalikambal Temple,Q6352668,756566,0.0,29.8
 Naduveerapattu,n402294609,593163,3.1,29.8
 Thirumullaivoyal,n5310778034,480373,1.8,29.7
 Pattabiram,n1891061628,884667,2.2,29.7
 Chennai Fort Railway Station,w217653511,495922,2.5,29.7
-Velveeswarar Temple,Q7919369,114330,1.6,29.7
 Nazarathpet,n294073716,836138,0.0,29.5
 Thiyagaraya Nagar,n12255801857,885364,0.0,29.5
 Thelliyaragaram,n294073674,661352,1.8,29.5
-Vivekanandar Illam,w211772507,325757,4.6,29.5
 New Broadway Talkies,w1136644346,14130,7.9,29.5
 Vinayaga Puram,n14358054416,509030,7.3,29.4
+"General Post Office, Rajaji Salai",Q5532112,763065,0.0,29.4
 SIDCO Industrial Estate,n14351673217,226037,2.6,29.3
 New Prince Matriculation Higher Secondary School,w28405027,63506,7.5,29.3
 Kavankarai,n14052131895,392909,0.0,29.3
 Alamadhi,n344733611,497724,7.9,29.2
+Velveeswarar Temple,Q7919369,114330,0.0,29.2
 Wimco Nagar Depot Metro,n9857416360,715983,17.7,29.1
 Thathan Kuppam,n14351673215,50881,0.4,29.1
 Annai Indira Nagar,n14300574451,658402,8.0,29.1
@@ -489,11 +494,11 @@ Alwarpet,n243053506,5508,6.5,28.9
 E Block,n368392418,22138,3.2,28.9
 Otteri,n344492756,182260,0.0,28.7
 Poompozhil Nagar,n1896330826,457249,7.2,28.7
+Vivekanandar Illam,w211772507,325757,0.0,28.7
 Periya Colony,n294073714,594076,0.2,28.6
 East Abhiramapuram,n247689703,19827,3.9,28.6
 Choolai,n344413691,9863,0.5,28.5
 K Block,n14297294862,22272,7.9,28.5
-Wallajah Big Mosque,w1080595427,758363,2.2,28.5
 AH Block,n14296511715,57116,8.1,28.4
 Y Block,n368392408,23176,2.8,28.4
 Kirupananda Variar Nagar,n14283897670,507662,5.5,28.4
@@ -507,7 +512,6 @@ Officers Colony,n777883462,53316,3.6,28.1
 Kolapakkam,n306117685,357487,7.3,28.1
 MGR Chennai Central,w217845073,16944,9.0,28.0
 Madhavaram Milk Colony,n321661370,708163,6.2,28.0
-Higginbothams Building,w931353321,499703,35.1,27.9
 AGS Colony,n334201370,209550,8.1,27.9
 Agaramel,n332008929,221994,7.9,27.8
 FES Matriculation Higher Secondary School,n1825978766,689037,0.0,27.8
@@ -524,7 +528,6 @@ Banaveduthottam,n14212442840,348810,4.2,27.4
 NGO Colony,n401769776,64872,8.6,27.3
 Korattur,n262308395,800344,3.2,27.3
 Abhiramapuram,n243060101,775064,6.5,27.3
-Dare House,w1076583951,760878,7.0,27.3
 Mamoor Mosque,w1105242342,756581,1.5,27.2
 Taramani,n5311755240,212275,6.8,27.2
 AK Block,n14296511718,166813,8.5,27.2
@@ -544,6 +547,7 @@ Devanampattu,n14123626288,650208,0.0,26.7
 Dharkast,n331913707,358468,2.6,26.6
 Shanthi Colony,n14296540112,528895,6.2,26.6
 Vijayanallur,n14267408305,781376,2.9,26.6
+Chennai Egmore Railway Station,n5275790188,764792,0.0,26.6
 Santoshapuram,n310363802,610188,7.6,26.5
 Thirumalai Priya Nagar,n14123626287,470855,1.6,26.5
 Sadanandapuram,n313280567,901424,5.2,26.5
@@ -606,9 +610,9 @@ Sri Ragavendra Nagar,n4486584002,473180,0.0,25.1
 Stone inscriptions,n3954647646,19538,4.7,25.1
 Moola Chatram,n402750049,680588,6.1,25.0
 Flower Bazaar,n14356320041,17228,9.9,25.0
+Government College of Fine Arts,Q3577799,82083,0.0,25.0
 Mahatma Gandhi Nagar,n402343278,539008,7.8,25.0
 Sheela Nagar,n1317142941,105668,5.7,25.0
-Parthasarathy Temple,Q3522649,19669,3.1,25.0
 Assisi Nagar,n978213058,711793,3.3,24.8
 Old Pallavaram,n9902413099,373927,6.2,24.8
 Thoraipakkam,n257439176,423557,7.6,24.8
@@ -617,6 +621,7 @@ Venkateswara Nagar,n14061917324,482276,3.0,24.7
 Bakthavatchalam Nagar,n335480495,14986,3.4,24.7
 Erukkanchery,n14350035041,47310,2.9,24.6
 The Mail,w1130586991,313586,5.5,24.6
+Parthasarathy Temple,Q3522649,19671,0.0,24.5
 Daniel Matriculation Higher Secondary School,Q27964121,255158,1.0,24.5
 Alwarthirunagar,n4489923165,245310,1.8,24.5
 Kamarajar Colony,n298471030,841734,0.0,24.5
@@ -672,6 +677,7 @@ Chettiyar Agaram,n14206547784,200373,7.2,22.9
 BSR Mall,w1373636316,783086,3.1,22.9
 Korattur Railway Station,n5274761659,630107,7.9,22.9
 Kannikapuram,n344733628,867399,3.8,22.9
+Higginbothams Building,w931353321,499702,0.0,22.9
 Ariyalur,n403065034,623859,0.2,22.8
 Irumbuliyur,n256203138,521640,2.1,22.7
 Pattur,n14283897665,11597,7.3,22.7
@@ -681,6 +687,7 @@ Alandur,n14069995115,713576,0.0,22.6
 Chinna Kodungaiyur,n14356415844,881342,7.2,22.5
 Lloyds Colony,n604232151,176020,7.5,22.5
 Villivakkam Bus Terminus Metro,n14349944269,89591,0.0,22.5
+Thousand Lights Mosque,w217662069,216421,0.0,22.5
 Porur Gardens,n14197390561,110552,1.6,22.5
 Indira Nagar,n257431353,90217,3.8,22.5
 Kargil Nagar,n12916928116,309683,9.0,22.4
@@ -804,6 +811,7 @@ Bharathiyar Nagar,n9853561284,740359,0.4,19.3
 Avvai Nagar,n1446415364,210064,6.8,19.3
 Tambaram Sanatorium,n5311775880,219404,1.8,19.3
 Zam Bazaar,n2218064760,20221,4.1,19.3
+Chennakesava Perumal and Chenna Mallikeswarar Temples,w217849590,16858,0.0,19.3
 Saligramam,n248420921,77543,4.3,19.3
 AI Block,n14296511716,57370,0.0,19.3
 Karpagam Avenue,n2218345692,26537,9.2,19.2
@@ -823,7 +831,6 @@ Ayanavaram,n257937905,181776,6.6,19.0
 Little Mount Shrine,Q136707787,296589,8.6,19.0
 Sembakkam,n14059858524,356287,5.8,18.9
 Cholamandal Artists' Village,Q5104278,464045,7.4,18.9
-Kalikambal Temple,Q6352668,756567,6.4,18.8
 Ekkattuthangal,n364280369,770124,1.7,18.8
 Varadharajapuram,n14148237134,470987,6.2,18.8
 Kalaimagal Nagar,n364278256,130133,4.1,18.7
@@ -895,7 +902,6 @@ Manimangalam,n340356305,161419,7.4,16.7
 Smith Stocking & Co,w1076599893,87677,7.4,16.7
 Cannon,n10201011158,9821,14.7,16.7
 Annai Velankanni Shrine,w1593189633,358451,3.0,16.7
-Chennai Egmore,n5275790188,764791,2.8,16.7
 Sowcarpet,n248560768,207174,5.4,16.7
 Nesapakkam,n290747272,158131,0.0,16.6
 Guindy Metro,n6285857248,132790,9.1,16.6
@@ -940,6 +946,7 @@ JagannathaPuram,n4304426157,69989,3.0,15.7
 Heritage Jayendra Nagar,n1693541848,356185,8.7,15.7
 AD Block,n14296511711,57674,2.2,15.5
 Jafferkhanpet,n290741806,74774,5.3,15.5
+Wallajah Big Mosque,w1080595427,292835,0.0,15.4
 Vaishnavi Nagar,n4426284856,450283,2.1,15.4
 Chennai Mofussil Bus Terminus (CMBT),w31956728,23462,1.7,15.4
 Korukkupet,n289741260,41890,6.2,15.3
@@ -1151,7 +1158,6 @@ Ram Nagar,n3187965968,70447,6.6,7.9
 Porur Flyover,n370969671,778406,6.7,7.9
 Manjambakkam Metro,n14185647962,199322,1.4,7.8
 Poochiathipadu,n344736703,492314,6.0,7.8
-"General Post Office, Rajaji Salai",Q5532112,756709,2.9,7.8
 SSM Nagar,n6129432715,505285,1.3,7.8
 Vardhaman Nagar,n3263004961,318180,2.5,7.7
 Moulivakkam,n294073619,460683,3.8,7.7
