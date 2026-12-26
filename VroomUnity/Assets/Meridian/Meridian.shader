@@ -3,6 +3,7 @@ Properties {
 _Asphalt("Asphalt",2D)="white"{}
 _AsphaltSurface("AsphaltSurface",2D)="white"{}
 _Stone("Stone",2D)="white"{}
+_ChennaiCover("Land cover",2D)="black"{}
 _StoneSurface("StoneSurface",2D)="white"{}
 _Meadow("Meadow",2D)="white"{}
 _Paving("Paving",2D)="white"{}
@@ -33,6 +34,7 @@ SubShader {
   sampler2D _Asphalt;
   sampler2D _AsphaltSurface;
   sampler2D _Stone;
+  sampler2D _ChennaiCover;
   sampler2D _StoneSurface;
   sampler2D _Meadow;
   sampler2D _Paving;
@@ -121,6 +123,12 @@ SubShader {
       float stain=noise(p.xz*.071)+noise(p.xz*.61)*.21;
       base=lerp(paving*float3(.76,.66,.58),dry*float3(.85,.59,.37),smoothstep(.32,.8,stain));
       base=lerp(base,grass*float3(.83,.81,.51),smoothstep(.72,1.01,stain));
+      // Map the local metre grid back to the north-up WorldCover window.
+      float2 ll=p.xz/float2(108484.,110631.)+float2(.175,.15);
+      float3 cover=tex2D(_ChennaiCover,ll/float2(.33,.385)).rgb;
+      base=lerp(base,paving*float3(.79,.75,.69),cover.b*.82);
+      base=lerp(base,grass*float3(.81,.85,.54),cover.g);
+      base=lerp(base,grass*float3(.56,.69,.42),cover.r);
       base*=.65+.36*noise(p.xz*.235);
    }
    if(kind==24){

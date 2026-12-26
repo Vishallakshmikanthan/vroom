@@ -14,6 +14,7 @@ public sealed partial class Chennai : MonoBehaviour {
     public Light sun;
     public Transform car,sedan;
     public Material cityMaterial;
+    Texture2D landCover;
     public Texture2D signs;
     [Serializable] public class Place {
         public string name,group,source,model;
@@ -61,6 +62,10 @@ public sealed partial class Chennai : MonoBehaviour {
         Application.targetFrameRate=90;Application.runInBackground=true;
         cityMaterial=new Material(cityMaterial);
         cityMaterial.SetTexture("_BaseMap",signs);
+        landCover=new Texture2D(2,2,TextureFormat.RGB24,true,true){wrapMode=TextureWrapMode.Clamp};
+        if(!landCover.LoadImage(File.ReadAllBytes(FileAt("Cover.png")),true))
+            throw new InvalidDataException("Unreadable Cover.png");
+        cityMaterial.SetTexture("_ChennaiCover",landCover);
         network=new Network();
         LoadModels();OpenWorld();ReadStreets();
         var guide=JsonUtility.FromJson<Guide>(File.ReadAllText(FileAt("Places.json")));
@@ -96,7 +101,7 @@ public sealed partial class Chennai : MonoBehaviour {
         int photos=Array.IndexOf(args,"-chennaiLandmarks");
         if(photos>=0 && photos+1<args.Length)StartCoroutine(LandmarkReview(args[photos+1]));
     }
-    void OnDestroy(){source?.Dispose();verge?.Dispose();Cursor.lockState=CursorLockMode.None;}
+    void OnDestroy(){source?.Dispose();verge?.Dispose();Destroy(landCover);Cursor.lockState=CursorLockMode.None;}
     sealed class Fleet {
         public Transform body;
         public LineRun run;
