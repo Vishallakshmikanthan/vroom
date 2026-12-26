@@ -46,12 +46,6 @@ public sealed partial class Drive {
         }
         for(int i=0;i<12;i++)driverSpeed[i]=1;
     }
-    void GarageNext(){
-        Transform choice=car.name=="ApexGT"?sable:car.name=="Sable"?unit:gt;
-        Destroy(car.gameObject);
-        car=CopyCar(choice,choice.GetComponent<Renderer>().sharedMaterial.GetColor("_Paint"));
-        Say(choice==unit?"INTERCEPTOR":choice==gt?"APEX GT":"SABLE");
-    }
     void ParkedCars(){
         foreach(var entry in parking){
             bool visible=free&&Math.Abs(entry.east-x)<480&&Math.Abs(entry.north-z)<480;
@@ -102,9 +96,11 @@ public sealed partial class Drive {
         FindDoor();
         if(candidate==null){Say("GET CLOSER TO A CAR");return;}
         bool traffic=candidateSlot>=0;
+        bool changed=candidate!=car;
+        string id=candidateSlot<=-2?ParkingId(parking[-2-candidateSlot]):null;
         if(candidate!=car){
             if(traffic){
-                int i=candidateSlot;
+                int i=candidateSlot;if(i==9)cabWait=0;candidate.name=i%3==0?gt.name:sable.name;
                 var t=CopyCar(i%3==0?gt:sable,candidate.GetComponent<Renderer>().sharedMaterial.GetColor("_Paint"));
                 CarLayer(t,0);pack[i]=t;
                 // Refill this lane well behind the encounter.
@@ -126,6 +122,7 @@ public sealed partial class Drive {
         }else Say("BACK BEHIND THE WHEEL",1.4f);
         CameraChange();x=parkX;z=parkZ;heading=parkYaw;walking=false;orbit=speed=steer=slide=0;
         Cursor.lockState=CursorLockMode.None;notice=0;snap=true;candidate=null;
+        if(changed)Acquired(car,traffic,id);else SaveCity();
     }
     // Brake for a person on the road, and wait briefly alongside them.
     void YieldTraffic(int i,Transform t,float dt){
@@ -136,7 +133,8 @@ public sealed partial class Drive {
         if(p.z>brakeAt+.6f||!walking||riding)stopped[i]=0;
         if(walking&&!riding&&Abs(p.x)<4.35f&&p.z> -2.8f&&p.z<brakeAt)stopped[i]=3;
         else stopped[i]=Max(0,stopped[i]-dt);
-        float target=stopped[i]>0?0:1;
+        if(i==9)MarketStop(t,dt);
+        float target=stopped[i]>0||i==9&&cabWait>0?0:1;
         driverSpeed[i]=MoveTowards(driverSpeed[i],target,(target==0?1.98f:.6f)*dt);
         double advance=dt*driverSpeed[i];
         if(stopped[i]>0&&p.z>=0){

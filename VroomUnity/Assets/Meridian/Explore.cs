@@ -25,6 +25,7 @@ public sealed partial class Drive {
         return Math.Abs(a)<310 && Math.Min(Math.Abs(a-Math.Round(a/100)*100),Math.Abs(b-Math.Round(b/100)*100))<=10.5;
     }
     bool Allowed(double a,double b){
+        if(free&&ready&&LawBlocked(a,b))return false;
         // Only the edge of the island, bridge railings and solid props block travel.
         float radius=walking?.29f:1.01f;
         double offset=Math.Abs(a-Highlands.Road(b));

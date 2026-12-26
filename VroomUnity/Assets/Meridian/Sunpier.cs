@@ -50,12 +50,13 @@ public sealed partial class Drive {
             discs[i].position=land.Local(d.x,y,d.y);
             discs[i].rotation=Quaternion.Euler(7,Time.time*73+i*15,0);
             discs[i].gameObject.SetActive(free);
-            if(free&&!riding&&Math.Abs(d.x-x)<2.35&&Math.Abs(d.y-z)<2.35){
+            if(free&&inside<0&&!riding&&Math.Abs(d.x-x)<2.35&&Math.Abs(d.y-z)<2.35){
                 found[i]=true;discs[i].gameObject.SetActive(false);
                 recordCount++;
                 if(recordCount==drops.Length){
                     Paint(car,new Color(.99f,.68f,.19f));Say("FULL COLLECTION    /    GOLD PAINT UNLOCKED",6);
                 }else Say("GOLD RECORD    /    "+venues[i]+"     "+recordCount+" OF "+drops.Length,3.4f);
+                SaveCity();
             }
         }
     }

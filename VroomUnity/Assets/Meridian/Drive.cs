@@ -39,6 +39,7 @@ public sealed partial class Drive:MonoBehaviour {
         Application.targetFrameRate=100;Application.runInBackground=true;
         for(int i=1;i<route.Length;i++)lengths[i]=lengths[i-1]+Vector3.Distance(route[i],route[i-1]);
         land=new Highlands(road);
+        LoadArt();
         car=gt;
         string[] paint={"F0AE22","0C5970","D6D3C5","132534","3A659B","D18336","2D363C","EBE1CE","5A7280","1F9284","61364F","F4C544"};
         for(int i=0;i<12;i++){
@@ -59,11 +60,14 @@ public sealed partial class Drive:MonoBehaviour {
             body.gameObject.layer=2;
             foreach(Transform wheel in body)wheel.gameObject.layer=2;
         }
-        StartParking();SetUpPeople();SetUpPier();InitialiseHUD();Roam();
         var args=Environment.GetCommandLineArgs();int k=Array.IndexOf(args,"-vroomTest");
-        if(k>=0&&k+1<args.Length){test=args[k+1];StartCoroutine(Review());}
+        if(k>=0&&k+1<args.Length)test=args[k+1];
+        StartParking();SetUpPeople();SetUpPier();InitialiseHUD();Roam();
+        InitLaw();InitCity();
+        if(test!=null){SetUpCapture();StartCoroutine(Review());}
     }
     void Grid(){
+        if(ready)HideLaw();
         walking=riding=false;orbit=0;Cursor.lockState=CursorLockMode.None;
         x=2.44;z=-191;heading=elapsed=travel=speed=steer=slide=spin=0;gate=1;place=7;
         paused=started=done=free=false;snap=true;
@@ -86,7 +90,7 @@ public sealed partial class Drive:MonoBehaviour {
         steer=MoveTowards(steer,turn,dt*(turn==0?7:4.6f));
         bool braking=throttle*speed<0;
         float power=braking?23:throttle<0?7.3f:13.2f;
-        speed=Clamp(speed+power*throttle*dt,-14,64);
+        speed=Clamp(speed+power*throttle*dt,-14,free&&ready&&fleet.TryGetValue(car,out var ride)?24+.4f*ride.condition:64);
         bool dirt=free&&(z>652||z< -475)&&Math.Abs(x-Highlands.Road(z))>9;
         speed=MoveTowards(speed,0,(.38f+Abs(speed)*(dirt?.43f:.022f)+speed*speed*.0024f+(drift?11:0)+(throttle==0?1:0))*dt);
         float yaw=steer*Sign(speed)*Min(Abs(speed)*10,125-Abs(speed)*.86f)*(drift?1.48f:1);
@@ -96,6 +100,10 @@ public sealed partial class Drive:MonoBehaviour {
         double a=x+Sin(angle)*speed*dt,b=z+Cos(angle)*speed*dt;
         if(Allowed(a,b)){x=a;z=b;}
         else{
+            if(free&&test==null&&Abs(speed)>10&&impactDelay<=0){
+                var vehicle=fleet[car];vehicle.condition=Max(0,vehicle.condition-Abs(speed)*.46f);
+                impactDelay=1;Tone(73,.23f,.24f);
+            }
             if(Allowed(a,z))x=a;else if(Allowed(x,b))z=b;
             speed=MoveTowards(speed,0,dt*95);
         }
@@ -126,7 +134,7 @@ public sealed partial class Drive:MonoBehaviour {
         double a=Highlands.Road(b)+lane;
         Vector3 forward;
         if(cross){
-            b=(i-8)*100+100-lane;
+            b=i==9?-lane:(i-8)*100+100-lane;
             a=Wrap(distance,596);
             forward=Vector3.right*dir;
         }else{
@@ -170,47 +178,35 @@ public sealed partial class Drive:MonoBehaviour {
         }
     }
     void Update(){
-        var k=Keyboard.current;
-        float dt=Min(Time.unscaledDeltaTime,.06f);
+        var k=Controls;
+        float dt=reviewKeys==null?Min(Time.unscaledDeltaTime,.06f):.05f;
         float gas=0,turn=0;bool drift=false;
-        if(k!=null&&test==null){
-            if(k.escapeKey.wasPressedThisFrame){
-                paused=!paused;
-                Cursor.lockState=walking&&!paused?CursorLockMode.Locked:CursorLockMode.None;
-            }
-            if(k.lKey.wasPressedThisFrame)evening=!evening;
-            if(k.gKey.wasPressedThisFrame)guide=!guide;
-            if(!paused&&k.eKey.wasPressedThisFrame)Board();
-            if(!paused&&k.fKey.wasPressedThisFrame)Door();
-            if(k.enterKey.wasPressedThisFrame&&!walking)Grid();
-            if(k.tabKey.wasPressedThisFrame){if(!free){free=true;started=true;done=false;}else Roam();}
-            if(k.hKey.wasPressedThisFrame)Explore(1450);
-            if(k.rKey.wasPressedThisFrame)Recover();
-            if(k.vKey.wasPressedThisFrame&&!walking){
-                GarageNext();
-            }
+        if(k!=null&&Playing){
+            CityKeys(k,dt);
             gas=((k.wKey.isPressed||k.upArrowKey.isPressed)?1:0)-((k.sKey.isPressed||k.downArrowKey.isPressed)?1:0);
             turn=((k.dKey.isPressed||k.rightArrowKey.isPressed)?1:0)-((k.aKey.isPressed||k.leftArrowKey.isPressed)?1:0);
             drift=k.spaceKey.isPressed;
         }
         if(paused){motor.volume=0;HUD();return;}
-        Atmosphere(dt);
+        Atmosphere(dt);RoadSounds(dt);
         notice-=dt;keyTimer-=dt;
         if(!walking&&test==null){
             if(Mouse.current!=null&&Mouse.current.rightButton.isPressed)orbit+=Mouse.current.delta.x.ReadValue()*.25f;
             else orbit=LerpAngle(orbit,0,1-Exp(-dt*5));
         }
         if(gas!=0||free)started=true;
-        if(started&&!done&&test==null){
+        if(started&&!done&&Playing){
             elapsed+=dt;
             int n=CeilToInt(dt/.012f);
-            if(walking){if(!riding)Foot(dt,gas,turn,k!=null&&k.leftShiftKey.isPressed,drift);}
+            if(inside>=0)InsideMove(dt,gas,turn,k!=null&&k.leftShiftKey.isPressed);
+            else if(walking){if(!riding)Foot(dt,gas,turn,k!=null&&k.leftShiftKey.isPressed,drift);}
             else for(int i=0;i<n;i++)Move(dt/n,gas,turn,drift);
         }
         cam.transform.position+=land.Stream(x,z);
         city.position=land.Local(0,0,0);city.gameObject.SetActive(Math.Abs(x)<1700&&Math.Abs(z-250)<1900);
         Physics.SyncTransforms();
         ParkedCars();Crowd(dt);Pier(dt);
+        if(free)CityTick(dt,Playing?k:null);
         if(!walking||riding){rider.gameObject.SetActive(false);Shader.SetGlobalVector("_Walker",Vector4.zero);}
         float y=Ground(x,z);
         car.position=land.Local(x,y+.032f,z);
@@ -221,8 +217,11 @@ public sealed partial class Drive:MonoBehaviour {
         Wheels(car,spin,steer*27);
         reflections.transform.position=car.position+Vector3.up*1.58f;
         if(reflections.texture)Shader.SetGlobalTexture("_RoadProbe",reflections.texture);
-        Race(test==null?dt:0);
-        if(walking)FootCamera(dt);
+        Race(Playing?dt:0);
+        reflections.enabled=inside<0||onRoof;
+        if(inside>=0)InsideCamera(dt);
+        else if(walking)FootCamera(dt);
+        CityProps(dt);
         contacts[12]=new(car.position.x,car.position.z,car.forward.x,car.forward.z);
         Shader.SetGlobalVectorArray("_Contact",contacts);
         if(walking){EaseCamera(dt);HUD();return;}
@@ -241,10 +240,10 @@ public sealed partial class Drive:MonoBehaviour {
         HUD();
     }
     System.Collections.IEnumerator Review(){
-        var wait=new WaitForSecondsRealtime(1.35f);
+        var wait=new WaitForSecondsRealtime(.48f);
         yield return wait;
         void Shot(string name){
-            ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(test,name+".png"));
+            CaptureFrame(System.IO.Path.Combine(test,name+".png"));
             Debug.Log("VROOM CHECK "+name+" tiles="+land.Count+" x="+x+" z="+z+" local="+car.position+" rank="+place);
         }
         Shot("Waterfront");yield return wait;
@@ -266,9 +265,9 @@ public sealed partial class Drive:MonoBehaviour {
         orbit=39;yield return wait;Shot("Quarter");yield return wait;
         evening=true;yield return wait;Shot("Evening");yield return wait;orbit=0;
         yield return wait;Shot("Dusk");yield return wait;evening=false;
-        GarageNext();
+        CycleRide();
         orbit=-32;yield return wait;Shot("Sedan");yield return wait;
-        GarageNext();GarageNext();orbit=0;
+        CycleRide();CycleRide();orbit=0;
         // Exercise city exit, neighbouring strips, shifting and recycling.
         z=489;heading=0;speed=40;
         for(int j=0;j<2350;j++){
@@ -298,6 +297,7 @@ public sealed partial class Drive:MonoBehaviour {
         Debug.Log("VROOM RACE finish="+done+" gate="+gate+" x="+x+" z="+z+" progress="+travel+" elapsed="+elapsed+" place="+place);
         yield return wait;
         Shot("Finish");yield return wait;
+        yield return DistrictReview();
         Application.Quit();
     }
 }
@@ -361,12 +361,12 @@ public sealed partial class Drive {
         caption.text=walking?"ON FOOT":free?"":"MERIDIAN SPRINT";
         if(free)clock.text=walking?RoundToInt((float)Math.Sqrt((parkX-x)*(parkX-x)+(parkZ-z)*(parkZ-z)))+" M   TO CAR":"";
         mode.text=z>650||z< -475||Math.Abs(x)>530?"SIERRA PASS":z<0?"SOUTH BRIDGE":z>240?"NORTHBANK":"PORT MERIDIAN";
-        hint.text=paused?"ESC   RESUME      TAB   WATERFRONT      R   RECOVER      V   SWITCH CAR      ENTER   SPRINT":
+        hint.text=paused?"":
             done?"ENTER   RACE AGAIN        TAB   FREE DRIVE":
             walking?(NearCar?"F   ENTER CAR      SHIFT   RUN      MOUSE   LOOK":notice>0?"WASD   MOVE      SHIFT   RUN      MOUSE   LOOK":""):
             free?(notice>0?"WASD   DRIVE       F   GET OUT       G   RECORD GUIDE       L   LIGHTING       ESC   CONTROLS":""):
             !started?"WASD   DRIVE      SPACE   DRIFT      TAB   LEAVE RACE":"";
-        banner.text=paused?"PAUSED":done?(place==1?"VICTORY":"FINISH   /   "+place+" OF 13"):"";
+        banner.text=paused?"":done?(place==1?"VICTORY":"FINISH   /   "+place+" OF 13"):"";
         float left=Vector3.Distance(route[gate],new Vector3((float)x,0,(float)z));
         turnSign.text=free||done||paused?"":((gate==route.Length-1?"FINISH":
             Vector3.Cross(route[gate]-route[gate-1],route[gate+1]-route[gate]).y>0?"RIGHT":"LEFT")+"     "+RoundToInt(left)+" M");
@@ -378,6 +378,7 @@ public sealed partial class Drive {
             t.rotation=Quaternion.LookRotation(Lane(d+1,2.4f)-Lane(d-1,2.4f));
         }
         WorldHUD();
+        CityHUD();
         if(Time.unscaledTime<nextMap)return;
         nextMap=Time.unscaledTime+.11f;
         for(int j=0;j<176;j++){
@@ -398,6 +399,14 @@ public sealed partial class Drive {
                 if(i*i+j*j<=radius*radius)pixels[a+i+(b+j)*176]=c;
         }
         if(free){
+            for(int i=0;i<6;i++)DotAt(new Vector3(Front(i).x,0,Front(i).y),4,pins[i]);
+            LawMap(DotAt);
+            if(inside<0&&z>1200)DotAt(new Vector3(Front(CabinId).x,0,Front(CabinId).y),5,pins[1]);
+            if(HasTarget){
+                var pin=Here+Vector2.ClampMagnitude(Target-Here,148);
+                DotAt(new Vector3(pin.x,0,pin.y),7,new Color32(12,36,43,255));
+                DotAt(new Vector3(pin.x,0,pin.y),5,Color.white);
+            }
             DotAt(new Vector3(76,0,-23),5,new(55,211,248,255));
             if(guide)for(int j=0;j<drops.Length;j++)if(!found[j])
                 DotAt(new Vector3(drops[j].x,0,drops[j].y),4,new(255,191,49,255));

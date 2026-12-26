@@ -36,6 +36,8 @@ public sealed class Highlands {
     }
     static double Grade(double z)=>Smooth((FromPort(z)-95)/680)*(25+11*Math.Sin(z*.0037)+6*Math.Sin(z*.0071));
     double Vertex(double x,double z) {
+        if(Math.Abs(z-1450)<17&&Math.Abs(x-Road(1450)-19)<15)
+            return Grade(1450)-.15;
         double coast=Math.Max(Math.Abs(x)-435,FromPort(z)-20);
         if(coast<=0)return -12;
         double d=Math.Abs(x-Curve(z));
@@ -153,7 +155,7 @@ public sealed class Highlands {
         trunks[key]=woods;
         for(int i=0;i<390;i++){
             float x=rng.Next(Size),z=rng.Next(Size);
-            if(Math.Abs(X+x-Road(Z+z))<14)continue;
+            if(Math.Abs(X+x-Road(Z+z))<14||Math.Abs(Z+z-1450)<13&&Math.Abs(X+x-Road(1450)-19)<10)continue;
             float y=Height(X+x,Z+z);if(y<4||y>82)continue;
             woods.Add(new Vector2(x,z));
             var p=new Vector3(x,y-.19f,z);

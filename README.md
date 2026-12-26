@@ -1,8 +1,46 @@
 # Vroom
 
+## Chennai
+
+Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the six-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
+
+**[City gallery](docs/Chennai-gallery.md) · [Controls and coverage](docs/Chennai.md) · [Blender scene](art/Chennai.blend) · [City data](VroomUnity/Assets/StreamingAssets/Chennai/)**
+
+![Chennai Central in the Windows player](docs/chennai-central.png)
+
+| Kathipara Interchange | Route 29C in Otteri |
+| --- | --- |
+| ![Elevated ramps and surface roads at Kathipara](docs/chennai-bridge.png) | ![MTC bus displaying Besant Nagar and Otteri](docs/chennai-bus.png) |
+| **Kapaleeshwarar Temple** | **Chennai Metro** |
+| ![The temple gateway in Mylapore](docs/chennai-temple.png) | ![A blue and white train on elevated tracks](docs/chennai-metro.png) |
+
+### Play Chennai from source
+
+1. Open [VroomUnity](VroomUnity/) in **Unity 6000.3.29f1**, load `Assets/Scenes/Chennai.unity` and press **Play**. The compiled city data and models are included.
+2. Press **M** to choose a landmark, search for an area or drop a pin. Select **Drive there** for directions or **Spawn there** to jump to a nearby road.
+3. Press **T** to toggle the tour or **F** to leave a stopped car. Stop near a passenger and press **G** to start a fare.
+
+For a Windows build, choose **Vroom → Build Chennai for Windows** and run `VroomUnity/Builds/ChennaiMetro/Chennai.exe`. The older v0.1.0 downloads below contain Port Meridian only.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [geography notes](docs/Chennai.md#geography-and-architecture-references) cover licensing and sources. Transit runs in simulation time. Building facades and elevations are approximate.
+
+## Port Meridian
+
+The [free-roam build and controls](VroomUnity/README.md) include enterable buildings, car theft, police searches, jobs, garages, apartments and separate City Life and Sandbox saves. Build from the Unity project or open VroomUnity/Builds/Windows/Vroom.exe after a local build. Press **M** for the directory and **F** to get out at Sunpier.
+
+![The waterfront in City Life](docs/city-life.png)
+
+| On foot at Sunpier | Inside the corner shop |
+| --- | --- |
+| ![A pedestrian near the taxi and market stalls](docs/city-walk.png) | ![Shelves, checkout and rear exit](docs/city-shop.png) |
+
+These 1600 × 900 captures come from the local Windows player. The [design plan](docs/REPLAYABILITY.md) describes the current playable systems and remaining work.
+
+## Earlier Windows download · v0.1.0
+
 **[Download Vroom.exe](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.1.0/Vroom.exe)** · [Portable ZIP](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.1.0/Vroom-Windows.zip) · [Release notes and checksums](https://github.com/Vishallakshmikanthan/vroom/releases/tag/v0.1.0)
 
-**Windows x64 · v0.1.0 · Port Meridian**
+The download links above and the following screenshots and controls describe the earlier public release.
 
 Start in free roam beside Sunpier Market. Park the coupe, walk the waterfront, or leave the road and head into the hills. The Meridian Sprint starts only when you press **Enter** while driving.
 

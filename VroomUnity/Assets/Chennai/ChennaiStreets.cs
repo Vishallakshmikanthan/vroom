@@ -1,0 +1,80 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+public sealed partial class Chennai {
+    readonly Dictionary<Vector2Int,List<(Vector3 a,Vector3 b,string name)>> roads=new();
+    readonly List<Vector3> coast=new();
+    string street="";
+    float lastStreet;
+    void ReadStreets(){
+        using var r=new BinaryReader(File.OpenRead(FileAt("Streets.bin")));
+        var names=new string[r.ReadInt32()];
+        for(int j=0;j<names.Length;j++)names[j]=Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
+        Vector3 Pt()=>V(r.ReadSingle(),r.ReadSingle());
+        int count=r.ReadInt32();
+        for(int j=0;j<count;j++){
+            var a=Pt();var b=Pt();var name=names[r.ReadInt32()];
+            int n=1+FloorToInt((b-a).magnitude/180);
+            for(int k=0;k<n;k++){
+                var key=Key(Vector3.Lerp(a,b,(k+.5f)/n));
+                if(!roads.TryGetValue(key,out var list))list=roads[key]=new();
+                list.Add((a,b,name));
+            }
+        }
+        count=r.ReadInt32();
+        for(int j=0;j<count;j++)coast.Add(Pt());
+        // A narrow band of animated foam follows the OSM coastline.
+        pos.Clear();colors.Clear();tris.Clear();
+        for(int i=1;i<coast.Count;i++){
+            var a=coast[i-1]-.054f*U;var b=coast[i]-.054f*U;
+            var side=Vector3.Cross(U,(b-a).normalized);
+            Quad(a-side*3,b-side*3,b+side*9,a+side*9,C(0,25));
+            colors[^2]=colors[^1]=C(0xffffff,25);
+        }
+        var foam=new GameObject("Bay of Bengal");
+        var mesh=new Mesh{indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
+        mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
+        foam.AddComponent<MeshFilter>().sharedMesh=mesh;
+        foam.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
+    }
+    bool AtSea(Vector3 p){
+        if(p.x<5000)return false;
+        bool sea=false;
+        for(int i=1;i<coast.Count;i++){
+            var a=coast[i-1];var b=coast[i];
+            if((a.z>p.z)!=(b.z>p.z) && p.x>a.x+(b.x-a.x)*(p.z-a.z)/(b.z-a.z))sea=!sea;
+        }
+        return sea;
+    }
+    void ReadStreetName(){
+        var center=Key(player);
+        street="";float minDist=32*32;
+        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+            if(!roads.TryGetValue(center+new Vector2Int(i,j),out var lines))continue;
+            foreach(var (a,b,name) in lines){
+                var d=b-a;
+                Vector3 offset=player-a;offset.y=0;
+                float dist=(offset-d*Clamp01(Vector3.Dot(offset,d)/Max(.01f,d.sqrMagnitude))).sqrMagnitude;
+                if(dist<minDist){street=name;minDist=dist;}
+            }
+        }
+        lastStreet=Time.time;
+    }
+    // The guided camera stays clear of the temple street and adjacent rooftops.
+    bool tour;
+    float shotTime;
+    void LandmarkView(int i,float time){
+        var s=spots[i];
+        float distance=i switch{0=>83,1=>68,2=>18,3=>77,4=>85,_=>53};
+        float height=i switch{0=>11,1=>12,2=>3,3=>13,4=>25,_=>17};
+        float side=i switch{0=>36,1=>28,2=>6,3=>-18,4=>22,_=>5};
+        var front=-Forward(s.yaw);
+        var view=s.Pin+front*(distance-time*.53f)+Vector3.Cross(U,front)*(side-time*1.18f);
+        player=view+U*(height+time*.21f);
+        yaw=Quaternion.LookRotation(s.Pin-view).eulerAngles.y;
+        pitch=-Atan2((i==2?2.6f:i==4?20:17)-player.y,(view-s.Pin).magnitude)*Rad2Deg;
+    }
+}

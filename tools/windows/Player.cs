@@ -46,6 +46,7 @@ internal static class Player
             // Use the same integration suite as the native Unity build when packaging.
             if (args.Length == 2 && args[0] == "-vroomTest")
             {
+                start.WindowStyle = ProcessWindowStyle.Hidden;
                 string output = Path.GetFullPath(args[1]);
                 Directory.CreateDirectory(output);
                 start.Arguments = "-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile \"" +

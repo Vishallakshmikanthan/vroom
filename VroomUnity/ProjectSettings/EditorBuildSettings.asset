@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Chennai.unity
+    guid: 05143fae12814ad459d5a9485e352f7f
+  - enabled: 1
     path: Assets/Scenes/PortMeridian.unity
     guid: 246d3da155282914e90d6c2addb0c2a3
   m_configObjects:

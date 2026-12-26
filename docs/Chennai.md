@@ -1,0 +1,92 @@
+# Vroom · Chennai
+
+[Browse the city gallery](Chennai-gallery.md) · [Open the Blender scene](../art/Chennai.blend) · [Explore the city assets](../VroomUnity/Assets/StreamingAssets/Chennai/)
+
+Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders intact. The executable opens as Vroom. In Unity 6000.3.29f1, open **Assets/Scenes/Chennai.unity** and press Play. Terrain, roads and most visible objects load at runtime. The Port Meridian scene and its saves remain separate.
+
+| Control | Action |
+| --- | --- |
+| T | Start or stop the six-stop camera tour |
+| M or Esc | Open the map. Select a result, landmark miniature or point on land. Choose **Drive there** or **Spawn there**. Drag to pan and scroll to zoom. Esc backs out. |
+| Enter | Select the top search result, then confirm Drive there. |
+| G | Pick up a nearby passenger while stopped. Follow the route and stop within 26 m of road access to complete the fare. |
+| F | Return to the car from a landmark or step out of a stopped car into third-person view. Stand at the door and tap F to get back in. |
+| Hold F | Stand at another available sedan’s door for 1.4 seconds to take it. Your previous vehicle stays parked. |
+| X | Cancel the route and any active fare |
+| WASD | Drive, walk or fly |
+| Space | Brake in the car |
+| Mouse | Look around on foot or in flight. Hold the right button to orbit while driving. |
+| C | Toggle fly mode and driving |
+| Q / E and left Shift | Descend, climb and fly faster. Shift also lets you run on foot. |
+| H / L | Hide or restore the HUD and switch between daylight and evening |
+| R | Recalculate the active route, or return to the selected destination when guidance is off |
+
+## Street navigation
+
+**Drive there** returns you to your car and highlights a route on the map and minimap. **Spawn there** moves the car and player to the road near the selected pin, with a clearance check and a short search for nearby space. The guided tour still uses aerial views. Starting another trip or jumping to another location cancels an existing fare. Amber chevrons point along it. Turn instructions and remaining distance appear at the top left. Choose **Fastest** for estimated driving time or **Shortest** for distance before selecting a destination. Estimates use road type, tagged speed limits and a penalty for starting backwards. The route ends at a nearby road. The route recalculates when you leave it.
+
+The road database contains 902,098 connected vertices and 1,777,821 directed edges. The compiler uses shared OSM node IDs, explicit one-way tags, default roundabout directions and motor access tags. It adds intermediate points along longer segments for snapping. A spatial grid handles nearest-node queries. Fastest mode uses directed A* lower bounds from eight precomputed anchors. Offline estimates omit turn restrictions, live traffic and closures. Walking uses the motor network. Use these routes only in the game.
+
+For the original 1,260 places, the [destination access report](Chennai-access.csv) gives the distance between each route endpoint and the pin. The median gap is 24 m. For 90% of entries the gap is within 76 m, while Thamaraipakkam has a gap of about 1.7 km. These are straight-line distances. A lake centre, for example, cannot be reached by road.
+
+## Coverage
+
+This is an exterior exploration prototype. The area is a geographic crop from 80.029 to 80.35 degrees east and 12.855 to 13.231 degrees north, about 35 by 42 km. This excludes some outer suburbs. The local projection uses 108,484 metres per longitude degree and 110,631 per latitude degree at Chennai. North is positive Z. The mapped centre of Tambaram is around 15.4 km inland. The suburb marker for Besant Nagar is around 530 m inland. Search for Karl Schmidt Memorial to visit the sand at Elliot’s Beach.
+
+- The 22,484 streamed world tiles include 376,435 mapped building polygons plus 65,804 generated frontage buildings tagged as type 4. Mapped shapes do not establish facade accuracy. Heights and road widths fall back to estimates where necessary. Shops, tree placement, vehicle movement and pedestrians are illustrative. The base terrain is flat. Junctions, bridge levels, water boundaries, kerbs and traffic collisions are simplified. Cars and pedestrians can overlap. Some blocks are sparse.
+- Six custom Blender landmarks cover Chennai Central’s front elevation, Chennai Lighthouse, Karl Schmidt Memorial, Ripon Building, San Thome Cathedral Basilica and the eastern gateway of Kapaleeshwarar Temple. They approximate appearance and proportions. The temple complex, interiors, sculptures, individual commercial premises and most heritage monuments still need detailed modelling.
+- The [coverage table](Chennai-coverage.csv) records all 712 input rows. 371 have position candidates, including name-only matches requiring review. 240 remain unresolved. The remaining 83 routes and 18 waterway records are not single locations. The original 1,260 directory entries also include independently mapped neighbourhoods, heritage features and stations. Multiple entries in the input can refer to the same object. A pin does not imply a custom building. Port and fishing harbour pins represent water-facing facilities. Their travel points use roads.
+- [Bus data](Chennai-buses.csv) identifies continuous mapped sections of MTC relations. The player simulates movement along those sections and along elevated metro alignments. Service dates, frequency, operating status and timetables are not simulated. The MTC boards update in simulation time using 27 route numbers on 265 connected sections. Destinations come from relation tags. Nearby areas use the closest mapped locality. Stops are inferred from bus stops along each line and may include stops for other routes. Sections restart at their beginning. The [official MTC live service](https://mtcbus.tn.gov.in/) is separate. There is no live GPS connection or bus boarding.
+
+## Flyovers and rail
+
+Search for a flyover by name, for example Kathipara Interchange Flyover or Anna Flyover. The guide includes 55 additional flyover and ramp names. The [bridge table](Chennai-bridges.csv) records the imported OSM ways. Road widths, ramps and vertical profiles use estimates. Supports avoid nearby mapped surface road and rail centrelines with width buffers. Ground road textures can remain under decks. Some merges and layered crossings still differ from reality. Train consists shuttle on continuous track sections. Metro cars use the mapped elevated alignments. Six-car suburban trains use a subset of through tracks at ground level. Some track sections may be used by other services in real life.
+
+## Passenger trips and collisions
+
+A stopped driver within 13 m of an available pedestrian can accept a local fare with **G**. The fare is in-game currency for this session. Incidents can deduct Rs 20. **X** cancels it. Collision handling uses short movement increments, oriented body bounds, vertical separation, mass-weighted impulses, braking, rotation and pedestrian reactions. NPCs can hesitate, avoid a moving car, crouch after contact and recover. Lane following and recovery are approximations and cars may clip or temporarily queue at tight junctions.
+
+## Geometry checks
+
+The compiler trims footprints around the corridors occupied by roads and railway tracks, reserves space for projecting facades and tests tree and lamp sites across tile borders. The audit reconstructs courtyards from roof triangles. The current binary passed checks on 442,239 building footprints, 544,756 road and rail segments and 578,653 planting and lamp sites. The check covers prepared footprints and bases. It excludes the separate Blender landmarks, moving objects, foliage, overhead structures and decorative projections. Some elevated metro columns are omitted where there is insufficient space. The clip and setback pass changes mapped shapes and can split a building into several pieces.
+
+[Photographic references and Blender models](Chennai-art.md) document the art pass. The compiler collects 1,627 named shop points. The renderer looks for nearby eligible storefronts within 13 m and estimates their orientation and trade. This does not verify current storefront occupancy. Nearby shops and upper floors use 24 shared 3D modules. Distant buildings simplify to their base geometry and shader windows. The six landmark miniatures are orthographic renders from the same Blender meshes. The map links each miniature to its geographic position.
+
+Up to 104 local vehicles follow directed roads. They slow behind nearby vehicles. Despawning, intersections and lane changes are simplified. The sedan is the driveable traffic model. The new taxi, SUV, hatchback, scooter and auto-rickshaw are ambient traffic.
+
+## Geography and architecture references
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The derived spatial database in Assets/StreamingAssets/Chennai is distributed under ODbL. [OpenStreetMap India](https://github.com/osm-in/osm-in.github.io) describes the underlying data source. The city was extracted from the [OSM France Tamil Nadu extract](https://download.openstreetmap.fr/extracts/asia/india/). No Mapbox credentials or online tile requests are needed for gameplay.
+
+Source identifiers starting with n, w and r refer to OSM nodes, ways and relations. Q identifiers refer to [Wikidata](https://www.wikidata.org/) items. Identifiers prefixed wp are English Wikipedia page IDs retrieved through [MediaWiki GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch). File identifiers refer to positions from chennai_all_zones.json. The directory uses geographic facts and names. Neither a string match nor a map entry independently verifies that a place is operational.
+
+Reference material included the [Directorate General of Lighthouses and Lightships](https://www.dgll.gov.in/DGLL-light-house-location/about-chennai/chennai-lighthouse), [Greater Chennai Corporation's Ripon Building description, page 66](https://chennaicorporation.gov.in/council/resolution/Council%20Resolution16.10.2021.pdf#page=66), [Santhome Church](https://santhomechurch.org/our-history.html), [Chennai district tourism](https://chennai.nic.in/tourist-place/marina/), [Chennai Central station](https://en.wikipedia.org/wiki/Chennai_Central_railway_station), [Schmidt Memorial reference](https://www.flickr.com/photos/balu/16523824731), and the [CMRL network map](https://ta.chennaimetrorail.org/wp-content/uploads/2024/06/Phase-1-With-Extension-Map-new.pdf). Shading, character rigs, cars and the [existing texture library](../VroomUnity/README.md) come from the local Vroom project.
+
+## Regeneration
+
+The checked-in runtime files allow offline play. Rebuilding from upstream data may produce different results. Run the following from the repository root with Python 3.14, Blender 5.2 and PowerShell 7 on Windows. Use a trusted local cache for the intermediate pickle file.
+
+```powershell
+python -m pip install osmium shapely numpy scipy mapbox_earcut Pillow requests
+New-Item -ItemType Directory -Force .local
+curl.exe -fL https://download.openstreetmap.fr/extracts/asia/india/tamil_nadu-latest.osm.pbf -o .local/tn.osm.pbf
+python tools/chennai/extract.py
+python tools/chennai/compile_map.py
+python tools/chennai/geosearch.py
+python tools/chennai/wikidata_places.py
+python tools/chennai/atlas.py
+python tools/chennai/clearance.py
+python tools/chennai/verges.py
+python tools/chennai/navigation.py
+python tools/chennai/route_index.py
+python tools/chennai/buses.py
+python tools/chennai/mobility.py
+./tools/chennai/signs.ps1
+& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --factory-startup --python-exit-code 1 -P art/chennai.py
+python tools/chennai/check.py
+python tools/chennai/check_clearance.py
+python tools/chennai/check_routes.py
+python tools/chennai/check_mobility.py
+```
+
+The Blender script regenerates art/Chennai.blend and Models.gz. Save manual changes separately. **Vroom → Build Chennai for Windows** builds the saved scene. **Vroom → Create Chennai scene** regenerates the scene from the local Port Meridian rig and replaces scene edits. Run `./tools/chennai/verify_player.ps1` to run the checks on the built player. For manual diagnostics, launch the visible Windows build with `-chennaiTest <absolute-output-folder> -logFile <absolute-log-path>`. It visits 11 destinations, captures the guide and a walking view, tests movement, vehicle entry and takeover, route selection and recalculation, then exits. Search the log for “check failed” and exceptions before accepting the run.

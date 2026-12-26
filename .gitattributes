@@ -1,6 +1,7 @@
 *.blend binary
 *.glb binary
 *.bytes binary
+*.bin binary
 *.hdr binary
 *.ttf binary
 *.gz binary

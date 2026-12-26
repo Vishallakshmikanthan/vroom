@@ -5,17 +5,17 @@ Coordinates in metres, Y up, +Z forward. A stores the surface kind for the URP s
 import bpy, numpy as np, struct, gzip, re
 from pathlib import Path
 root=Path(__file__).resolve().parent.parent
-target=root/'VroomUnity'/'SourceArt'
+target=globals().get('export_folder',root/'VroomUnity'/'SourceArt')
 target.mkdir(exist_ok=True)
 S=bpy.context.scene
-assert S.name.startswith('Vroom | Port Meridian')
+assert S.name.startswith(globals().get('scene_prefix','Vroom | Port Meridian'))
 def surface(m):
     if 'surface' in m:return m['surface']
     return {'Carmine':5,'Smoke':6,'Tail':7,'Beam':4,'BeaconBlue':8,'BeaconRed':9,'Obsidian':10,'Titanium':11,'Graphite':11}.get(m.name.split('.')[0],0)
 dg=bpy.context.evaluated_depsgraph_get()
 objs=[o for o in S.objects if o.type in ('MESH','FONT')]
 count=0
-with gzip.open(target/'Meridian.bin.gz','wb',compresslevel=3) as f:
+with gzip.open(target/globals().get('export_name','Meridian.bin.gz'),'wb',compresslevel=3) as f:
     def integer(n):f.write(struct.pack('<I',n))
     def string(s):
         b=s.encode();integer(len(b));f.write(b)
@@ -48,4 +48,3 @@ with gzip.open(target/'Meridian.bin.gz','wb',compresslevel=3) as f:
         f.write(triangles[:,[0,2,1]].tobytes())
         o.to_mesh_clear()
 print(len(objs),'meshes and',count,'vertices',target)
-

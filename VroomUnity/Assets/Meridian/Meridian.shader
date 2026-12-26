@@ -41,6 +41,7 @@ SubShader {
   sampler2D _Fir;
    sampler2D _Broadleaf;
   sampler2D _Daylight;
+  sampler2D _BaseMap;
   samplerCUBE _RoadProbe;
   float _Brake;
   float _Evening;
@@ -53,7 +54,7 @@ SubShader {
    o.p=TransformObjectToWorld(v.p);
    o.h=TransformWorldToHClip(o.p);
    o.n=TransformObjectToWorldNormal(v.n);
-   o.c=float4((abs(v.c.a*255-13)<.25||abs(v.c.a*255-19)<.25)?v.c.rgb:pow(abs(v.c.rgb),2.2),v.c.a*255);
+   o.c=float4((abs(v.c.a*255-13)<.25||abs(v.c.a*255-19)<.25||abs(v.c.a*255-22)<.25||abs(v.c.a*255-26)<.25)?v.c.rgb:pow(abs(v.c.rgb),2.2),v.c.a*255);
    return o;
   }
   float hash(float2 p) {
@@ -81,12 +82,93 @@ SubShader {
    float dist=distance(p,_WorldSpaceCameraPos);
    int kind=(int)round(i.c.a);
    float3 base=i.c.rgb,extra=0;
+   // The interior stage has its own warm practical lights and skylight.
+   if(p.y < -70 && _WorldSpaceCameraPos.y < -70){
+     float3 q=p+float3(0,85,0);
+     float3 light=float3(.35,.37,.44)*(.84+.24*N.y);
+     float3 glint=0;
+     [unroll] for(int j=0;j<6;j++){
+       float3 l=float3(j%2==0?-2.85:2.85,3.87,(j/2-1)*5.15)-q;
+       float3 tint=lerp(float3(1,.79,.61),float3(.62,.86,1),j%2==0?.12:.58);
+       float3 energy=tint*7/(3+dot(l,l));
+       light+=energy*(.18+.92*saturate(dot(N,normalize(l))));
+       glint+=energy*pow(saturate(dot(reflect(-V,N),normalize(l))),36.);
+     }
+     if(kind==20)base=_Paint.rgb;
+     float3 response=base*light*(.93+.09*noise(q.xz*48+q.y*23));
+     response+=glint*((kind==11||kind==6)?.78:.105);
+     if(kind==4)response+=base*3.4;
+     if(kind==6||kind==11)response+=float3(.21,.32,.44)*pow(1-saturate(dot(V,N)),2);
+     if(q.y<.06)response*=1-.41*exp(-dot(q.xz-float2(3.69,0),q.xz-float2(3.69,0))*3);
+     return half4(response,1);
+   }
    Light sun=GetMainLight(TransformWorldToShadowCoord(p));
    float vis=sun.shadowAttenuation;
    float gloss=0;
    float shine=50;
    float3 R=reflect(-V,N);
    float f=pow(1-saturate(dot(N,V)),4);
+   if(kind==29){
+      float slat=frac(p.y*13.);
+      base*=.62+.29*slat+.16*noise(p.xz*13+p.y);
+      base*=.58+.42*smoothstep(.08,.63,p.y);
+      gloss=.17;
+   }
+   if(kind==27){
+      float3 paving=tex2D(_Paving,p.xz*.24).rgb;
+      float3 dry=tex2D(_Stone,p.xz*.12).rgb;
+      float3 grass=tex2D(_Meadow,p.xz*.16).rgb;
+      float stain=noise(p.xz*.071)+noise(p.xz*.61)*.21;
+      base=lerp(paving*float3(.76,.66,.58),dry*float3(.85,.59,.37),smoothstep(.32,.8,stain));
+      base=lerp(base,grass*float3(.83,.81,.51),smoothstep(.72,1.01,stain));
+      base*=.65+.36*noise(p.xz*.235);
+   }
+   if(kind==24){
+      float2 uv=float2(dot(p.xz,float2(-N.z,N.x)),p.y)*float2(3.8,9.25);
+      uv.x+=.5*fmod(floor(uv.y),2.);
+      float2 joint=min(frac(uv),1-frac(uv));
+      float mortar=smoothstep(.0,.07,min(joint.x*2.,joint.y));
+      float tile=hash(floor(uv));
+      base=lerp(base*float3(1.18,2.1,2.1),base*(.8+.24*tile),mortar);
+      base*=.88+.18*noise(uv*.18)+.10*noise(uv*2.9);
+      base*=.64+.36*smoothstep(0.,1.4,p.y);
+   }
+   if(kind==25){
+      float breaker=frac(i.c.r*1.86+_Time.y*.17+.23*noise(p.xz*.37)+.032*sin(p.z*4));
+      float foam=1-smoothstep(.045,.39,breaker);
+      clip(foam*.67+noise(p.xz*2.62)*.71-.75);
+      base=float3(.82,.9,.86);
+   }
+   if(kind==21||kind==30){
+      // Render openings in facade space, including oblique streets.
+      float along=dot(p.xz,float2(N.z,-N.x));
+      float2 uv=float2(along*.31,p.y/3.35);
+      float2 pane=abs(frac(uv)-float2(.5,.53));
+      float2 id=floor(uv);
+      float w=hash(id);
+      float recess=step(pane.x,.319)*step(pane.y,.323)*step(.095,w);
+      if(kind==30)recess*=smoothstep(115.,139.,dist);
+      float frame=step(.281,max(pane.x,pane.y)) + step(pane.x,.014);
+      float shade=smoothstep(.02,.085,1-frac(uv.y));
+      float2 plaster=float2(along,p.y);
+      float3 render=tex2D(_Stone,plaster*.22).rgb;
+      base*=(.76+.23*shade)*(.51+1.33*render);
+      base*=.88+.15*noise(plaster*float2(4.,.34));
+      base*=.66+.34*smoothstep(0.,1.2,p.y);
+      float3 window=float3(.042,.066,.074)*(.5+w);
+      float blinds=step(.73,w)*step(.48,frac(uv.y))*(.17+.09*sin(p.y*43));
+      base=lerp(base,lerp(window+blinds,float3(.085,.081,.067),saturate(frame)),recess);
+      extra=recess*saturate(1-frame)*(reflection(R,p)*(.19+.42*f)*(.47+.53*vis)+
+          float3(.92,.52,.23)*step(.64,w)*_Evening);
+   }
+   if(kind==22){
+      base=tex2D(_BaseMap,float2(i.c.x,1-(round(i.c.z*255)+i.c.y)/12.)).rgb;
+      extra=base*(.23+.74*_Evening);
+   }
+   if(kind==23){
+      base*=.74+.26*noise(p.xz*87)+.17*noise(p.xz*3.);
+      N=normalize(N+float3(.11*noise(p.xz*37),0,.13*noise(p.xz*32)));
+   }
    if(kind==20){
       base=_Paint.rgb*(.93+.085*noise(p.xz*105+p.y*41));
       gloss=.14;shine=18;
@@ -131,7 +213,7 @@ SubShader {
       base*=.55+.44*tear+.41*noise(p.xz*3);
       extra=base*.31;
    }
-   if(kind==2){
+   if(kind==2||kind==26){
      float2 uv=p.xz*.149;
      float3 tar=tex2D(_Asphalt,uv).rgb;
      float2 bump=tex2D(_AsphaltSurface,uv).rg-.5;
@@ -166,6 +248,20 @@ SubShader {
         occlusion=min(occlusion,.21+.79*smoothstep(.01,.89,d));
      }
      base*=occlusion;extra*=occlusion;gloss*=occlusion;
+     if(kind==26){
+       float width=i.c.g*25.5;
+       float offset=abs(i.c.r-.5)*width;
+       float sideDist=width*.5-offset;
+       float rut=abs(abs(offset-.23*width)-.76);
+       float track=1.-smoothstep(.035,.37,rut+.08*(fine-.5));
+       float dust=1.-smoothstep(.02,1.18,sideDist+.21*(fine-.5));
+       float grain=lerp(noise(p.xz*44.),.48,smoothstep(5.,18.,dist));
+       base+=float3(.046,.049,.054)*(.81+.21*patches+.22*grain);
+       base*=1.-.18*track;
+       base+=float3(.065,.046,.029)*dust*(.19+grain+.42*fine);
+       gloss+=.09*track;
+       extra+=float3(.041,.045,.053)*f*film*(1.-dust);
+     }
    }
    if(kind==13||kind==19){
      float4 branch=kind==13?tex2D(_Fir,i.c.xy):tex2D(_Broadleaf,i.c.xy);

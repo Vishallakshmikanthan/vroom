@@ -3,12 +3,12 @@ using UnityEngine;
 // Standalone build integration checks, started only with the -vroomTest switch.
 public sealed partial class Drive {
     System.Collections.IEnumerator StreetReview(){
-        var wait=new WaitForSecondsRealtime(1.25f);
+        var wait=new WaitForSecondsRealtime(.5f);
         void Check(bool ok,string name){
             if(!ok)Debug.LogError("SUNPIER failed "+name);
             else Debug.Log("SUNPIER pass "+name);
         }
-        void Capture(string name)=>ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(test,name+".png"));
+        void Capture(string name)=>CaptureFrame(System.IO.Path.Combine(test,name+".png"));
         var initial=car;
         Check(free&&!walking&&!done,"start in free roam");
         Door();yield return wait;Capture("ExitCar");

@@ -10,12 +10,16 @@ public sealed partial class Drive {
     readonly List<Walker> people=new();
     readonly List<Walker> leaving=new();
     static readonly string[] jackets={"235A8D","B5462C","B59257","2B333D","31716E","AF5A72","796597","375368","8F4136"};
-    sealed class Walker {
+    internal sealed class Walker {
         public readonly Transform root;
         readonly Transform hips,chest,head;
         readonly Transform[] arms=new Transform[2],hands=new Transform[2],thighs=new Transform[2],knees=new Transform[2],feet=new Transform[2];
         readonly Vector3 hipBase;
         public float phase,age;
+        public float reaction,downTime,punch,windup,reload,guard;
+        public bool angry,aiming;
+        public Transform RightHand=>hands[1];
+        public Vector2 streetPos;
         public Vector3 path;
         public Vector2 delta;
         public Walker(Transform rig,string color,float scale=1){
@@ -57,6 +61,33 @@ public sealed partial class Drive {
                 arms[j].localRotation=Quaternion.Euler(4+amount*(c*(26+run*23)+run*13),0,side*(1.5f+run*7+air*38));
                 hands[j].localRotation=Quaternion.Euler(-2-amount*(12+run*40+10*c),side*3,0);
             }
+            if(punch>0||windup>0){
+                float extend=punch>0?Sin(Clamp01(punch/.34f)*PI):0;
+                arms[1].localRotation=Quaternion.Euler(-41-46*extend,0,13-12*extend);
+                hands[1].localRotation=Quaternion.Euler(-79+78*extend,0,-10);
+                arms[0].localRotation=Quaternion.Euler(-43,0,-8);
+                hands[0].localRotation=Quaternion.Euler(-91,0,8);
+                chest.localRotation=Quaternion.Euler(5+15*extend,26-54*extend,0);
+            }
+            if(guard>0)chest.localRotation=Quaternion.Euler(29,8,22);
+            if(aiming&&guard<=0){
+                chest.localRotation=Quaternion.Euler(2,-12,0);
+                arms[1].localRotation=Quaternion.Euler(-75,8,0);
+                hands[1].localRotation=Quaternion.Euler(-16,0,0);
+                arms[0].localRotation=Quaternion.Euler(-56,23,0);
+                hands[0].localRotation=Quaternion.Euler(-43,12,0);
+            }
+            if(downTime>0)Flinch(downTime);
+        }
+        public void Flinch(float remaining){
+            float crouch=Clamp01(remaining*3);
+            hips.localPosition=hipBase-Vector3.up*(.42f*crouch);
+            chest.localRotation=Quaternion.Euler(59*crouch,0,11);
+            for(int i=0;i<2;i++){
+                thighs[i].localRotation=Quaternion.Euler(-64*crouch,0,i==0?-9:9);
+                knees[i].localRotation=Quaternion.Euler(108*crouch,0,0);
+                hands[i].localRotation=Quaternion.Euler(-97*crouch,0,0);
+            }
         }
     }
     readonly Dictionary<(Mesh,int),Mesh> outfits=new();
@@ -92,7 +123,7 @@ public sealed partial class Drive {
         var root=Instantiate(rider);
         root.name="Local "+i;
         foreach(var piece in root.GetComponentsInChildren<MeshFilter>(true))
-            piece.sharedMesh=Outfit(piece.sharedMesh,i%4,piece.name);
+            piece.sharedMesh=Outfit(piece.name=="Actor_Head"&&i%3!=0?detail["Actor_HeadLocal"]:piece.sharedMesh,i%4,piece.name);
         var w=new Walker(root,jackets[i%jackets.Length],.9f+(i%7)*.023f){phase=i*1.8f};
         root.localScale=Vector3.Scale(root.localScale,new Vector3(.88f+.08f*(i%5),1,.93f+.06f*(i%4)));
         return w;
@@ -125,6 +156,7 @@ public sealed partial class Drive {
             if(!free||Math.Abs(a-x)>91||Math.Abs(b-z)>91){
                 w.root.gameObject.SetActive(false);continue;
             }
+            if(StreetReaction(w,new Vector2(a,b),dt))continue;
             float pace=1.4f;
             if(Math.Abs(a-x)<2.9&&Math.Abs(b-z)<2.6){b+=b<z?-1.4f:1.4f;pace=2.4f;}
             w.Pose(land.Local(a,Ground(a,b),b),right?90:-90,pace,dt);
