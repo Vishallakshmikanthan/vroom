@@ -101,6 +101,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
         int photos=Array.IndexOf(args,"-chennaiLandmarks");
         if(photos>=0 && photos+1<args.Length)StartCoroutine(LandmarkReview(args[photos+1]));
+        int areas=Array.IndexOf(args,"-chennaiDistricts");
+        if(areas>=0 && areas+1<args.Length)StartCoroutine(LandmarkReview(args[areas+1],true));
     }
     void OnDestroy(){source?.Dispose();verge?.Dispose();districts?.Dispose();Destroy(landCover);Cursor.lockState=CursorLockMode.None;}
     sealed class Fleet {
@@ -301,28 +303,46 @@ public sealed partial class Chennai : MonoBehaviour {
         Shader.SetGlobalVectorArray("_Contact",contacts);
     }
     // Render the same tour camera even when the player has no visible window.
-    IEnumerator LandmarkReview(string path){
+    IEnumerator LandmarkReview(string path,bool neighbourhoods=false){
         review=true;tour=false;hidden=true;SetCursor();Directory.CreateDirectory(path);
         var targetTexture=new RenderTexture(1280,720,24);
         var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
         cam.targetTexture=targetTexture;
-        foreach(int id in tourStops){
-            Arrive(id);
-            var place=spots[id];
-            if(mode!=Mode.Fly || models[place.model].vertexCount<100)throw new InvalidDataException(place.model);
-            yield return null;
+        void Capture(string name){
             cam.Render();
             var previous=RenderTexture.active;
             RenderTexture.active=targetTexture;
             image.ReadPixels(new Rect(0,0,1280,720),0,0);
             RenderTexture.active=previous;
-            File.WriteAllBytes(Path.Combine(path,place.model+".png"),image.EncodeToPNG());
-            Debug.Log("CHENNAI landmark "+place.model);
+            File.WriteAllBytes(Path.Combine(path,name+".png"),image.EncodeToPNG());
+            Debug.Log("CHENNAI view "+name);
+        }
+        if(neighbourhoods){
+            foreach(var (name,x,z,angle) in new[]{
+                ("Mylapore",7360,3720,94),("George Town",8922,10188,118),
+                ("Anna Nagar",796,9763,66),("Triplicane",8144,6685,103),
+                ("Guindy",1368,959,18),("Adyar",6268,714,334),
+                ("Velachery",2116,-3582,347),("Perambur",4558,12471,123),
+                ("Tambaram",-9215,-8349,54),("Chromepet",-6382,-5289,19),
+                ("Nungambakkam",4392,6866,125),("Thiruvanmiyur",6989,-1560,284)
+            }){
+                mode=Mode.Fly;player=V(x,z,112);yaw=angle;pitch=32;
+                Stream(player,true);CameraPose();
+                yield return null;
+                Capture(name);
+                yield return null;
+            }
+        }else foreach(int id in tourStops){
+            Arrive(id);
+            var place=spots[id];
+            if(mode!=Mode.Fly || models[place.model].vertexCount<100)throw new InvalidDataException(place.model);
+            yield return null;
+            Capture(place.model);
             yield return null;
         }
         cam.targetTexture=null;
         Destroy(image);Destroy(targetTexture);
-        Debug.Log("CHENNAI LANDMARKS COMPLETE");Application.Quit();
+        Debug.Log(neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
     IEnumerator Tour(string path){
         void Verify(bool ok,[System.Runtime.CompilerServices.CallerLineNumber]int line=0){if(!ok)Debug.LogError("CHENNAI check failed at "+line);}
