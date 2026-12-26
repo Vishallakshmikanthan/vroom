@@ -14,6 +14,20 @@ public sealed partial class Chennai {
     static readonly int[] palette={0xe1d1a6,0xc3d6cf,0xffebca,0xd6a692,0xead2bd,0xc2c7c6,0xebdfca,0xf1dba3,0xaacacf,0xc4c69d};
     const int Step=256;
     BinaryReader source;
+    // Sorted world record offsets and heights in decimetres.
+    int[] heightRecords;
+    ushort[] roofHeights;
+    void ReadHeights(){
+        using var r=new BinaryReader(File.OpenRead(FileAt("Heights.bin")));
+        if(r.ReadUInt32()!=0x31305448 || r.ReadUInt32()!=source.BaseStream.Length)
+            throw new InvalidDataException("Rebuild Heights.bin for this World.bin");
+        int n=r.ReadInt32();
+        heightRecords=new int[n];roofHeights=new ushort[n];
+        for(int i=0;i<n;i++){
+            heightRecords[i]=r.ReadInt32();
+            roofHeights[i]=r.ReadUInt16();
+        }
+    }
     float west,south,east,north;
     readonly Dictionary<Vector2Int,(long start,long end)> index=new();
     readonly Dictionary<Vector2Int,GameObject> live=new();
@@ -406,7 +420,11 @@ public sealed partial class Chennai {
             }
             if(kind>=10){Route(kind,h,paths);continue;}
             int exterior=n;
-            if(kind<5){exterior=f.ReadUInt16();Structure(kind,h,exterior,record);size--;}
+            if(kind<5){
+                int sample=Array.BinarySearch(heightRecords,record);
+                if(sample>=0)h=roofHeights[sample]*.1f;
+                exterior=f.ReadUInt16();Structure(kind,h,exterior,record);size--;
+            }
             // Only courtyard roofs have inner boundary edges.
             var inner=exterior<n ? new HashSet<(int,int)>() : null;
             void Edge(int a,int b){
@@ -444,6 +462,7 @@ public sealed partial class Chennai {
     void OpenWorld(){
         OpenVerges();
         source=new BinaryReader(File.OpenRead(FileAt("World.bin")));
+        ReadHeights();
         var r=source;
         west=r.ReadSingle();south=r.ReadSingle();east=r.ReadSingle();north=r.ReadSingle();
         int count=r.ReadInt32();

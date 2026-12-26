@@ -58,6 +58,8 @@ Up to 104 local vehicles follow directed roads. They slow behind nearby vehicles
 
 ## Geography and architecture references
 
+The 2023 [Google Open Buildings 2.5D Temporal dataset](https://sites.research.google/gr/open-buildings/temporal/) supplies estimated heights from Sentinel-2. The game uses the ODbL option. For each eligible mapped part, the compiler takes the strongest interior presence sample on the 4 m grid from up to nine points. It requires at least 60 percent presence and 3 m height. It preserves explicitly tagged buildings and the separate landmark meshes. A strong detection can still have an inaccurate height, especially along shared roofs.
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The derived spatial database in Assets/StreamingAssets/Chennai is distributed under ODbL. [OpenStreetMap India](https://github.com/osm-in/osm-in.github.io) describes the underlying data source. The city was extracted from the [OSM France Tamil Nadu extract](https://download.openstreetmap.fr/extracts/asia/india/). No Mapbox credentials or online tile requests are needed for gameplay.
 
 Source identifiers starting with n, w and r refer to OSM nodes, ways and relations. Q identifiers refer to [Wikidata](https://www.wikidata.org/) items. Identifiers prefixed wp are English Wikipedia page IDs retrieved through [MediaWiki GeoSearch](https://www.mediawiki.org/wiki/API:Geosearch). File identifiers refer to positions from chennai_all_zones.json. The directory uses geographic facts and names. Neither a string match nor a map entry independently verifies that a place is operational.
