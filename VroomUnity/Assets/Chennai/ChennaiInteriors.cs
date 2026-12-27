@@ -183,7 +183,7 @@ public sealed partial class Chennai {
             BoardAt(0,-8,4.15f,10,"Departures     /     Check-in     /     Gates   >");
         }else if(e.use==Space.Shop || e.use==Space.Library){
             int count=small?10:16;
-            for(float x=-w+2;x<w-2;x+=small?3:5)Shelves(x,2.45f,count);
+            for(float x=-w+2;x<w-3-count*.135f;x+=small?3:5)Shelves(x,2.45f,count);
             Block(-1.75f,-.67f,0,2.86f,.8f,1.04f,oak,true);
             Block(-1.75f,-.67f,1.04f,2.94f,.88f,.08f,tile);
             if(small){
