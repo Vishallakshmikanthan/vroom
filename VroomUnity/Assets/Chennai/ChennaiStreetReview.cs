@@ -65,9 +65,23 @@ public sealed partial class Chennai {
         }
         foreach(int id in new[]{218,5,7,212,9,13}){
             var p=spots[id].Road;var fwd=Forward(spots[id].angle);
+            if(id==218){
+                View(V(4220,4497,1.72f),V(4234,4499,2.67f));
+                yield return null;capture("Plaza");
+            }
             View(p+U*1.75f,p+fwd*17+U*2.3f);
             for(int j=0;j<8;j++)Transit(.05f);
             yield return null;capture("Street"+id);
+            if(id==218||id==5){
+                int shots=0;
+                foreach(var list in facades.Values)foreach(var bay in list){
+                    if(shots>=2||!bay.retail||(bay.center-p).sqrMagnitude>135*135)continue;
+                    var eye=bay.center+bay.normal*6.1f+U*.38f+Vector3.Cross(U,bay.normal)*1.11f;
+                    if(Physics.Linecast(eye,bay.center+bay.normal*.34f)||Physics.CheckSphere(eye,.65f))continue;
+                    cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(bay.center+U*.65f-eye));
+                    yield return null;capture("Shop"+id+"-"+shots++);
+                }
+            }
         }
         var lot=V(9112,6027,.04f);
         View(lot+V(0,10,2.18f),lot+U*.8f);
