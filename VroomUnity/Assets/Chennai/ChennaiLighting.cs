@@ -65,7 +65,7 @@ public sealed partial class Chennai {
         sun.transform.rotation=Quaternion.Euler(elevation,azimuth,0);
         var warm=Color.Lerp(daylightColor,new Color(1,.61f,.36f),dusk);
         sun.color=Color.Lerp(warm,new Color(.59f,.73f,1),night);
-        sun.intensity=Lerp(Lerp(daylightIntensity,.23f,dusk),.17f,night);
+        sun.intensity=Lerp(Lerp(daylightIntensity,.23f,dusk),.17f,night)*(1-.72f*cloud);
         Shader.SetGlobalFloat(EveningId,dusk);
         Shader.SetGlobalVector(SkyId,new Vector4(night,4*dusk*(1-dusk),0,0));
     }

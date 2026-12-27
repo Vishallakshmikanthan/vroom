@@ -63,6 +63,7 @@ public sealed partial class Chennai : MonoBehaviour {
     }
     void Start(){
         SetupLighting();
+        SetupWeather();
         Application.targetFrameRate=90;Application.runInBackground=true;
         cityMaterial=new Material(cityMaterial);
         cityMaterial.SetTexture("_BaseMap",signs);
@@ -118,6 +119,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
     void OnDestroy(){
+        RestoreWeather();
         RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
         source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();
@@ -225,6 +227,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         if(kb==null)return;
+        AdvanceWeather(Time.deltaTime);
         AdvanceLighting(Time.deltaTime);
         if(room){InteriorInput(kb,mouse);return;}
         if(!map && mode==Mode.Walk && kb.eKey.wasPressedThisFrame){
@@ -256,6 +259,7 @@ public sealed partial class Chennai : MonoBehaviour {
             (mouse!=null&&mouse.leftButton.wasPressedThisFrame))){tour=false;SetCursor();}
         if(kb.mKey.wasPressedThisFrame||kb.escapeKey.wasPressedThisFrame){OpenGuide();return;}
         if(kb.hKey.wasPressedThisFrame)hidden=!hidden;
+        if(kb.jKey.wasPressedThisFrame)ChangeWeather();
         if(kb.lKey.wasPressedThisFrame)SwitchLight();
         else if(kb.kKey.wasPressedThisFrame)cycling=!cycling;
         if(kb.rKey.wasPressedThisFrame){
