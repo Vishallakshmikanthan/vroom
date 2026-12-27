@@ -24,13 +24,15 @@ def get(i):
 
 
 # Consume ranges in order. Reaching gzip EOF verifies the decompressed CRC.
-with ThreadPoolExecutor(8) as pool, (cache/'3a5.csv.gz').open('wb') as f:
-    for i, part in enumerate(pool.map(get,range(0,length,step))):
-        f.write(part.read_bytes())
-        if i%20==0:
-            print(i*step, 'of', length)
+archive = cache/'3a5.csv.gz'
+if not archive.exists() or archive.stat().st_size != length:
+    with ThreadPoolExecutor(8) as pool, archive.open('wb') as f:
+        for i, part in enumerate(pool.map(get,range(0,length,step))):
+            f.write(part.read_bytes())
+            if i%20==0:
+                print(i*step, 'of', length)
 out = cache/'chennai.csv'
-with gzip.open(cache/'3a5.csv.gz') as data, out.with_suffix('.tmp').open('wb') as dest:
+with gzip.open(archive) as data, out.with_suffix('.tmp').open('wb') as dest:
     dest.write(next(data))
     count = 0
     for line in data:
@@ -41,4 +43,6 @@ with gzip.open(cache/'3a5.csv.gz') as data, out.with_suffix('.tmp').open('wb') a
                 dest.write(line)
     print('Chennai detections',count)
 out.with_suffix('.tmp').replace(out)
+for i in range(0,length,step):
+    (cache / f'{i:010d}.gzpart').unlink(missing_ok=True)
 
