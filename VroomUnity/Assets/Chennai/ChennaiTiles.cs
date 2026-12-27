@@ -282,7 +282,7 @@ public sealed partial class Chennai {
         float run=0;
         for(int j=1;j<poly.Count;j++){
             Vector3 a=poly[j-1],b=poly[j],d=(b-a).normalized,r=Vector3.Cross(U,d);
-            float len=(b-a).magnitude;
+            float len=(b-a).magnitude,unpainted=0;
             if(len<.04f)continue;
             if(kind==14){
                 a+=U*10;b+=U*10;
@@ -309,9 +309,15 @@ public sealed partial class Chennai {
                 float pad=Min(w*.4f,len*.32f);
                 Strip(a-d*pad+U*level,b+d*pad+U*level,offset,kind==10?C(0xd2c3b0,14):C(0,26));
                 if(kind>10){
-                    // Supply local transverse road coordinates to the asphalt shader.
                     byte width=(byte)Clamp(RoundToInt(w*10),0,255);
                     for(int k=0;k<4;k++)colors[pos.Count-4+k]=new((byte)(k<2?0:255),width,0,26);
+                    float cutA=Approach(a,d,w,len),cutB=Approach(b,-d,w,len);
+                    a+=d*cutA;b-=d*cutB;
+                    len-=cutA+cutB;
+                    run+=cutA;
+                    if(len<=.08f){run+=cutB+len;continue;}
+                    // Advance the dash phase by the unpainted end as well.
+                    unpainted=cutB;
                 }
                 if(kind>=12){
                     for(int s=-1;s<=1;s+=2){
@@ -325,7 +331,7 @@ public sealed partial class Chennai {
 
                 }
             }
-            run+=len;
+            run+=len+unpainted;
         }
         if(kind>=12 && kind<=13 && run>24 && !DeckCentre((poly[0]+poly[1])*.5f,(poly[1]-poly[0]).normalized)){
             var path=poly.ToArray();
@@ -365,6 +371,7 @@ public sealed partial class Chennai {
                 continue;
             }
             var span=(b-a)*.5f;var mid=(b+a)*.5f;
+            if(junctions.TryGetValue(NodeKey(mid),out var junction) && junction.arms>2)continue;
             var right=Vector3.Cross(U,span.normalized);
             Box(mid-U*.055f,right*.43f,span,.19f,C(0xa89c8b,14));
             // Modular kerbstones with recessed joints.
@@ -388,7 +395,7 @@ public sealed partial class Chennai {
         if(!index.TryGetValue(key,out var slot)&&!vergeIndex.ContainsKey(key)&&!deckTiles.ContainsKey(key)&&!districtTiles.ContainsKey(key))return;
         sector=new GameObject("Chennai "+key).transform;live[key]=sector.gameObject;
         buildingBays=facades[key]=new();
-        assigned.Clear();lastShop=-1;
+        assigned.Clear();surfaced.Clear();lastShop=-1;
         rand=new System.Random(key.x*34591+key.y);
         var paths=lanes[key]=new();
         pos.Clear();colors.Clear();tris.Clear();walls.Clear();
@@ -461,6 +468,7 @@ public sealed partial class Chennai {
         }
     }
     void OpenWorld(){
+        ReadJunctions();
         OpenVerges();
         source=new BinaryReader(File.OpenRead(FileAt("World.bin")));
         ReadHeights();
