@@ -4,6 +4,18 @@ Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Ta
 
 ![The red clock tower and station frontage of MGR Chennai Central at 17:30](docs/chennai-central-sunset.png)
 
+## Rain on Chennai streets
+
+Chennai starts clear. After 45 seconds outdoors, clouds roll in for the first shower. Press **J** to switch from **Auto weather** to **Rain**, **Clear** and back to **Auto**. The forecast runs even when you pause the daylight clock.
+
+| Tambaram · dry | Tambaram · heavy rain |
+| --- | --- |
+| ![Morning drive beside the elevated tracks before the rain](docs/chennai-tambaram-dry.png) | ![The same stretch of road reflecting a grey sky during a shower](docs/chennai-tambaram-rain.png) |
+| **Chennai Central · morning shower** | **Pondy Bazaar · night drive** |
+| ![Rain and mist in front of Chennai Central station](docs/chennai-central-rain.png) | ![Headlights and red tail lights on wet asphalt between the shops in T. Nagar](docs/chennai-pondy-bazaar-rain.png) |
+
+Switch to **Clear** to watch puddles recede. A soaked road takes about a minute to dry. [Weather controls and timing](docs/Chennai.md#rain-and-wet-roads)
+
 ## Drive from morning into night
 
 Press **K** to start the clock. A full day takes 12 minutes. Press **K** again to hold the light or **L** to jump between morning and evening. For a night drive, press **L** at startup, then **K**. Watch the windows light up as you pass under the tracks in Tambaram.
@@ -14,7 +26,7 @@ Press **K** to start the clock. A full day takes 12 minutes. Press **K** again t
 | **Kapaleeshwarar Temple · 19:00** | **Tambaram · 22:00** |
 | ![The temple gateway against the sunset over Mylapore](docs/chennai-mylapore-dusk.png) | ![The same Tambaram road at night with lit windows and reflections](docs/chennai-tambaram-night.png) |
 
-All five screenshots come from the Chennai Windows player at 1280 × 720 with the HUD hidden.
+These screenshots come from the Chennai Windows player at 1280 × 720 with the HUD hidden.
 
 ## Play Chennai from source
 
