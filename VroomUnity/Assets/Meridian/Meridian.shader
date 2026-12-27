@@ -32,6 +32,7 @@ SubShader {
   CBUFFER_START(UnityPerMaterial)
   float4 _Paint;
   float _ChennaiClarity;
+  float4 _ChennaiWake, _ChennaiHeading;
   CBUFFER_END
   sampler2D _Asphalt;
   sampler2D _AsphaltSurface;
@@ -293,9 +294,21 @@ SubShader {
      if(kind==18)base*=float3(.48,.92,.44);
    }
    if(kind==3){
-     float ripple=noise(p.xz*float2(.46,2)+float2(.12,.32)*_Time.y);
-     N=normalize(N+float3(.1*sin(p.x*3+ripple*6),0,(ripple-.5)*.26));
-     extra=reflection(reflect(-V,N),p)*(.14+.57*f);
+     float t=_Time.y;
+     float swell=sin(dot(p.xz,float2(.76,.24))-1.28*t)+.65*sin(dot(p.xz,float2(-.39,1.37))+.95*t);
+     float ripple=noise(p.xz*float2(.63,2.35)+float2(.12,.38)*t+swell*.19);
+     float2 q=p.xz-_ChennaiWake.xy;
+     float astern=-dot(q,_ChennaiHeading.xy)*_ChennaiHeading.z;
+     float crosswake=abs(dot(q,_ChennaiHeading.yx*float2(-1,1)));
+     float wake=exp(-abs(crosswake-1.05-max(0,astern)*.39)*3.7)*smoothstep(-2.,0.,astern)*(1-smoothstep(1.,14.,astern));
+     float ring=abs(length(q)-2.25-.27*sin(4*t));
+     float foam=saturate(wake+exp(-ring*4.))*_ChennaiWake.z;
+     N=normalize(float3(swell*.085+.043*sin(p.x*4+t),1.,(ripple-.5)*.33+foam*.24));
+     float3 ray=reflect(-V,N);
+     float fresnel=pow(1-saturate(dot(V,N)),4.);
+     base*=.64+.23*noise(p.xz*.027)+.26*ripple;
+     extra=lerp(reflection(ray,p),texCUBElod(_RoadProbe,float4(ray,2)).rgb,.37*_ChennaiClarity)*(.21+.66*fresnel);
+     extra+=foam*(.45+.7*ripple);
      gloss=1.9;shine=128;
    }
    if(kind==4)extra=base*(2.35+_Evening*5);

@@ -7,7 +7,7 @@ public sealed partial class Chennai {
     float crashYaw,impactTimer;
     int passenger=-1,drop=-1,earned,price;
     bool SafePlace(Vector3 p){
-        return !AtSea(p)&&!Physics.CheckBox(p+U*.93f,V(.98f,2.22f,.75f),Quaternion.Euler(0,yaw,0))
+        return !AtSea(p)&&Depth(p)<.1f&&!Physics.CheckBox(p+U*.93f,V(.98f,2.22f,.75f),Quaternion.Euler(0,yaw,0))
              && !parked.Exists(t=>owned.Contains(t)&&(t.position-p).sqrMagnitude<24)
              && !buses.Exists(b=>(b.body.position-p).sqrMagnitude<65);
     }

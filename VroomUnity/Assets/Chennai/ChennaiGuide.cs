@@ -201,7 +201,7 @@ public sealed partial class Chennai {
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);
         float w=Screen.width/scale,h=Screen.height/scale;
         if(!map){
-            GuideArrows(scale);DriverHUD(w,h);TransitHUD(w,h);PassengerHUD(w,h);
+            GuideArrows(scale);DriverHUD(w,h);TransitHUD(w,h);PassengerHUD(w,h);WaterHUD(w,h);
             string name=spots[target].name;
             float d=Vector3.Distance(player,spots[target].Pin);
             Panel(new Rect(26,25,340,84),dark);Panel(new Rect(26,25,4,84),mint);

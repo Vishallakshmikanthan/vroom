@@ -73,7 +73,7 @@ public sealed partial class Chennai : MonoBehaviour {
         activePipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
         if(activePipeline)originalShadowRange=activePipeline.shadowDistance;
         network=new Network();
-        LoadModels();OpenWorld();ReadStreets();
+        LoadModels();OpenWorld();ReadStreets();OpenWater();
         var guide=JsonUtility.FromJson<Guide>(File.ReadAllText(FileAt("Places.json")));
         if(guide.worldBytes!=source.BaseStream.Length)throw new InvalidDataException("Run architecture.py after rebuilding the city tiles.");
         replaced=new HashSet<int>(guide.replaced);
@@ -112,7 +112,7 @@ public sealed partial class Chennai : MonoBehaviour {
     }
     void OnDestroy(){
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
-        source?.Dispose();verge?.Dispose();districts?.Dispose();
+        source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();
         Destroy(landCover);Cursor.lockState=CursorLockMode.None;
     }
     sealed class Fleet {
@@ -158,6 +158,7 @@ public sealed partial class Chennai : MonoBehaviour {
         player.y=DeckHeight(player,Forward(yaw),true);
         Stream(player,true);Physics.SyncTransforms();
         if(direct)SafeArrival();
+        ResetWater();
         PopulateParking();
         if(!direct && s.model.Length>0){
             car.SetPositionAndRotation(player+U*.035f,Quaternion.Euler(0,yaw,0));
@@ -191,7 +192,7 @@ public sealed partial class Chennai : MonoBehaviour {
             float m=mode==Mode.Walk?.25f:.81f;
             foreach(var t in parked)if(Touches(t,next,m)&& (next-t.position).sqrMagnitude<(player-t.position).sqrMagnitude){velocity=0;return;}
         }
-        if(mode!=Mode.Fly && AtSea(player+delta)){velocity=0;return;}
+        if(mode==Mode.Walk && Depth(player+delta)>.54f)return;
         if(mode!=Mode.Fly && Physics.SphereCast(player+U*.91f,mode==Mode.Walk?.31f:.83f,delta.normalized,out var hit,delta.magnitude+(mode==Mode.Drive?1.24f:.04f))){
             if(mode==Mode.Drive && Abs(velocity)>2){
                 var normal=Flat(hit.normal).normalized;
@@ -240,11 +241,14 @@ public sealed partial class Chennai : MonoBehaviour {
         if(kb.lKey.wasPressedThisFrame){
             evening=evening==0?1:0;Shader.SetGlobalFloat("_Evening",evening);sun.intensity=evening==0?2.48f:.23f;
         }
-        if(kb.rKey.wasPressedThisFrame){if(routing)Directions(target);else Arrive(target);}
+        if(kb.rKey.wasPressedThisFrame){
+            if(mode==Mode.Drive && (waterDepth>.05f||stranded)){RecoverVehicle();return;}
+            if(routing)Directions(target);else Arrive(target);
+        }
         if(kb.xKey.wasPressedThisFrame){routing=false;EndFare(false);}
         if(kb.gKey.wasPressedThisFrame)OfferRide();
-        VehicleInput(kb,Min(.066f,Time.deltaTime));
-        if(kb.cKey.wasPressedThisFrame){
+        if(!stranded && waterDepth<.48f)VehicleInput(kb,Min(.066f,Time.deltaTime));
+        if(kb.cKey.wasPressedThisFrame && !stranded && waterDepth<.48f){
             if(mode==Mode.Fly)ReturnCar();
             else{player=cam.transform.position;mode=Mode.Fly;pitch=8;velocity=0;SetCursor();}
         }
@@ -261,7 +265,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(mode==Mode.Drive){
             if(mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
             steer=MoveTowards(steer,side,dt*4.6f);
-            velocity=Clamp(velocity+f*dt*(f*velocity<0?23:10),-12,54);
+            velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:10),-12,54);
+            WetDrive(dt);
             velocity=MoveTowards(velocity,0,dt*(kb.spaceKey.isPressed?26:(f==0?2:.45f)+velocity*velocity*.0025f));
             yaw+=Mathf.Sign(velocity)*steer*Min(Abs(velocity)*11,105-Abs(velocity)*.67f)*dt;
             yaw+=crashYaw*dt;crashYaw*=Exp(-4*dt);
@@ -295,7 +300,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(mode==Mode.Drive){
             var heading=Forward(yaw);
             float grade=DeckHeight(player+heading,heading)-DeckHeight(player-heading,heading);
-            car.SetPositionAndRotation(player+U*.035f,Quaternion.LookRotation(heading+U*Clamp(grade*.5f,-.075f,.075f)));
+            float nose=Min(1.45f,submersion)*.19f;
+            car.SetPositionAndRotation(player+U*(.035f-submersion),Quaternion.LookRotation(heading+U*(Clamp(grade*.5f,-.075f,.075f)-nose)));
             foreach(Transform wheel in car)wheel.localRotation=Quaternion.Euler(0,wheel.localPosition.z>0?steer*26:0,0)*Quaternion.Euler(roll,0,0);
             Vector3 pivot=player+U*1.36f;
             Vector3 dir=-Forward(yaw+orbit)*7.1f+U*1.6f;
