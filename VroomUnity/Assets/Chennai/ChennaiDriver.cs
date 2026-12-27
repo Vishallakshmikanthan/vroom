@@ -46,7 +46,7 @@ public sealed partial class Chennai {
         foreach(float s in new[]{1.68f,-1.68f,2.14f,-2.14f}){
             Vector3 next=car.position+car.right*s;next.y=player.y;
             if(Physics.CheckCapsule(next+U*.38f,next+U*1.48f,.35f)||
-                Physics.Linecast(car.position+U,next+U)||AtSea(next)||parked.Exists(t=>Touches(t,next,.35f)))continue;
+                Physics.Linecast(car.position+U,next+U)||AtSea(next)||Depth(next)>.54f||parked.Exists(t=>Touches(t,next,.35f)))continue;
             player=next;mode=Mode.Walk;walkYaw=yaw=car.eulerAngles.y;pitch=12;pace=velocity=0;
             hint="";hold=0;candidate=null;SetCursor();CameraPose();return true;
         }
@@ -86,6 +86,9 @@ public sealed partial class Chennai {
             parked.Remove(t);parked.Add(car);
             foreach(var child in car.GetComponentsInChildren<Transform>())child.gameObject.layer=0;
             car=t;owned.Add(t);
+            submersion=0;
+            player=t.position-U*.035f;
+            ResetWater();
             foreach(var child in car.GetComponentsInChildren<Transform>())child.gameObject.layer=2;
         }
         candidate=null;hold=0;hint="";

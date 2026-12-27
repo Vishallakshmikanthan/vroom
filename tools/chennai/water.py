@@ -45,4 +45,3 @@ with (root/'Water.bin').open('wb') as f:
     f.seek(8)
     f.write(struct.pack('<I',blocks))
 print(blocks,'water blocks')
-

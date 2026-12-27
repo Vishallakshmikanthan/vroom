@@ -179,7 +179,7 @@ public sealed partial class Chennai : MonoBehaviour {
     }
     void SetCursor(){Cursor.lockState=map||mode==Mode.Drive||review||tour?CursorLockMode.None:CursorLockMode.Locked;}
     void ReturnCar(){
-        mode=Mode.Drive;player=car.position;player.y-=.035f;yaw=car.eulerAngles.y;
+        mode=Mode.Drive;player=car.position;player.y+=submersion-.035f;yaw=car.eulerAngles.y;
         pitch=10;orbit=velocity=steer=0;Stream(player,true);SetCursor();
     }
     void Move(Vector3 delta){
