@@ -4,6 +4,18 @@
 
 The Windows player opens on a 58-stop tour. Use **←** and **→** to change stops or **T** to pause or restart the tour. To go straight to a model, press **M**, search its name and choose **View landmark**.
 
+## Above the neighbourhoods
+
+These views show how the satellite-derived roof outlines, height estimates and tree cover look in the game. Compare them with the [satellite input map](chennai-satellite.png). All four captures use a camera height of 112 m. Press **C** to fly and **E** to gain height.
+
+| George Town | Mylapore |
+| --- | --- |
+| ![Rows of commercial buildings in George Town](chennai-aerial-george-town.png) | ![Across the temple tank towards the Kapaleeshwarar gateway](chennai-aerial-mylapore.png) |
+| **Guindy** | **Adyar** |
+| ![Elevated transport links and tree cover at Guindy](chennai-aerial-guindy.png) | ![Adyar rooftops, roads and riverside trees](chennai-aerial-adyar.png) |
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Google Open Buildings](https://sites.research.google/gr/open-buildings/) and [ESA WorldCover](https://esa-worldcover.org/en/data-access). See [data credits and changes](../VroomUnity/Assets/StreamingAssets/Chennai/MapCredits.txt).
+
 ## Around Chennai
 
 These 1280 × 720 captures show the game camera without the HUD. See the [structure report](Chennai-structures.csv) for the coverage of each reference entry.
@@ -15,6 +27,8 @@ These 1280 × 720 captures show the game camera without the HUD. See the [struct
 | ![Arched station facade](chennai-egmore.png) | ![Public hall and corner tower](chennai-victoria.png) |
 | **Kapaleeshwarar Temple** | **Anna Nagar Tower** |
 | ![Gateway, inner court and tank in Mylapore](chennai-mylapore.png) | ![Spiral ramp and viewing platform](chennai-annatower.png) |
+| **Higginbothams** | **Southern Railway Headquarters** |
+| ![White storefront and lettering on Anna Salai](chennai-higginbothams.png) | ![Station headquarters seen above nearby rooflines](chennai-railhq.png) |
 
 ## Earlier street and landmark views
 

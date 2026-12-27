@@ -6,6 +6,8 @@ Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Ta
 
 **[City gallery](docs/Chennai-gallery.md) · [Controls and coverage](docs/Chennai.md) · [Blender scene](art/Chennai.blend) · [City data](VroomUnity/Assets/StreamingAssets/Chennai/)**
 
+The Windows build uses satellite-derived building outlines, heights and tree cover. Compare the [neighbourhood views](docs/Chennai-gallery.md#above-the-neighbourhoods) with the [satellite reference map](docs/chennai-satellite.png). The [map credits](VroomUnity/Assets/StreamingAssets/Chennai/MapCredits.txt) list data sources and licences.
+
 ![Chennai Central in the Windows player](docs/chennai-central.png)
 
 | Kathipara Interchange | Route 29C in Otteri |
