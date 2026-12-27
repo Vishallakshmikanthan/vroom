@@ -69,6 +69,8 @@ public sealed partial class Chennai {
         Step(5);
         yield return null;
         Check(weatherMode==WeatherMode.Clear && rain==0 && wetness>.8f && !rainRenderer.enabled,"after rain");
+        for(int i=0;i<16;i++){CameraPose();yield return null;}
+        capture("AfterRain");
         Step(65);
         Check(wetness==0 && cloud==0,"clear override");
         ChangeWeather();

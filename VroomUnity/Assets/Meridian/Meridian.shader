@@ -242,7 +242,7 @@ SubShader {
      float film=smoothstep(.27,.78,patches*.58+.23*fine+.26*noise(p.xz*.09));
      // Low patches fill first and hold water longest. Reuse the one road-probe sample.
      float wet=_ChennaiWeather.y;
-     float pool=smoothstep(.72,1.35,film*.75+wet);
+     float pool=smoothstep(.9,1.53,film*.75+wet);
      film=lerp(film,wet*(.26+.74*pool),_ChennaiClarity);
      float2 slope=bump*float2(.067,.074)*(1-.64*film*wet);
      if(_ChennaiWeather.x>.001 && dist<24){
@@ -254,7 +254,10 @@ SubShader {
      }
      float3 wetRay=reflect(-V,normalize(float3(slope.x,1,slope.y)));
      float3 reflected=texCUBElod(_RoadProbe,float4(wetRay,1.85+fine*1.18-1.5*film*wet)).rgb;
-     extra=extra*(1-.93*_Evening)+min(reflected,2.5)*film*(.068+.33*f+.25*_Evening+wet*(.16+.34*f));
+     // Keep the headlights readable even while a time-sliced probe still contains daylight.
+     float peak=max(reflected.r,max(reflected.g,reflected.b));
+     reflected/=1+peak*wet*(.28+_Evening*float3(21,17,12));
+     extra=extra*(1-.93*_Evening)+min(reflected,2.5)*film*(.068+.33*f+.25*_Evening+wet*(.12+.24*f));
      base*=1-.37*film;
      float occlusion=1;
      for(int n=0;n<13;n++){
@@ -267,7 +270,7 @@ SubShader {
            float spread=q.y/(1.5+.23*q.x);
            float beam=smoothstep(1.,3.8,forward)*exp(-q.x*.079)*saturate(1.12-spread*spread);
            float tail=smoothstep(1.6,2.3,-forward)*exp(-q.x*.77)*saturate(1-q.y*.62);
-           extra+=_Evening*((.18+film*.46)*beam*float3(.81,.9,1)+float3(1,.026,.004)*tail);
+           extra+=_Evening*((.18+film*(.46-.28*wet))*beam*float3(.81,.9,1)+float3(1,.026,.004)*tail);
         }
         occlusion=min(occlusion,.21+.79*smoothstep(.01,.89,d));
      }
