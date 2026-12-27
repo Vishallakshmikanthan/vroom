@@ -2,8 +2,7 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
-    // One game hour every 30 seconds outdoors. The map and interiors have
-    // their own input loops, so neither advances this visual clock.
+    // One game hour every 30 seconds outdoors, independent of transit and fares.
     const double SecondsPerHour=30;
     const float Morning=8,Evening=19;
     double lightHour=Morning;
@@ -46,7 +45,7 @@ public sealed partial class Chennai {
     }
 
     void AdvanceLighting(float seconds){
-        if(!cycling)return;
+        if(!cycling || map || room)return;
         lightHour=(lightHour+seconds/SecondsPerHour)%24;
         ApplyLighting();
     }

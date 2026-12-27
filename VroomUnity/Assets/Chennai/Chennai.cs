@@ -225,6 +225,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         if(kb==null)return;
+        AdvanceLighting(Time.deltaTime);
         if(room){InteriorInput(kb,mouse);return;}
         if(!map && mode==Mode.Walk && kb.eKey.wasPressedThisFrame){
             if(NearbyEntrance(out var entry))OpenInterior(entry);
@@ -257,7 +258,6 @@ public sealed partial class Chennai : MonoBehaviour {
         if(kb.hKey.wasPressedThisFrame)hidden=!hidden;
         if(kb.lKey.wasPressedThisFrame)SwitchLight();
         else if(kb.kKey.wasPressedThisFrame)cycling=!cycling;
-        AdvanceLighting(Time.deltaTime);
         if(kb.rKey.wasPressedThisFrame){
             if(mode==Mode.Drive && (waterDepth>.05f||stranded)){RecoverVehicle();return;}
             if(routing)Directions(target);else Arrive(target);

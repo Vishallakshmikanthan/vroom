@@ -18,6 +18,14 @@ public sealed partial class Chennai {
         AdvanceLighting(30);
         Check(lightHour==0,"pause");
         cycling=true;
+        OpenGuide();
+        AdvanceLighting(30);
+        Check(lightHour==0,"map pause");
+        map=false;
+        OpenInterior(new Entry(default,"Lighting check",Space.Shop));
+        AdvanceLighting(30);
+        Check(lightHour==0,"interior pause");
+        CloseInterior();
         AdvanceLighting(240);
         Check(lightHour==Morning && Quaternion.Angle(sun.transform.rotation,daylightRotation)<.1f,"dawn");
         for(int i=0;i<720;i++){
