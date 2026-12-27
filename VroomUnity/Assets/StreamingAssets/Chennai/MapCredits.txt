@@ -1,0 +1,23 @@
+Vroom Chennai • Geographic data
+
+Map data © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+Google Research, Open Buildings v3 polygons and Open Buildings
+2.5D Temporal v1 (2023), including modified satellite estimates
+of building outlines, presence and height.
+https://sites.research.google/gr/open-buildings/
+https://sites.research.google/gr/open-buildings/temporal/
+
+The derived geographic database is available in this directory under
+the Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Land cover © ESA WorldCover project 2021, produced by the ESA WorldCover
+consortium. ESA WorldCover 2021 v200 is used under CC BY 4.0.
+https://doi.org/10.5281/zenodo.7254221
+https://creativecommons.org/licenses/by/4.0/
+The game crops and aggregates the classes into material weights and
+uses the tree-cover class to sample illustrative planting positions.
+
+All map features are approximations for use in a game.
