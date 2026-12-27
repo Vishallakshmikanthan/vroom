@@ -22,8 +22,16 @@ Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders
 | Mouse | Look around on foot or in flight. Hold the right button to orbit while driving. |
 | C | Toggle fly mode and driving |
 | Q / E and left Shift | Descend, climb and fly faster. Shift also lets you run on foot. |
-| H / L | Hide or restore the HUD and switch between daylight and evening |
+| H | Hide or restore the HUD |
+| K | Start, pause or resume the day–night cycle |
+| L | Stop the cycle and switch between fixed morning and evening light |
 | R | Recover the vehicle in water. On land, recalculate the active route or return to the selected destination when guidance is off. |
+
+## Day and night
+
+The city opens at 08:00 with time stopped. Press **K** outdoors or during the tour to start the clock. One game hour takes 30 seconds, so a full day lasts 12 minutes. The clock pauses inside buildings and while the map is open. Vehicle physics, fares and transit keep their usual timing.
+
+For a quick evening drive, press **L** at startup to jump to 19:00, then **K** to watch the sky darken. Press **K** again to hold the light for a photo. **H** hides the HUD. The times are artistic lighting presets for gameplay.
 
 ## Street navigation
 
@@ -121,6 +129,8 @@ The Blender script regenerates art/Chennai.blend and Models.gz. Save manual chan
 
 
 ### Regenerating landmark placements
+
+For a lighting check, run the Windows player with `-batchmode -chennaiLighting <absolute-output-folder> -logFile <absolute-log-path>` on a machine with graphics enabled. The player checks the fixed presets, midnight rollover, map and interior pauses and a full cycle. It saves 20 camera views across five locations. Check for `CHENNAI LIGHTING COMPLETE` and no failed checks, exceptions or shader errors.
 
 The satellite scripts read public data into `.local`. The first footprint download is about 1.12 GB. The compiled Windows player works offline. Run the height and neighbourhood compilers again after any footprint or world data change. The district audit checks the final polygons in `Districts.bin` against buildings, map reserves, parks and one another. It also checks that `Heights.bin` leaves tagged buildings alone. These tests cover geometry and record placement. They cannot establish that the source detections are correct. The optional satellite map plot uses the Segoe UI fonts on Windows.
 
