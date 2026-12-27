@@ -206,7 +206,10 @@ public sealed partial class Chennai {
             displayedMinute=minute;
             clockText=$"{minute/60:00}:{minute%60:00}";
         }
-        Panel(new Rect(w-640,h-60,616,35),dark);
+        Panel(new Rect(w-796,h-60,772,35),dark);
+        string weather=weatherMode==WeatherMode.Auto ? "J   Auto weather" :
+            weatherMode==WeatherMode.Rain ? "J   Rain" : "J   Clear";
+        Text(w-781,h-58,150,16,weather,mint);
         Text(w-625,h-58,345,16,"M   Map      T   Tour      L   Light      H   Hide",mint);
         Text(w-254,h-58,134,16,cycling?"K   Pause time":"K   Cycle time",mint);
         Text(w-105,h-58,76,16,clockText,paper,true);
