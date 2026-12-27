@@ -12,10 +12,53 @@ public sealed partial class Chennai {
     void SetupWeather(){
         previousWeather=Shader.GetGlobalVector(WeatherId);
         Shader.SetGlobalVector(WeatherId,Vector4.zero);
+        SetupRain();
     }
 
     void RestoreWeather(){
         Shader.SetGlobalVector(WeatherId,previousWeather);
+        if(rainRenderer)Destroy(rainRenderer.gameObject);
+        Destroy(rainMesh);
+        Destroy(rainMaterial);
+    }
+
+    Mesh rainMesh;
+    Material rainMaterial;
+    MeshRenderer rainRenderer;
+
+    // A fixed set of seeds. The shader wraps them in world space around the camera.
+    void SetupRain(){
+        var shader=Resources.Load<Shader>("ChennaiRain");
+        if(!shader || !shader.isSupported)return;
+        const int drops=5800;
+        var seeds=new Vector3[drops*4];
+        var corners=new Vector2[drops*4];
+        var indices=new int[drops*6];
+        var random=new System.Random(291);
+        float Sample()=>(float)random.NextDouble();
+        for(int i=0;i<drops;i++){
+            int v=i*4,t=i*6;
+            var seed=new Vector3(Sample(),Sample(),Sample());
+            for(int j=0;j<4;j++){
+                seeds[v+j]=seed;
+                corners[v+j]=new Vector2((j&1)*2-1,(j&2)-1);
+            }
+            indices[t]=v;indices[t+1]=v+1;indices[t+2]=v+2;
+            indices[t+3]=v+2;indices[t+4]=v+1;indices[t+5]=v+3;
+        }
+        rainMesh=new Mesh{name="Rain field",vertices=seeds,uv=corners,triangles=indices};
+        rainMesh.bounds=new Bounds(Vector3.zero,Vector3.one*48);
+        rainMesh.UploadMeshData(true);
+        rainMaterial=new Material(shader);
+        // The reflection probe sees layer 0 only. No rain in its six faces.
+        var go=new GameObject("Chennai rain"){layer=2};
+        go.transform.SetParent(cam.transform,false);
+        go.AddComponent<MeshFilter>().sharedMesh=rainMesh;
+        rainRenderer=go.AddComponent<MeshRenderer>();
+        rainRenderer.sharedMaterial=rainMaterial;
+        rainRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        rainRenderer.receiveShadows=false;
+        rainRenderer.enabled=false;
     }
 
     void ChangeWeather(){
