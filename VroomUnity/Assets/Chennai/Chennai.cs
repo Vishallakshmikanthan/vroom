@@ -7,6 +7,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai : MonoBehaviour {
@@ -15,6 +16,8 @@ public sealed partial class Chennai : MonoBehaviour {
     public Transform car,sedan;
     public Material cityMaterial;
     Texture2D landCover;
+    UniversalRenderPipelineAsset activePipeline;
+    float originalShadowRange;
     public Texture2D signs;
     [Serializable] public class Place {
         public string name,group,source,model;
@@ -66,6 +69,9 @@ public sealed partial class Chennai : MonoBehaviour {
         if(!landCover.LoadImage(File.ReadAllBytes(FileAt("Cover.png")),true))
             throw new InvalidDataException("Unreadable Cover.png");
         cityMaterial.SetTexture("_ChennaiCover",landCover);
+        cityMaterial.SetFloat("_ChennaiClarity",1);
+        activePipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+        if(activePipeline)originalShadowRange=activePipeline.shadowDistance;
         network=new Network();
         LoadModels();OpenWorld();ReadStreets();
         var guide=JsonUtility.FromJson<Guide>(File.ReadAllText(FileAt("Places.json")));
@@ -104,7 +110,11 @@ public sealed partial class Chennai : MonoBehaviour {
         int areas=Array.IndexOf(args,"-chennaiDistricts");
         if(areas>=0 && areas+1<args.Length)StartCoroutine(LandmarkReview(args[areas+1],true));
     }
-    void OnDestroy(){source?.Dispose();verge?.Dispose();districts?.Dispose();Destroy(landCover);Cursor.lockState=CursorLockMode.None;}
+    void OnDestroy(){
+        if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
+        source?.Dispose();verge?.Dispose();districts?.Dispose();
+        Destroy(landCover);Cursor.lockState=CursorLockMode.None;
+    }
     sealed class Fleet {
         public Transform body;
         public LineRun run;
@@ -273,6 +283,12 @@ public sealed partial class Chennai : MonoBehaviour {
         Stream(player,false);Transit(dt);Progress();CameraPose();
     }
     void CameraPose(){
+        // Preserve sharp contact shadows while driving. Above the roofs the
+        // nearest ground can be further away than the default shadow range.
+        if(activePipeline){
+            float range=Clamp(90+Max(0,player.y-8)*3,90,410);
+            if(Abs(range-activePipeline.shadowDistance)>5)activePipeline.shadowDistance=range;
+        }
         if(mode!=Mode.Walk && avatar.root.gameObject.activeSelf)avatar.root.gameObject.SetActive(false);
         if(Time.time-lastStreet>.3f)ReadStreetName();
         ground.position=V(player.x,player.z,-.18f);

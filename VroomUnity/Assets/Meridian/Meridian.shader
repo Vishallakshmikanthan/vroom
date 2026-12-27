@@ -4,6 +4,7 @@ _Asphalt("Asphalt",2D)="white"{}
 _AsphaltSurface("AsphaltSurface",2D)="white"{}
 _Stone("Stone",2D)="white"{}
 _ChennaiCover("Land cover",2D)="black"{}
+_ChennaiClarity("City haze adjustment",Range(0,1))=0
 _StoneSurface("StoneSurface",2D)="white"{}
 _Meadow("Meadow",2D)="white"{}
 _Paving("Paving",2D)="white"{}
@@ -30,6 +31,7 @@ SubShader {
   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
   CBUFFER_START(UnityPerMaterial)
   float4 _Paint;
+  float _ChennaiClarity;
   CBUFFER_END
   sampler2D _Asphalt;
   sampler2D _AsphaltSurface;
@@ -332,6 +334,8 @@ SubShader {
    float sunward=pow(saturate(dot(-V,sun.direction)),14);
    float3 haze=float3(.64,.69,.72)+sunward*float3(1.4,.65,.19);
    float fog=1-exp(-max(0.,dist-16)*.00164);
+   // Keep the nearby rooftops legible, retaining haze at the streaming limit.
+   fog*=lerp(1.,.36+.64*smoothstep(290.,785.,dist),_ChennaiClarity);
    haze=lerp(haze,float3(.052,.086,.155)+sunward*float3(.18,.067,.036),night);
    if(kind==5||kind==10||kind==6||kind==11){
       float h=TransformWorldToObject(p).y;
