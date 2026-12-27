@@ -198,6 +198,19 @@ public sealed partial class Chennai {
         if(inside && AtSea(V(Lerp(west,east,center.x+frac.x/zoom),Lerp(south,north,center.y+frac.y/zoom))) && hover<0)
             Text(area.x+8,area.yMax-30,245,15,"Choose a destination on land",paper);
     }
+    int displayedMinute=-1;
+    string clockText;
+    void LightingHUD(float w,float h){
+        int minute=(int)(lightHour*60);
+        if(displayedMinute!=minute){
+            displayedMinute=minute;
+            clockText=$"{minute/60:00}:{minute%60:00}";
+        }
+        Panel(new Rect(w-640,h-60,616,35),dark);
+        Text(w-625,h-58,345,16,"M   Map      T   Tour      L   Light      H   Hide",mint);
+        Text(w-254,h-58,134,16,cycling?"K   Pause time":"K   Cycle time",mint);
+        Text(w-105,h-58,76,16,clockText,paper,true);
+    }
     Matrix4x4 baseMatrix;
     void OnGUI(){
         if(spots==null||hidden&&!map)return;
@@ -230,7 +243,7 @@ public sealed partial class Chennai {
             Text(40,h-60,180,19,mode==Mode.Drive?RoundToInt(Abs(velocity)*3.6f)+"  km/h":"  "+mode.ToString().ToUpper(),paper,true);
             string keys=tour?"Left / Right   Change stop     T   Stop tour     F   Drive     M   Search":mode==Mode.Fly?"WASD   Move     Q / E   Height     Shift   Fast     F   Return to car":mode==Mode.Drive?"WASD   Drive     Space   Brake     F   Walk     C   Fly":"WASD   Walk     Shift   Run     F   Enter nearby car     C   Fly";
             if(helpTime>0){Panel(new Rect(w-640,h-98,616,36),dark);Text(w-625,h-95,595,17,keys,paper);}
-            Panel(new Rect(w-400,h-60,376,35),dark);Text(w-385,h-58,356,16,"M   Map      T   Tour      L   Light      H   Hide",mint);
+            LightingHUD(w,h);
             return;
         }
         if(selection>=0){DestinationCard(w,h);return;}
