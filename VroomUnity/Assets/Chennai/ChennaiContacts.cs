@@ -24,7 +24,8 @@ public sealed partial class Chennai {
     }
     static float Mass(Fleet b)=>b.route!=null?10900:b.body.name switch {"Scooter"=>195,"Auto"=>515,"SUV"=>1830,_=>1230};
     static Vector2 Dimensions(Fleet b)=>b.route!=null?new(1.4f,5.43f):b.body.name switch {
-        "Scooter"=>new(.39f,.99f),"Auto"=>new(.75f,1.32f),"Hatch"=>new(.89f,1.93f),_=>new(.96f,2.19f)};
+        "Scooter"=>new(.39f,.99f),"Auto"=>new(.75f,1.32f),"Hatch"=>new(.89f,1.93f),
+        "Compact"=>new(.83f,1.73f),"SUV"=>new(.98f,2.25f),_=>new(.96f,2.19f)};
     // Separating-axis test for two oriented rectangles, with independent deck heights.
     static bool Contact(Vector3 p,Vector3 f,Vector2 size,Vector3 q,Vector3 g,Vector2 other,out Vector3 normal,out float depth){
         normal=default;depth=float.MaxValue;

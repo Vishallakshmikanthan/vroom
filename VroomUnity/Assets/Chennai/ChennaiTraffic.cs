@@ -6,7 +6,7 @@ public sealed partial class Chennai {
     readonly List<int> spawnNodes=new();
     readonly System.Random drivers=new(678);
     Vector3 spawnCenter=Vector3.positiveInfinity;
-    static readonly string[] motorPool={"Hatch","Auto","SUV","Taxi","Sedan","Auto","Hatch","Sedan","SUV","Auto","Scooter","Scooter","Scooter"};
+    static readonly string[] motorPool={"Hatch","Auto","SUV","Taxi","Sedan","Auto","Compact","Sedan","Estate","Auto","Scooter","Scooter","Scooter"};
     static readonly int[] carColours={0xe4e1d5,0xaab3b6,0xf8f4ef,0x28323c,0x833529,0x4a656d,0x38538d,0xd4c6af};
     Transform NewVehicle(string model){
         var t=model=="Sedan"?Instantiate(sedan):Model(model,default,0);

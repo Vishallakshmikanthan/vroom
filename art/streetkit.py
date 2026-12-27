@@ -130,8 +130,46 @@ def build_components():
             for j in range(8):
                 a=tau*j/8
                 rod((s*(x+.038),y,r),(s*(x+.038),y+r*.563*cos(a),r+r*.563*sin(a)),.019,chrome,6)
-    for model,L,w,h,tail in [('Hatch',1.91,.853,1.52,-1.49),('Taxi',2.19,.88,1.51,-1.17),('SUV',2.248,.944,1.786,-1.842)]:
+    # Wheel cutouts and shoulders are sampled along the length, independent of the glasshouse.
+    for model,L,w,h,tail,screen,axle,r in [
+            ('Hatch',1.91,.853,1.52,-1.49,.93,1.24,.303),
+            ('Taxi',2.19,.88,1.51,-1.17,1.02,1.39,.318),
+            ('SUV',2.248,.944,1.786,-1.842,.97,1.46,.358),
+            ('Estate',2.19,.894,1.655,-1.76,1.06,1.39,.325),
+            ('Compact',1.72,.79,1.56,-1.31,.89,1.09,.285)]:
         body='ffce66:5'
+        sill=1.052 if model=='SUV' else .946
+        arch_radius=r+.044
+        def section(y):
+            tip=max(0,(abs(y)-L+.37)/.37)
+            flared=math.exp(-((abs(y)-axle)/.345)**2)
+            width=w-.143*tip**2+.036*flared
+            bonnet=max(0,(y-screen)/(L-screen))
+            z=sill-.046-.21*bonnet**2-.095*tip**2+.039*flared
+            t=abs(y)-axle
+            low=r+math.sqrt(max(0,arch_radius**2-t*t)) if abs(t)<=arch_radius+.00001 else .193+.057*tip
+            return [(x,y,k) for x,k in [(width-.036,low),(width,low+.038),(width+.006,low*.38+z*.62),(width-.015,z),(width-.112,z+.057),(0,z+.093)]]
+        positions=[-L,-L+.07,-L+.18,L-.18,L-.07,L,0,screen,-.45]
+        for sign in (-1,1):
+            cy=sign*axle
+            positions.extend(cy+arch_radius*cos(i*pi/16) for i in range(17))
+            positions.extend((cy-arch_radius-.04,cy+arch_radius+.04))
+            wheels(w+.003,cy,r)
+        positions.sort()
+        for sign in (-1,1):
+            def side(y):return [(x*sign,v,z) for x,v,z in section(y)]
+            for a,b in zip(positions,positions[1:]):
+                p,q=side(a),side(b)
+                for i in range(5):
+                    row=[p[i],q[i],q[i+1],p[i+1]]
+                    face(row if sign>0 else row[::-1],(ink if model=='SUV' else body) if i==0 else body)
+                if abs(abs((a+b)/2)-axle)<arch_radius+.04:
+                    rod(p[1],q[1],.022,black if model in ('SUV','Estate') else body,6)
+                    face([p[0],q[0],(sign*(w-.22),b,q[0][2]),(sign*(w-.22),a,p[0][2])],black)
+            cap=section(sign*L)
+            ring=cap+[(-x,y,z) for x,y,z in cap[-2::-1]]
+            face(ring if sign<0 else ring[::-1],body)
+        box(0,0,.192,2*w-.43,2*L-.08,.267,ink)
         def profile(z,front,back,width):
             pts=[]
             for i,j,theta in [(1,1,0),(-1,1,pi/2),(-1,-1,pi),(1,-1,pi*1.5)]:
@@ -140,27 +178,42 @@ def build_components():
                     pts.append((i*(width-.241)+.241*cos(a),(front-.31 if j==1 else back+.31)+.31*sin(a),z))
             return pts
         prev=None
-        for z,f,b,t,c in [(.201,L-.16,-L+.11,w-.081,black),(.32,L-.035,-L+.045,w-.021,ink),(.54,L,-L,w,body),(.737,L-.064,-L+.022,w+.012,body),(.902,L-.22,-L+.041,w-.017,body),(.955,.74,tail-.236,w-.019,body),(h-.124,.247,tail+.068,w-.157,glass),(h-.038,.127,tail+.132,w-.188,body),(h,-.143,tail+.294,w-.273,body)]:
+        for z,f,b,t,c in [(sill-.058,screen+.063,tail-.236,w-.026,body),
+                            (sill+.012,screen,tail-.211,w-.048,body),
+                            (h-.148,.269,tail+.062,w-.157,glass),
+                            (h-.081,.196,tail+.099,w-.19,body),
+                            (h-.023,.044,tail+.18,w-.243,body),
+                            (h,-.128,tail+.347,w-.345,body)]:
             layer=profile(z,f,b,t)
             if prev:loft(prev,layer,c,False)
             prev=layer
         face(prev,body)
         for s in (-1,1):
-            for y1,y2 in [(.71,.22),(-.351,-.36),(tail-.155,tail+.19)]:
-                rod((s*(w-.02),y1,.923),(s*(w-.151),y2,h-.089),.049,body if y1>0 else ink,7)
-                rod((s*(w+.011),y1,.394),(s*(w-.018),y1,.924),.009,ink,5)
-            for y in (-.204,tail+.36):box(s*w,y,.79,.044,.196,.039,chrome)
-            rod((s*w,.614,1.034),(s*(w+.157),.535,1.094),.043,ink,7)
-            box(s*(w+.133),.539,1.08,.186,.145,.112,body,.81)
-            box(s*(w+.133),.469,1.092,.149,.014,.075,chrome)
+            for y1,y2 in [(screen-.24,.065),(-.367,-.396),(tail+.012,tail+.265)]:
+                rod((s*(w-.039),y1,sill),(s*(w-.163),y2,h-.107),.055,body if y1>0 else ink,7)
+            for y in (-.21,tail+.39):box(s*w,y,sill-.17,.044,.196,.039,chrome)
+            rod((s*w,.614,sill+.033),(s*(w+.157),.535,sill+.092),.043,ink,7)
+            box(s*(w+.133),.539,sill+.061,.186,.145,.112,body,.81)
+            box(s*(w+.133),.469,sill+.075,.149,.014,.075,chrome)
             for j in (-1,1):
-                box(s*(w-.328),j*(L-.055),.61,.437,.121,.158,ink,.88)
-                rod((s*(w-.479),j*(L+.014),.647),(s*(w-.166),j*(L-.01),.703),.041,lamp if j==1 else 'cc1918:7',8)
-                box(0,j*(L+.006),.436,.473,.037,.126,'ffc536' if model=='Taxi' else ivory)
-            rod((s*w,-L+.33,.322),(s*w,L-.38,.322),.035,ink,7)
-            if model=='SUV':rod((s*.63,tail+.24,h),(s*.63,.028,h),.036,chrome)
-        for i in range(4):box(0,L+.012,.528+.057*i,.639,.026,.03,ink)
-        for j in (-1,1):wheels(w+.041,j*(L-.664),.358 if model=='SUV' else .318)
+                light=lamp if j==1 else 'd52022:7'
+                a=(s*.356,j*(L+.013),.538)
+                b=(s*(w-.169),j*(L+.013),.557)
+                c=(s*(w-.023),j*(L-.219),.689)
+                for start,end in [(a,b),(b,c)]:
+                    rod(start,end,.079,ink,8)
+                    rod(Vector(start)+Vector((s*.018,j*.047,.026)),Vector(end)+Vector((s*.018,j*.047,.026)),.048,light,8)
+                rod(b,c,.016,'f69222:4',7)
+            rod((s*(w-.021),-axle+r+.1,.255),(s*(w-.021),axle-r-.1,.255),.043,ink,7)
+            if model in ('SUV','Estate'):rod((s*.59,tail+.24,h),(s*.59,.028,h),.036,chrome)
+            if model in ('Hatch','Compact','Estate'):
+                rod((s*(w-.114),-L+.076,.609),(s*(w-.164),tail+.064,h-.205),.054,'b71e20:7')
+        for j in (-1,1):
+            box(0,j*(L+.007),.27,1.25,.049,.096,black,.84)
+            box(0,j*(L+.042),.365,.473,.037,.126,'ffc536' if model=='Taxi' else ivory)
+        for i in range(4):box(0,L+.012,.496+.045*i,.69-i*.034,.026,.033,ink)
+        box(0,-L-.014,.627,.76,.037,.029,chrome)
+        box(0,tail+.082,h-.12,.413,.074,.048,'cc1818:7')
         if model=='Taxi':
             box(0,-.18,h,.38,.21,.147,'ffbf22',.82)
             for s in (-1,1):box(s*(w+.016),0,.705,.011,2.28,.047,'dea325')
@@ -197,6 +250,14 @@ def build_components():
         box(s*.538,-1.187,.694,.108,.067,.22,'b5110a:7')
         box(s*.538,-1.196,.91,.108,.039,.069,'ff9e30:4')
     box(0,-1.198,.54,.307,.03,.103,'ffc73b')
+    # Khaki-clad driver, hands reaching the handlebar.
+    box(0,.281,.857,.41,.248,.474,'a37e4d',.84)
+    lathe(0,.269,1.27,[(0,.078),(.086,.124),(.219,.108)],'874a31')
+    lathe(0,.259,1.442,[(0,.12),(.087,.084),(.101,.024)],black)
+    rod((-.341,.726,1.041),(.341,.726,1.041),.024,black)
+    for s in (-1,1):
+        rod((s*.171,.27,1.26),(s*.23,.43,1.032),.069,'a37e4d')
+        rod((s*.23,.43,1.032),(s*.286,.728,1.05),.041,'874a31')
     finish('Auto')
     # Commuter scooter. Model each wheel, fork, mudguard and seated rider.
     def shell(rows,c,sides=16):
