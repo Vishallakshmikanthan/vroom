@@ -62,6 +62,7 @@ public sealed partial class Chennai : MonoBehaviour {
         return go.transform;
     }
     void Start(){
+        SetupLighting();
         Application.targetFrameRate=90;Application.runInBackground=true;
         cityMaterial=new Material(cityMaterial);
         cityMaterial.SetTexture("_BaseMap",signs);
@@ -115,6 +116,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
     void OnDestroy(){
+        RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
         source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();
         Destroy(landCover);Cursor.lockState=CursorLockMode.None;
@@ -154,7 +156,7 @@ public sealed partial class Chennai : MonoBehaviour {
     Mode mode;
     Vector3 player;
     int target;
-    float yaw,pitch,velocity,steer,roll,orbit,evening,helpTime;
+    float yaw,pitch,velocity,steer,roll,orbit,helpTime;
     bool map,hidden,review;
     readonly Vector4[] contacts=new Vector4[13];
     static Vector3 Forward(float angle)=>Quaternion.Euler(0,angle,0)*N;
@@ -251,9 +253,9 @@ public sealed partial class Chennai : MonoBehaviour {
             (mouse!=null&&mouse.leftButton.wasPressedThisFrame))){tour=false;SetCursor();}
         if(kb.mKey.wasPressedThisFrame||kb.escapeKey.wasPressedThisFrame){OpenGuide();return;}
         if(kb.hKey.wasPressedThisFrame)hidden=!hidden;
-        if(kb.lKey.wasPressedThisFrame){
-            evening=evening==0?1:0;Shader.SetGlobalFloat("_Evening",evening);sun.intensity=evening==0?2.48f:.23f;
-        }
+        if(kb.lKey.wasPressedThisFrame)SwitchLight();
+        else if(kb.kKey.wasPressedThisFrame)cycling=!cycling;
+        AdvanceLighting(Time.deltaTime);
         if(kb.rKey.wasPressedThisFrame){
             if(mode==Mode.Drive && (waterDepth>.05f||stranded)){RecoverVehicle();return;}
             if(routing)Directions(target);else Arrive(target);
