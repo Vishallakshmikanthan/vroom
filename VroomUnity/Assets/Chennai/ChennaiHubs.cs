@@ -1,0 +1,140 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using static UnityEngine.Mathf;
+
+public sealed partial class Chennai {
+    [Serializable] class StationSite {
+        public int index,mode;
+        public float x,z,angle,ex,ez;
+        public bool kiosk;
+    }
+    [Serializable] class AirPath {
+        public float width;
+        public float[] points;
+        public Vector3 Point(int i)=>V(points[2*i],points[2*i+1]);
+        public int Count=>points.Length/2;
+    }
+    [Serializable] class Terminal : AirPath {
+        public int number;
+        public string source;
+        public float x,z;
+        public int[] indices;
+    }
+    [Serializable] class TransportSites {
+        public StationSite[] sites;
+        public Terminal[] air;
+        public AirPath[] paths;
+        public int[] remove;
+    }
+    readonly Dictionary<int,StationSite> stations=new();
+    readonly Dictionary<int,Terminal> terminals=new();
+    void ReadHubs(){
+        var hubs=JsonUtility.FromJson<TransportSites>(File.ReadAllText(FileAt("Hubs.json")));
+        replaced.UnionWith(hubs.remove);
+        spots[17].name="Chennai Airport Metro";
+        foreach(var s in hubs.sites)stations.Add(s.index,s);
+        var list=new List<Place>(spots);
+        BeginBatch();
+        foreach(var path in hubs.paths){
+            bool runway=path.width>30;
+            for(int i=1;i<path.Count;i++){
+                var a=path.Point(i-1)+U*(runway?-.014f:-.024f);
+                var b=path.Point(i)+U*a.y;
+                var d=(b-a).normalized;var r=Vector3.Cross(U,d);
+                Strip(a-d*2,b+d*2,r*path.width*.5f,C(runway?0x585a57:0x797973));
+                if(!runway)Strip(a+U*.01f,b+U*.01f,r*.13f,C(0xd7ae49));
+                else{
+                    for(float t=0;t<(b-a).magnitude-1;t+=32){
+                        var p=a+d*t+U*.015f;
+                        Strip(p,p+d*Min(17,(b-a).magnitude-t),r*.49f,C(0xeee8d8));
+                    }
+                    for(int j=-1;j<=1;j+=2){
+                        var edge=r*(path.width*.5f-.6f)*j+U*.01f;
+                        Strip(a+edge,b+edge,r*.22f,C(0xece7db));
+                    }
+                }
+            }
+        }
+        foreach(var t in hubs.air){
+            terminals.Add(list.Count,t);
+            var front=Forward(159);
+            var road=network.node[network.Nearest(V(t.x,t.z)+front*112)];
+            list.Add(new Place{name="Chennai International Airport - Terminal "+t.number,
+                model="",group="Airport",source=t.source,x=t.x,z=t.z,sx=road.x,sz=road.z,angle=69});
+            TerminalShell(t);
+            for(int i=-1;i<=1;i++){
+                var p=V(t.x,t.z)-front*(t.number==4?183:157)+Forward(69)*i*54;
+                Model("Airliner",p,159);
+            }
+        }
+        spots=list.ToArray();
+        EndBatch("Meenambakkam airfield");
+    }
+    void BeginBatch(){
+        solid=false;pos.Clear();colors.Clear();tris.Clear();walls.Clear();
+    }
+    GameObject EndBatch(string title){
+        var go=new GameObject(title);
+        var m=new Mesh{name=title,indexFormat=IndexFormat.UInt32};
+        m.SetVertices(pos);m.SetColors(colors);m.SetTriangles(tris,0);m.RecalculateNormals();
+        go.AddComponent<MeshFilter>().sharedMesh=m;
+        go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
+        if(walls.Count>0){
+            var collision=new Mesh{indexFormat=IndexFormat.UInt32};
+            collision.SetVertices(pos);collision.SetTriangles(walls,0);
+            go.AddComponent<MeshCollider>().sharedMesh=collision;
+        }
+        return go;
+    }
+    void TerminalShell(Terminal t){
+        bool gold=t.number==2;
+        var trim=gold?C(0xe0ac55,11):C(0xe4e7e1,11);
+        float Roof(Vector3 p)=> (gold?23:17)+2.7f*Cos(Vector3.Dot(p-V(t.x,t.z),Forward(69))*.069f);
+        int start=pos.Count;
+        for(int j=0;j<t.Count;j++){
+            var p=t.Point(j);Vertex(p+U*Roof(p),cement);
+        }
+        for(int j=0;j<t.indices.Length;j+=3)
+            Tri(start+t.indices[j],start+t.indices[j+2],start+t.indices[j+1]);
+        for(int j=0;j<t.Count;j++){
+            var a=t.Point(j);var b=t.Point((j+1)%t.Count);
+            var d=(b-a).normalized;var n=Vector3.Cross(U,d);
+            float h=Roof(a),k=Roof(b);
+            solid=true;
+            Quad(a,a+U*h,b+U*k,b,C(gold?0x49717c:0x36515c,6));
+            solid=false;
+            int bays=Max(1,RoundToInt((b-a).magnitude/3.7f));
+            for(int i=0;i<bays;i++){
+                float f=i/(float)bays;
+                var p=Vector3.Lerp(a,b,f);
+                Box(p+n*.04f,d*(i%4==0?.22f:.065f),n*.23f,Lerp(h,k,f),trim);
+            }
+            foreach(float y in new[]{.1f,4,8,12})
+                Box((a+b)*.5f+n*.21f+U*y,(b-a)*.5f,n*(y==8?1.8f:.12f),y==8?.65f:.21f,cement);
+            var l=a+U*h;var r=b+U*k;
+            Quad(l,l+n*3+U,r+n*3+U,r,trim);
+            Quad(l+n*3,l+n*3+U,r+n*3+U,r+n*3,trim);
+        }
+    }
+    void StationBuildings(){
+        foreach(var pair in stations){
+            var s=pair.Value;var name=spots[pair.Key].name;
+            bool metro=s.mode!=0;
+            if(s.kiosk){
+                var door=Model(metro?"MetroDoor":"RailDoor",V(s.ex,s.ez),s.angle);
+                Board(door,V(0,-2.65f,3.91f),0,5.92f,.51f,Color.white).text=name;
+            }
+            if(s.mode==1)continue;
+            int half=metro?5:4;
+            for(int i=-half;i<=half;i++){
+                var p=V(s.x,s.z,metro?10:0)+Forward(s.angle)*(10*i);
+                var span=Model(metro?"MetroVault":"RailVault",p,s.angle);
+                if(i==0)for(int sign=-1;sign<=1;sign+=2)
+                    Board(span,V(sign*(metro?9.78f:7.58f),0,6.29f),-sign*90,9,.64f,Color.white).text=name;
+            }
+        }
+    }
+}

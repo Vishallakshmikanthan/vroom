@@ -81,6 +81,7 @@ public sealed partial class Chennai : MonoBehaviour {
         OpenDistricts();
         spots=guide.places;
         ReadServices();
+        ReadHubs();
         for(int i=0;i<spots.Length;i++){
             var s=spots[i];
             if(string.IsNullOrEmpty(s.model))continue;
@@ -102,7 +103,7 @@ public sealed partial class Chennai : MonoBehaviour {
         foreach(var t in car.GetComponentsInChildren<Transform>())t.gameObject.layer=2;
         motor=gameObject.AddComponent<AudioSource>();motor.clip=Resources.Load<AudioClip>("motor");
         motor.loop=true;motor.volume=.12f;motor.Play();
-        SetupGuide();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
+        SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
         int photos=Array.IndexOf(args,"-chennaiLandmarks");
