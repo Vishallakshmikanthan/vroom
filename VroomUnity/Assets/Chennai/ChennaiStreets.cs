@@ -17,6 +17,7 @@ public sealed partial class Chennai {
         int count=r.ReadInt32();
         for(int j=0;j<count;j++){
             var a=Pt();var b=Pt();var name=names[r.ReadInt32()];
+            AddFrontage(a,b);
             int n=1+FloorToInt((b-a).magnitude/180);
             for(int k=0;k<n;k++){
                 var key=Key(Vector3.Lerp(a,b,(k+.5f)/n));

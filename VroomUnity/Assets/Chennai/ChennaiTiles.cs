@@ -85,13 +85,14 @@ public sealed partial class Chennai {
     struct Bay {
         public Vector3 bottom,scale,center,normal;
         public Mesh mesh;
+        public bool retail;
     }
     readonly Dictionary<Vector2Int,List<Bay>> facades=new();
     List<Bay> buildingBays;
     void Detail(Vector3 bottom,Vector3 normal,float width,float h,int id,bool shop){
         buildingBays.Add(new Bay{
             bottom=bottom,scale=new Vector3(width/5,h/(shop?2.64f:3.35f),1),
-            center=bottom+U*(h*.5f),normal=normal,
+            center=bottom+U*(h*.5f),normal=normal,retail=shop,
             mesh=models[(shop?"Shop":"Home")+id]
         });
     }
@@ -141,7 +142,15 @@ public sealed partial class Chennai {
         float top=floor*.744f;
         var basePoint=bottom+normal*.07f;
         bool closed=Pick(8)==0 && actual==null;
-        if(closed)Box(bottom,width,normal*.064f,top,C(0x656860,29));
+        var district=Neighbourhood(bottom);
+        if(closed){
+            var shutter=C(district==Character.TempleStreet?0x296da3:paintwork[Pick(paintwork.Length)],29);
+            Box(bottom,width,normal*.064f,top,shutter);
+            if(district==Character.TempleStreet){
+                for(int i=-4;i<=4;i++)Box(bottom+normal*.083f+width*(i*.21f),dir*.023f,normal*.031f,top,metal);
+                Box(bottom+normal*.126f+U*.95f,dir*.24f,normal*.046f,.082f,iron);
+            }
+        }
         else{
             Quad(bottom-width+.01f*normal,bottom-width+U*top+.01f*normal,bottom+width+U*top+.01f*normal,bottom+width+.01f*normal,C(0x352e27));
             Detail(bottom,normal,half*2,top,cell+6*Pick(2),true);
@@ -175,9 +184,17 @@ public sealed partial class Chennai {
             Box(bottom+U*.11f+width*.89f,dir*.19f,normal*.14f,top*.9f,metal);
         }
         Color32 awning=C(fabrics[Pick(fabrics.Length)]);
-        Vector3 start=basePoint+U*top-.05f*U,edge=start+normal*.49f-U*.23f;
+        int cover=Pick(5);
+        if(cover==0)return;
+        Vector3 start=basePoint+U*top-.05f*U,edge=start+normal*(.41f+.105f*cover)-U*(cover==4?.07f:.23f);
         Quad(start-width,start+width,edge+width,edge-width,awning);
         Quad(edge-width,edge+width,edge+width-U*.13f,edge-width-U*.13f,awning);
+        if(cover==2){
+            for(int k=-5;k<=5;k++){
+                var off=width*(k*.18f)+U*.009f;
+                Strip(start+off,edge+off,width*.04f,C(0xffe7bf));
+            }
+        }
         for(int sign=-1;sign<=1;sign+=2)
             Box(start+width*.96f*sign-U*.27f+normal*.2f,dir*.024f,normal*.29f,.049f,metal);
     }
@@ -186,12 +203,15 @@ public sealed partial class Chennai {
             for(int j=0;j<count;j++)CampusWall(use,poly[j],poly[(j+1)%count],height);
             return;
         }
-        int rgb=palette[Pick(palette.Length)];
+        var district=Neighbourhood(poly[0]);
+        int front=StreetSide(count);
+        int rgb=district is Character.TempleStreet or Character.Madras?heritage[Pick(heritage.Length)]:palette[Pick(palette.Length)];
         int style=Pick(11);
         int family=Pick(12);
         float module=4.1f+Pick(7)*.38f;
-        bool modern=kind==2||height>22;
-        bool retail=(kind==4&&style!=10)||modern||style<=4;
+        bool modern=kind==2||height>22||district==Character.Tech&&height>12&&style%2==0;
+        bool retail=district==Character.Bazaar || kind==4&&style!=10 || modern || style<=3 ||
+            district is Character.TempleStreet or Character.Madras && style<8;
         Color32 face=modern?C(0x95b6bd,1):kind==3?C(0xa95238,24):C(rgb,21);
         float longest=0;
         Vector3 a=default,b=default;
@@ -209,24 +229,25 @@ public sealed partial class Chennai {
             float parapet=modern?.34f:.32f+.115f*(style%6);
             Quad(l+h,l+h+U*parapet,r+h+U*parapet,r+h,C(rgb));
             if(len<4)continue;
+            if(j==front)StreetElevation(l,r,height,record%997,district);
             Box(mid+h+U*parapet,wing,norm*.16f,.13f,cement);
             int bays=Clamp(RoundToInt(len/module),1,16);
             float width=len/bays;
-            bool shops=(retail||retailGrid.ContainsKey(Cell(mid))&&retailGrid[Cell(mid)].Exists(business=>(mid-V(business.x,business.z)).sqrMagnitude<145)) && level>=2.87f && width<9;
+            bool shops=(j==front&&retail||retailGrid.ContainsKey(Cell(mid))&&retailGrid[Cell(mid)].Exists(business=>(mid-V(business.x,business.z)).sqrMagnitude<145)) && level>=2.87f && width<9;
             if(shops){
                 for(int bay=0;bay<bays;bay++){
                     var bottom=l+dir*((bay+.5f)*width);
                     Shop(bottom,dir,norm,width*.5f-.14f,Min(3.6f,level),floors>1);
                 }
-            }else if(len>5.5f && Pick(3)!=0){
+            }else if(j==front){
                 var door=mid+norm*.085f;
                 localDoors.Add(new Entry(door+norm*.45f,modern?"Office lobby":"Residence",modern?Space.Office:Space.Home));
-                Box(door,dir*.84f,norm*.095f,2.5f,C(0x634534,29));
+                Box(door,dir*.84f,norm*.095f,2.5f,C(district==Character.TempleStreet?0x20598c:paintwork[family%paintwork.Length],29));
                 Box(door+U*2.5f,dir*1.14f,norm*.41f,.17f,cement);
             }
             if(!shops && !modern && level>2.64f){
                 for(int m=0;m<bays;m++){
-                    if(m==bays/2 && len>5.5f)continue;
+                    if(j==front && Abs((m+.5f)*width-len*.5f)<width*.5f+.85f)continue;
                     Detail(l+dir*((m+.5f)*width),norm,width-.18f,level,(family+m)%12,false);
                 }
             }

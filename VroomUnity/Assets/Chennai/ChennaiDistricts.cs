@@ -57,13 +57,26 @@ public sealed partial class Chennai {
                 if(len>longest){longest=len;front=j;}
             }
             if(longest<25)continue;
+            int facing=StreetSide(count);
+            if(facing>=0)front=facing;
             var l=poly[front];var r=poly[(front+1)%count];
             var mid=(l+r)*.5f;
             var along=(r-l).normalized;
             var outward=Vector3.Cross(U,along);
-            localDoors.Add(new Entry(mid+outward*.59f,"Residence",Space.Home));
-            Box(mid+outward*.07f,along*.72f,outward*.09f,2.35f,C(0x624839,29));
-            Box(mid+U*2.35f,along*1.05f,outward*.39f,.15f,trim);
+            var area=Neighbourhood(mid);
+            int seed=Abs(RoundToInt(mid.x*117+mid.z*39));
+            if(area!=Character.Local||seed%4==0)StreetElevation(l,r,height,seed,area);
+            if(area==Character.Bazaar && height>=3 && (r-l).magnitude<24){
+                int bays=Max(1,RoundToInt((r-l).magnitude/5));
+                float bay=(r-l).magnitude/bays;
+                for(int j=0;j<bays;j++)Shop(l+along*(j+.5f)*bay,along,outward,bay*.48f,Min(height,3.37f),height>5);
+            }else{
+                localDoors.Add(new Entry(mid+outward*.59f,"Residence",Space.Home));
+                Box(mid+outward*.07f,along*.72f,outward*.09f,2.35f,C(paintwork[seed%paintwork.Length],29));
+                Box(mid+U*2.35f,along*1.05f,outward*.39f,.15f,trim);
+                if((r-l).sqrMagnitude>68)for(int side=-1;side<=1;side+=2)
+                    Detail(mid+along*2.48f*side,outward,2.97f,3.13f,(seed+side+12)%12,false);
+            }
             if(height>6 && longest>60){
                 var width=(r-l)*.46f;
                 for(int k=1;k<Min(6,RoundToInt(height/3.35f));k++){
