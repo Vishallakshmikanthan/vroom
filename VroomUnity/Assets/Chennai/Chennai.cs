@@ -218,6 +218,12 @@ public sealed partial class Chennai : MonoBehaviour {
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         if(kb==null)return;
+        if(room){InteriorInput(kb,mouse);return;}
+        if(!map && mode==Mode.Walk && kb.eKey.wasPressedThisFrame){
+            if(NearbyEntrance(out var entry))OpenInterior(entry);
+            else Notify("Move closer to a doorway");
+            return;
+        }
         if(map){
             if(kb.escapeKey.wasPressedThisFrame){
                 if(selection>=0)selection=-1;

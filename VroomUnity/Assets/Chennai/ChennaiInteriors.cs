@@ -1,0 +1,253 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+
+public sealed partial class Chennai {
+    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office }
+    readonly struct Entry {
+        public readonly Vector3 at;
+        public readonly string title;
+        public readonly Space use;
+        public readonly int trade;
+        public Entry(Vector3 at,string title,Space use,int trade=0){
+            this.at=at;this.title=title;this.use=use;this.trade=trade;
+        }
+    }
+    readonly Dictionary<Vector2Int,List<Entry>> doorways=new();
+    List<Entry> localDoors;
+    static readonly string[] trades={"Filter coffee","Tea stall","Fruit market","Pharmacy","Silks","Bakery"};
+    bool PlaceEntry(int id,out Entry entry){
+        var p=spots[id];entry=default;
+        if(stations.TryGetValue(id,out var s)){
+            entry=new Entry(V(s.ex,s.ez),p.name,s.mode==0?Space.Rail:Space.Metro,id);return true;
+        }
+        if(terminals.TryGetValue(id,out var t)){
+            entry=new Entry(p.Pin,p.name,Space.Airport,t.number);return true;
+        }
+        if(p.model=="" && id!=10 && id!=11)return false;
+        if(p.model is "Victory" or "Schmidt" or "Obelisk" or "MGR" or "Anna" or "Amma" or "Kalaignar")return false;
+        Space use=p.model switch {
+            "Books" or "Library"=>Space.Library,
+            "Gopuram" or "Kalikambal" or "TwinTemples" or "Marundeeswarar" or "Mylapore" or "Velveeswarar" or "Triplicane" or "Thyagaraja"=>Space.Temple,
+            "Santhome" or "Luz" or "FortChurch" or "Cathedral" or "Armenian"=>Space.Church,
+            "Tidel" or "Ezhilagam" or "RailHQ" or "PostOffice"=>Space.Office,
+            _=>Space.Hall
+        };
+        entry=new Entry(p.Pin,p.name,use,id);return true;
+    }
+    bool NearbyEntrance(out Entry entry){
+        entry=default;
+        float best=4.8f;
+        var key=Key(player);
+        foreach(var pair in doorways){
+            if((key-pair.Key).sqrMagnitude>2)continue;
+            foreach(var e in pair.Value){
+                float d=(e.at-player).magnitude;
+                if(d>=best||Physics.Linecast(player+U,e.at+U))continue;
+                best=d;entry=e;
+            }
+        }
+        foreach(var pair in stations){
+            var s=pair.Value;
+            if((player-V(s.ex,s.ez)).sqrMagnitude<36)return PlaceEntry(pair.Key,out entry);
+        }
+        foreach(var pair in terminals){
+            var t=pair.Value;
+            for(int j=0;j<t.Count;j++){
+                var a=t.Point(j);var edge=t.Point((j+1)%t.Count)-a;
+                var closest=a+edge*Clamp01(Vector3.Dot(player-a,edge)/Max(.01f,edge.sqrMagnitude));
+                if((closest-player).sqrMagnitude<24)return PlaceEntry(pair.Key,out entry);
+            }
+        }
+        if(entry.title!=null)return true;
+        foreach(int id in tourStops){
+            if((spots[id].Pin-player).sqrMagnitude<36*36 && PlaceEntry(id,out entry))return true;
+        }
+        return false;
+    }
+
+    // Rooms are instanced above the streaming world so exterior position, vehicle
+    // ownership, transit and the current route survive the visit unchanged.
+    const float InteriorY=1500;
+    GameObject room;
+    Entry visiting;
+    Vector3 feet;
+    float halfRoom,lengthRoom,leftWall,look,tilt,nearClip;
+    readonly List<Rect> furniture=new();
+    void OpenInterior(Entry e){
+        visiting=e;look=tilt=0;
+        bool small=e.use==Space.Shop || e.use==Space.Home;
+        halfRoom=small?5:e.use==Space.Airport?16:10;
+        lengthRoom=small?8:e.use==Space.Airport?21:14;
+        leftWall=e.use==Space.Rail||e.use==Space.Metro?-5.95f:-halfRoom;
+        feet=V(0,2-lengthRoom);nearClip=cam.nearClipPlane;cam.nearClipPlane=.075f;
+        motor.volume=0;velocity=0;hold=0;candidate=null;hint="";
+        furniture.Clear();BeginBatch();
+        var boards=new List<(Vector3 p,float w,string text)>();
+        void BoardAt(float x,float z,float y,float width,string text)=>boards.Add((V(x,z,y),width,text));
+        float w=halfRoom,l=lengthRoom,h=small?6.6f:e.use==Space.Airport?12:9;
+        bool rail=e.use==Space.Rail,metro=e.use==Space.Metro,airport=e.use==Space.Airport;
+        bool temple=e.use==Space.Temple,church=e.use==Space.Church;
+        Color32 tile=C(0xe0d9c8),oak=C(0x824c2b,15),light=C(0xfff0cf,4);
+        var accent=C(metro?0x135980:airport?0xb37a35:rail?0x8f3524:temple?0xaa4732:0x34655d);
+        var seat=church||temple?oak:accent;
+        void Block(float x,float z,float y,float dx,float dz,float dy,Color32 c,bool barrier=false){
+            Box(V(x,z,y),E*(dx*.5f),N*(dz*.5f),dy,c);
+            if(barrier)furniture.Add(new Rect(x-dx*.5f-.23f,z-dz*.5f-.23f,dx+.46f,dz+.46f));
+        }
+        void Bench(float x,float z,float y){
+            Block(x,z,y+.43f,2.35f,.53f,.12f,seat,true);
+            Block(x,z+.25f,y+.54f,2.35f,.087f,.52f,seat);
+            for(int s=-1;s<=1;s+=2){
+                Block(x+s*.94f,z,y,.09f,.39f,.44f,metal);
+                Block(x+s*.94f,z,y+.52f,.06f,.43f,.21f,metal);
+            }
+        }
+        void Shelves(float x,float z,int count){
+            Block(x,z,0,count*.27f,.52f,2.4f,oak,true);
+            for(int j=0;j<5;j++){
+                Block(x,z-.34f,.21f+j*.42f,count*.27f,.4f,.046f,cement);
+                for(int i=0;i<count;i++){
+                    int k=(j*7+i*11+e.trade)%fabrics.Length;
+                    Block(x+(i-count*.5f+.5f)*.27f,z-.36f,.26f+j*.42f,.217f,.24f,.21f+k*.023f,C(fabrics[k]));
+                }
+            }
+        }
+        Block(0,0,-.22f,2*w,2*l,.22f,tile);
+        Block(0,0,h,2*w,2*l,.2f,cement);
+        for(float i=-w+1;i<w;i++)Block(i,0,0,.013f,2*l,.003f,metal);
+        for(float j=-l+1;j<l;j++)Block(0,j,0,2*w,.013f,.003f,metal);
+        for(int s=-1;s<=1;s+=2){
+            Block(0,s*l,0,2*w,.2f,h,cement);
+            Block(w*s,0,0,.2f,2*l,h,temple?C(0xe4b581):cement);
+            Block((w-.13f)*s,0,1,.12f,2*l,.21f,accent);
+            for(float z=-l+2;z<l;z+=4){
+                Block((w-.18f)*s,z,1.51f,.11f,3.4f,h-2.6f,church?C(0x306098):pane);
+                for(int k=-1;k<=1;k++)Block((w-.26f)*s,z+k,1.5f,.08f,.057f,h-2.5f,metal);
+            }
+            Block(1.25f*s,-l+.14f,0,2.41f,.1f,2.87f,pane);
+            Block(.19f*s,-l+.25f,1,.055f,.06f,.6f,metal);
+        }
+        for(float z=-l+1;z<l;z+=3){
+            Block(0,z,h-.41f,2*w,.19f,.42f,airport?accent:metal);
+            for(float x=-w+2;x<w;x+=4)Block(x,z,h-.47f,2.67f,.16f,.07f,light);
+        }
+        if(airport||church||temple){
+            for(float z=-l+2;z<l;z+=airport?.55f:4){
+                Vector3 Top(float x)=>V(x,z,h-2.4f+1.83f*Cos(x*PI/(2*w)));
+                for(float x=-w;x<w;x++){
+                    var a=Top(x);var b=Top(x+1);
+                    Quad(a,b,b+.15f*N,a+.15f*N,accent);
+                    Quad(a,a+.23f*U,b+.23f*U,b,airport?accent:oak);
+                }
+            }
+        }
+        // Eighteen 17 cm risers and an upper gallery. The walk surface and
+        // rendered treads share the same origin and dimensions.
+        for(int i=0;i<18;i++){
+            float z=-3+(i+.5f)/3;
+            Block(w-1.52f,z,0,2.94f,1f/3,.17f*(i+1),tile);
+            Block(w-1.52f,z-.151f,.17f*(i+1),2.94f,.029f,.009f,accent);
+            Block(w-2.91f,z,i*.17f,.08f,.065f,1.18f,metal);
+            Block(w-2.91f,z,i*.17f+1.15f,.12f,.36f,.081f,oak);
+        }
+        float left=leftWall;
+        Block((left+w)*.5f,(l+3)*.5f,0,w-left,l-3,3.06f,accent);
+        Block((left+w)*.5f,(l+3)*.5f,3,w-left,l-3,.06f,tile);
+        for(float x=left+.12f;x<w-3;x+=1)Block(x,3.06f,3.06f,.055f,.055f,1.03f,metal);
+        Block((left+w-3)/2,3.06f,4.04f,w-3-left,.09f,.09f,metal);
+        for(float x=left+1.6f;x<w-1;x+=3)Bench(x,l-1,3.06f);
+        BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
+        if(rail||metro){
+            Block(-5.35f,0,.007f,.33f,l*2,.024f,C(0xe7b231));
+            for(float z=-l+1;z<l;z+=2)Block(-5.35f,z,.034f,.32f,.07f,.01f,iron);
+            for(int i=0;i<4;i++){
+                Block(2.1f+i*1.11f,-6,0,.28f,1.61f,1.02f,metal,true);
+                Block(2.1f+i*1.11f,-6.54f,1.03f,.21f,.26f,.045f,C(0x59f2a4,4));
+            }
+            Bench(-2.85f,-4,0);Bench(-2.85f,-8,0);
+            BoardAt(0,-4,3.6f,8,e.trade==9?"1   Airport      /      2   Wimco Nagar Depot":e.title+"    /    01");
+            BoardAt(0,2.9f,2.2f,6,metro?"Tickets      /      Exit   >":"Enquiries     /     Tickets   >");
+        }else if(airport){
+            for(int j=0;j<6;j++){
+                float x=-11+j*4;
+                Block(x,-2,0,3.1f,1.52f,1.14f,accent,true);
+                Block(x,-2,1.14f,3.29f,1.6f,.09f,cement);
+                Block(x,-2,1.23f,.87f,.31f,.49f,iron);
+                Block(x,-2,2.79f,3.33f,.24f,.77f,iron);
+                BoardAt(x,-2.15f,3.19f,3.06f,"T"+e.trade+"    /    0"+(j+1));
+                for(int k=0;k<3;k++)Bench(x,7+k*3,3.06f);
+            }
+            for(int i=0;i<3;i++)for(int s=-1;s<=1;s+=2)Bench(s*7,-15+i*2,0);
+            BoardAt(0,-8,4.15f,10,"Departures     /     Check-in     /     Gates   >");
+        }else if(e.use==Space.Shop || e.use==Space.Library){
+            int count=small?10:16;
+            for(float x=-w+2;x<w-2;x+=small?3:5)Shelves(x,2.45f,count);
+            Block(-1.75f,-.67f,0,2.86f,.8f,1.04f,oak,true);
+            Block(-1.75f,-.67f,1.04f,2.94f,.88f,.08f,tile);
+            if(small){
+                Sign(V(-.54f,.34f,2.69f),E*1.26f,Chennai.boards[e.trade%6]);
+                furniture.Add(new Rect(-3.58f,-.57f,4.12f,1.29f));
+            }
+            else for(int j=0;j<3;j++){
+                Shelves(-5,-3-3*j,16);Shelves(4,-3-3*j,16);
+            }
+        }else if(e.use==Space.Home){
+            Bench(-2,-2,0);Block(-2,-3.3f,0,1.45f,.64f,.44f,oak,true);
+            Shelves(-2,2.31f,13);
+            Block(-4.6f,-2,1.15f,.15f,2.23f,1.33f,pane);
+            Block(-1,4.8f,3.06f,2.7f,1.47f,.45f,oak,true);
+            Block(-1,4.8f,3.51f,2.73f,1.5f,.19f,tile);
+        }else{
+            for(int j=0;j<4;j++)for(int s=-1;s<=1;s+=2){
+                float z=-10+j*3,x=5.91f*s;
+                Block(x,z,0,.57f,.57f,h-.35f,temple?iron:tile,true);
+                for(float y=.09f;y<1;y+=.26f)Block(x,z,y,.95f-y*.19f,.95f-y*.19f,.22f,accent);
+                if(!temple)Bench(3*s,z,0);
+                if(e.use==Space.Office)Block(s*3,z-.98f,0,2.55f,.89f,.83f,oak,true);
+            }
+            if(temple||church){
+                Block(0,1.28f,0,3.7f,1.85f,.73f,oak,true);
+                if(church){
+                    Block(0,1.37f,.72f,.21f,.27f,2.93f,oak);
+                    Block(0,1.37f,2.87f,1.42f,.27f,.21f,oak);
+                }else for(int k=0;k<8;k++)Block(0,1.28f,.74f+k*.29f,2.48f-.24f*k,1.45f-.12f*k,.28f,C(0xce9b42,11));
+            }
+        }
+        room=EndBatch(e.title);
+        var root=room.transform;
+        if(rail||metro)for(int j=-1;j<=1;j++)
+            Model(metro?"Train":"Suburban",V(-7.93f,j*20.55f,-.91f),0,root);
+        if(e.use==Space.Shop)Model("Shop"+e.trade,V(-1.52f,.47f),0,root).localScale=new(.73f,1,1);
+        foreach(var sign in boards)Board(root,sign.p,0,sign.w,.7f,new Color(1,.87f,.54f)).text=sign.text;
+        root.position=U*InteriorY;
+        Cursor.lockState=review?CursorLockMode.None:CursorLockMode.Locked;
+        IndoorView();
+    }
+    void IndoorView()=>cam.transform.SetPositionAndRotation(feet+U*(InteriorY+1.61f),Quaternion.Euler(tilt,look,0));
+    void CloseInterior(){
+        Destroy(room.GetComponent<MeshFilter>().sharedMesh);room.SetActive(false);Destroy(room);room=null;
+        cam.nearClipPlane=nearClip;SetCursor();CameraPose();
+    }
+    void IndoorStep(Vector3 offset){
+        var next=feet+offset;
+        if(next.x<leftWall+.37f||next.x>halfRoom-.37f||Abs(next.z)>lengthRoom-.37f)return;
+        foreach(var r in furniture)if(r.Contains(new Vector2(next.x,next.z)))return;
+        bool stairs=next.x>halfRoom-2.81f;
+        next.y=next.z>=3?3.06f:stairs?.17f*Clamp(Ceil((next.z+3)*3),0,18):0;
+        if(Abs(next.y-feet.y)>.2f)return;
+        if(next.z<3&&next.z>-3&&Abs(next.x-halfRoom+2.91f)<.16f)return;
+        feet=next;
+    }
+    void InteriorInput(Keyboard kb,Mouse mouse){
+        if(kb.escapeKey.wasPressedThisFrame||kb.eKey.wasPressedThisFrame){CloseInterior();return;}
+        var delta=mouse==null?Vector2.zero:mouse.delta.ReadValue()*.11f;
+        look+=delta.x;tilt=Clamp(tilt-delta.y,-80,80);
+        var dir=Forward(look)*((kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0))+
+                Forward(look+90)*((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0));
+        var step=dir.normalized*Min(.06f,Time.deltaTime)*(kb.leftShiftKey.isPressed?5:2.9f);
+        for(int i=0;i<3;i++){IndoorStep(E*step.x/3);IndoorStep(N*step.z/3);}
+        IndoorView();
+    }
+}

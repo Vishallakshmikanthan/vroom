@@ -39,8 +39,12 @@ public sealed partial class Chennai {
             if(GUI.Button(new Rect(x+29,y+260,165,32),"View landmark")){
                 Arrive(selection);GUIUtility.ExitGUI();
             }
-            Text(x+214,y+265,251,15,"T   Tour     /     F   Return to car",paper);
-        }else Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
+        }
+        if(PlaceEntry(selection,out var entry)){
+            if(GUI.Button(new Rect(x+210,y+260,179,32),"Explore inside")){
+                Arrive(selection,true);OpenInterior(entry);GUIUtility.ExitGUI();
+            }
+        }else if(string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
         if(GUI.Button(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
     }
     void DropPin(Vector3 p){
@@ -200,6 +204,12 @@ public sealed partial class Chennai {
         float scale=Min(Screen.width/1280f,Screen.height/720f);
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);
         float w=Screen.width/scale,h=Screen.height/scale;
+        if(room){
+            Panel(new Rect(26,25,558,78),dark);
+            Text(43,34,530,20,visiting.title,mint,true);
+            Text(43,66,530,15,"WASD    Walk       /       Mouse    Look       /       E or Esc    Return outside",paper);
+            return;
+        }
         if(!map){
             GuideArrows(scale);DriverHUD(w,h);TransitHUD(w,h);PassengerHUD(w,h);WaterHUD(w,h);
             string name=spots[target].name;

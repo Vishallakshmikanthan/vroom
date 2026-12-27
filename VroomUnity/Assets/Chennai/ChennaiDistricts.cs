@@ -61,6 +61,7 @@ public sealed partial class Chennai {
             var mid=(l+r)*.5f;
             var along=(r-l).normalized;
             var outward=Vector3.Cross(U,along);
+            localDoors.Add(new Entry(mid+outward*.59f,"Residence",Space.Home));
             Box(mid+outward*.07f,along*.72f,outward*.09f,2.35f,C(0x624839,29));
             Box(mid+U*2.35f,along*1.05f,outward*.39f,.15f,trim);
             if(height>6 && longest>60){

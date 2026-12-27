@@ -336,6 +336,14 @@ SubShader {
    if(kind==0&&p.y>.002&&p.y<.08)base*=.59+.39*noise(p.xz*62);
    ambient*=lerp(float3(1,1,1),float3(.19,.26,.44),_Evening);
    float3 result=base*ambient+sun.color*vis*(base*ndl*.82+spec*gloss)+extra;
+   // Enclosed Chennai rooms have overhead lights independent of street time.
+   if(_ChennaiClarity>.5 && p.y>1400){
+      float2 q=frac(p.xz/float2(4,3))-.5;
+      float pool=exp(-dot(q,q)*6.);
+      float bounce=.49+.17*N.y+.06*N.x+.12*pool;
+      float edge=.66+.34*smoothstep(0.,.52,p.y-1500.);
+      result=base*float3(1.08,1.,.89)*bounce*(N.y>.9 ? 1. : edge)+extra;
+   }
    float night=_Evening;
    if(night>.01&&p.y<10&&abs(p.x)<324&&p.z<530&&p.z>-320){
       float2 q=abs(frac(p.xz*.01)-.5)*100;

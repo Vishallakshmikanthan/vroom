@@ -97,6 +97,7 @@ public sealed partial class Chennai {
     }
     // Reuse Blender meshes and submit only nearby, camera-facing bays.
     void LateUpdate(){
+        if(room)return;
         var eye=cam.transform.position;var forward=cam.transform.forward;
         var origin=Key(eye);
         foreach(var pair in facades){
@@ -126,6 +127,7 @@ public sealed partial class Chennai {
         else{
             Quad(bottom-width+.01f*normal,bottom-width+U*top+.01f*normal,bottom+width+U*top+.01f*normal,bottom+width+.01f*normal,C(0x352e27));
             Detail(bottom,normal,half*2,top,cell+6*Pick(2),true);
+            localDoors.Add(new Entry(bottom+normal*.71f,actual?.name??trades[cell],Space.Shop,cell));
         }
         for(int side=-1;side<=1;side+=2){
             Box(bottom+width*side,dir*.076f,normal*.16f,floor,iron);
@@ -200,6 +202,7 @@ public sealed partial class Chennai {
                 }
             }else if(len>5.5f && Pick(3)!=0){
                 var door=mid+norm*.085f;
+                localDoors.Add(new Entry(door+norm*.45f,modern?"Office lobby":"Residence",modern?Space.Office:Space.Home));
                 Box(door,dir*.84f,norm*.095f,2.5f,C(0x634534,29));
                 Box(door+U*2.5f,dir*1.14f,norm*.41f,.17f,cement);
             }
@@ -395,6 +398,7 @@ public sealed partial class Chennai {
         if(!index.TryGetValue(key,out var slot)&&!vergeIndex.ContainsKey(key)&&!deckTiles.ContainsKey(key)&&!districtTiles.ContainsKey(key))return;
         sector=new GameObject("Chennai "+key).transform;live[key]=sector.gameObject;
         buildingBays=facades[key]=new();
+        localDoors=doorways[key]=new();
         assigned.Clear();surfaced.Clear();lastShop=-1;
         rand=new System.Random(key.x*34591+key.y);
         var paths=lanes[key]=new();
@@ -497,7 +501,7 @@ public sealed partial class Chennai {
                 if(go.TryGetComponent<MeshCollider>(out var wall))Destroy(wall.sharedMesh);
                 go.SetActive(false);Destroy(go);
             }
-            live.Remove(key);lanes.Remove(key);facades.Remove(key);
+            live.Remove(key);lanes.Remove(key);facades.Remove(key);doorways.Remove(key);
         }
         int budget=2;
         for(int radius=0;radius<=4;radius++)
