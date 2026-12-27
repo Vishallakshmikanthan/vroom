@@ -13,7 +13,7 @@ public sealed partial class Chennai {
         Check(lightHour==Evening && Shader.GetGlobalFloat(EveningId)==1,"evening preset");
         cycling=true;
         AdvanceLighting(150);
-        Check(lightHour==0 && Shader.GetGlobalFloat(NightId)==1,"midnight");
+        Check(lightHour==0 && Shader.GetGlobalVector(SkyId).x==1,"midnight");
         cycling=false;
         AdvanceLighting(30);
         Check(lightHour==0,"pause");
@@ -29,7 +29,7 @@ public sealed partial class Chennai {
         Check(!cycling && lightHour==Evening,"manual override");
         SwitchLight();
         Check(sun.color==daylightColor && sun.intensity==daylightIntensity &&
-            Shader.GetGlobalFloat(EveningId)==0 && Shader.GetGlobalFloat(NightId)==0,"restore daylight");
+            Shader.GetGlobalFloat(EveningId)==0 && Shader.GetGlobalVector(SkyId)==Vector4.zero,"restore daylight");
 
         foreach(int id in new[]{0,1,2,5,6}){
             Arrive(id);

@@ -14,7 +14,8 @@ Shader "Vroom/Coastal Sky" {
     Output o;o.h=TransformObjectToHClip(p.xyz);o.ray=p.xyz;return o;
  }
  sampler2D _Daylight;
- float _Evening, _ChennaiNight;
+ float _Evening;
+ float4 _ChennaiSky; // x = moonlight, y = sunrise or sunset warmth
  half4 frag(Output i):SV_Target {
    float3 d=normalize(i.ray);
    float2 uv=float2(.5+atan2(d.x,d.z)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31830989);
@@ -27,7 +28,8 @@ Shader "Vroom/Coastal Sky" {
    moonlit+=float3(.6,.76,1)*(.085*pow(sunlight,64)+smoothstep(.9999,.99997,sunlight)*1.8);
    sky+=float3(1,.67,.36)*(.44*pow(sunlight,17)+3.6*pow(sunlight,270)+smoothstep(.99973,.99992,sunlight)*30);
    float3 dusk=sky*float3(.058,.084,.178)+float3(.52,.177,.053)*exp(-max(0,d.y)*11)*(.24+sunlight);
-   return half4(lerp(lerp(sky,dusk,_Evening),moonlit,_ChennaiNight),1);
+   float3 twilight=lerp(sky,dusk,_Evening)*lerp(float3(1,1,1),float3(1.19,.76,.56),_ChennaiSky.y);
+   return half4(lerp(twilight,moonlit,_ChennaiSky.x),1);
  }
  ENDHLSL
  }

@@ -335,6 +335,8 @@ SubShader {
    float spec=pow(saturate(dot(reflect(-sun.direction,N),V)),shine);
    if(kind==0&&p.y>.002&&p.y<.08)base*=.59+.39*noise(p.xz*62);
    ambient*=lerp(float3(1,1,1),float3(.19,.26,.44),_Evening);
+   // Keep unlit Chennai streets and the shadowed sides of landmarks readable.
+   ambient+=float3(.105,.105,.125)*(_ChennaiClarity*_Evening);
    float3 result=base*ambient+sun.color*vis*(base*ndl*.82+spec*gloss)+extra;
    // Enclosed Chennai rooms have overhead lights independent of street time.
    if(_ChennaiClarity>.5 && p.y>1400){

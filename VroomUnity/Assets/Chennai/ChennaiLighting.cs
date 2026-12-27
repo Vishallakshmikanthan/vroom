@@ -9,8 +9,9 @@ public sealed partial class Chennai {
     double lightHour=Morning;
     bool cycling;
     static readonly int EveningId=Shader.PropertyToID("_Evening");
-    static readonly int NightId=Shader.PropertyToID("_ChennaiNight");
-    float previousEvening,previousNight;
+    static readonly int SkyId=Shader.PropertyToID("_ChennaiSky");
+    float previousEvening;
+    Vector4 previousSky;
     Color daylightColor;
     float daylightIntensity;
     Quaternion daylightRotation;
@@ -22,15 +23,15 @@ public sealed partial class Chennai {
         daylightIntensity=sun.intensity;
         daylightRotation=sun.transform.rotation;
         previousEvening=Shader.GetGlobalFloat(EveningId);
-        previousNight=Shader.GetGlobalFloat(NightId);
+        previousSky=Shader.GetGlobalVector(SkyId);
         lightingReady=true;
-        Shader.SetGlobalFloat(NightId,0);
+        Shader.SetGlobalVector(SkyId,Vector4.zero);
         Shader.SetGlobalFloat(EveningId,0);
     }
 
     void RestoreLighting(){
         if(!lightingReady)return;
-        Shader.SetGlobalFloat(NightId,previousNight);
+        Shader.SetGlobalVector(SkyId,previousSky);
         Shader.SetGlobalFloat(EveningId,previousEvening);
         if(!sun)return;
         sun.color=daylightColor;
@@ -67,6 +68,6 @@ public sealed partial class Chennai {
         sun.color=Color.Lerp(warm,new Color(.59f,.73f,1),night);
         sun.intensity=Lerp(Lerp(daylightIntensity,.23f,dusk),.17f,night);
         Shader.SetGlobalFloat(EveningId,dusk);
-        Shader.SetGlobalFloat(NightId,night);
+        Shader.SetGlobalVector(SkyId,new Vector4(night,4*dusk*(1-dusk),0,0));
     }
 }
