@@ -108,6 +108,8 @@ public sealed partial class Chennai : MonoBehaviour {
         SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
+        int lighting=Array.IndexOf(args,"-chennaiLighting");
+        if(lighting>=0 && lighting+1<args.Length)StartCoroutine(LandmarkReview(args[lighting+1],lighting:true));
         int photos=Array.IndexOf(args,"-chennaiLandmarks");
         if(photos>=0 && photos+1<args.Length)StartCoroutine(LandmarkReview(args[photos+1]));
         int areas=Array.IndexOf(args,"-chennaiDistricts");
@@ -340,7 +342,7 @@ public sealed partial class Chennai : MonoBehaviour {
         Shader.SetGlobalVectorArray("_Contact",contacts);
     }
     // Render the same tour camera even when the player has no visible window.
-    IEnumerator LandmarkReview(string path,bool neighbourhoods=false,bool streets=false){
+    IEnumerator LandmarkReview(string path,bool neighbourhoods=false,bool lighting=false,bool streets=false){
         review=true;tour=false;hidden=true;SetCursor();Directory.CreateDirectory(path);
         var targetTexture=new RenderTexture(1280,720,24);
         var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
@@ -356,6 +358,8 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         if(streets){
             yield return ReviewStreets(Capture);
+        }else if(lighting){
+            yield return ReviewLighting(Capture);
         }else if(neighbourhoods){
             foreach(var (name,x,z,angle) in new[]{
                 ("Mylapore",7360,3720,94),("George Town",8922,10188,118),
@@ -381,7 +385,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         cam.targetTexture=null;
         Destroy(image);Destroy(targetTexture);
-        Debug.Log(streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
+        Debug.Log(lighting?"CHENNAI LIGHTING COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
     IEnumerator Tour(string path){
         void Verify(bool ok,[System.Runtime.CompilerServices.CallerLineNumber]int line=0){if(!ok)Debug.LogError("CHENNAI check failed at "+line);}

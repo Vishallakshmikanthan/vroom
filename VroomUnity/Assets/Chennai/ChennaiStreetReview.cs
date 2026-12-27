@@ -3,6 +3,45 @@ using System.Collections;
 using UnityEngine;
 
 public sealed partial class Chennai {
+    IEnumerator ReviewLighting(Action<string> capture){
+        void Check(bool pass,string what){
+            if(!pass)Debug.LogError("CHENNAI check failed lighting "+what);
+        }
+        AdvanceLighting(60);
+        Check(!cycling && lightHour==Morning && sun.intensity==daylightIntensity,"fixed startup");
+        SwitchLight();
+        Check(lightHour==Evening && Shader.GetGlobalFloat(EveningId)==1,"evening preset");
+        cycling=true;
+        AdvanceLighting(150);
+        Check(lightHour==0 && Shader.GetGlobalFloat(NightId)==1,"midnight");
+        cycling=false;
+        AdvanceLighting(30);
+        Check(lightHour==0,"pause");
+        cycling=true;
+        AdvanceLighting(240);
+        Check(lightHour==Morning && Quaternion.Angle(sun.transform.rotation,daylightRotation)<.1f,"dawn");
+        for(int i=0;i<720;i++){
+            var before=sun.transform.rotation;
+            AdvanceLighting(1);
+            Check(Quaternion.Angle(before,sun.transform.rotation)<1 && sun.intensity>0,"continuous light");
+        }
+        SwitchLight();
+        Check(!cycling && lightHour==Evening,"manual override");
+        SwitchLight();
+        Check(sun.color==daylightColor && sun.intensity==daylightIntensity &&
+            Shader.GetGlobalFloat(EveningId)==0 && Shader.GetGlobalFloat(NightId)==0,"restore daylight");
+
+        foreach(int id in new[]{0,1,2,5,6}){
+            Arrive(id);
+            for(int i=0;i<15;i++){Transit(.05f);CameraPose();yield return null;}
+            foreach(float hour in new[]{8f,17.5f,19f,22f}){
+                lightHour=hour;
+                ApplyLighting();
+                yield return null;
+                capture("Stop"+id+"-"+(int)(hour*100));
+            }
+        }
+    }
     IEnumerator ReviewStreets(Action<string> capture){
         void Check(bool pass,string what){
             if(!pass)Debug.LogError("CHENNAI check failed "+what);
