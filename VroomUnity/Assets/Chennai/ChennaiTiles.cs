@@ -83,23 +83,25 @@ public sealed partial class Chennai {
         }
     }
     struct Bay {
-        public Matrix4x4 transform;
-        public Vector3 center,normal;
+        public Vector3 bottom,scale,center,normal;
         public Mesh mesh;
-        public bool retail;
     }
     readonly Dictionary<Vector2Int,List<Bay>> facades=new();
     List<Bay> buildingBays;
     void Detail(Vector3 bottom,Vector3 normal,float width,float h,int id,bool shop){
         buildingBays.Add(new Bay{
-            transform=Matrix4x4.TRS(bottom,Quaternion.LookRotation(-normal),new Vector3(width/5,h/(shop?2.64f:3.35f),1)),
-            center=bottom+U*(h*.5f),normal=normal,retail=shop,
+            bottom=bottom,scale=new Vector3(width/5,h/(shop?2.64f:3.35f),1),
+            center=bottom+U*(h*.5f),normal=normal,
             mesh=models[(shop?"Shop":"Home")+id]
         });
     }
-    // Reuse Blender meshes and submit only nearby, camera-facing bays.
+    // Shared meshes with persistent renderers also appear in reflections
+    // and in a manual Camera.Render pass on the next frame.
+    readonly List<MeshFilter> bayPool=new();
+    int visibleBays;
     void LateUpdate(){
         if(room)return;
+        int used=0;
         var eye=cam.transform.position;var forward=cam.transform.forward;
         var origin=Key(eye);
         foreach(var pair in facades){
@@ -109,9 +111,23 @@ public sealed partial class Chennai {
                 if(v.sqrMagnitude>120*120 || Vector3.Dot(v,bay.normal)>1.1f)continue;
                 float depth=Vector3.Dot(v,forward)+6;
                 if(depth<0||depth*depth*3.4f<v.sqrMagnitude)continue;
-                Graphics.DrawMesh(bay.mesh,bay.transform,cityMaterial,0,cam);
+                if(used==bayPool.Count){
+                    var go=new GameObject("Street facade");
+                    bayPool.Add(go.AddComponent<MeshFilter>());
+                    go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
+                }
+                var filter=bayPool[used++];
+                if(!filter.gameObject.activeSelf)filter.gameObject.SetActive(true);
+                if(filter.sharedMesh!=bay.mesh)filter.sharedMesh=bay.mesh;
+                var t=filter.transform;
+                if(t.position!=bay.bottom){
+                    t.SetPositionAndRotation(bay.bottom,Quaternion.LookRotation(-bay.normal));
+                    t.localScale=bay.scale;
+                }
             }
         }
+        while(visibleBays>used)bayPool[--visibleBays].gameObject.SetActive(false);
+        visibleBays=used;
     }
     static readonly int[] boards={5,1,4,2,6,7};
     static readonly int[] fabrics={0xb7472d,0x246961,0xb47f3c,0x234073,0xa92a39,0xede5c9};
