@@ -77,6 +77,14 @@ public sealed partial class Chennai {
             for(int i=-1;i<=1;i++){
                 var p=V(t.x,t.z)-front*(t.number==4?183:157)+Forward(69)*i*54;
                 Model("Airliner",p,159);
+                var right=Forward(69);
+                Strip(p-front*43-U*.042f,p+front*36-U*.042f,right*26.98f,C(0x9f9a8b));
+                Strip(p-front*42-U*.019f,p+front*14-U*.019f,right*.17f,C(0xe8ab26));
+                for(int j=-1;j<=1;j+=2){
+                    var side=p+j*right*23-U*.018f;
+                    Strip(side-front*25,side+front*21,right*.14f,C(0xf7f0db));
+                    Strip(side+front*21,side+front*21-right*j*13,front*.16f,C(0xd1c4ab));
+                }
             }
         }
         spots=list.ToArray();
@@ -153,10 +161,10 @@ public sealed partial class Chennai {
         switch(t.number){
             case 1: Vault(-109,106,5,79,6);Vault(-133,140,-66,-14,8);break;
             case 4: Vault(-87,138,3,72,6);Vault(-134,51,-72,-13,5);break;
-            case 2: Vault(-137,136,-78,95,9);break;
+            case 2: Vault(-137,33,-78,95,6);Vault(33,147,-78,43,4);break;
         }
         float setback=TerminalFront(t);
-        for(int i=-5;i<=5;i++){
+        for(int i=-5;i<=(gold?1:5);i++){
             var p=centre+along*(i*15)+front*setback;
             Box(p+front*1.13f,along*.42f,front*.42f,16.1f,trim);
             Box(p+front*1.22f+U*5.2f,along*7.5f,front*2.7f,.46f,trim);
@@ -169,8 +177,11 @@ public sealed partial class Chennai {
     static float TerminalFront(Terminal t)=>t.number==1?73:t.number==4?66:92;
     void StationBuildings(){
         foreach(var t in terminals.Values){
-            var entrance=V(t.x,t.z,11.2f)+Forward(159)*(TerminalFront(t)+2);
-            Board(transform,entrance,-21,59,3.8f,Color.white).text="CHENNAI    /    TERMINAL  "+t.number;
+            var entrance=V(t.x,t.z,11.2f)+Forward(159)*(TerminalFront(t)+2.4f);
+            if(t.number==2)entrance-=Forward(69)*33;
+            var sign=Board(transform,entrance,-21,5.9f,.38f,Color.white);
+            sign.transform.parent.localScale*=10;
+            sign.text="CHENNAI    /    TERMINAL  "+t.number;
         }
         foreach(var pair in stations){
             var s=pair.Value;var name=spots[pair.Key].name;
