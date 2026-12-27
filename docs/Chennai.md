@@ -23,6 +23,7 @@ Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders
 | C | Toggle fly mode and driving |
 | Q / E and left Shift | Descend, climb and fly faster. Shift also lets you run on foot. |
 | H | Hide or restore the HUD |
+| J | Cycle through Auto weather, Rain and Clear |
 | K | Start, pause or resume the day–night cycle |
 | L | Stop the cycle and switch between fixed morning and evening light |
 | R | Recover the vehicle in water. On land, recalculate the active route or return to the selected destination when guidance is off. |
@@ -32,6 +33,12 @@ Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders
 The city opens at 08:00 with time stopped. Press **K** outdoors or during the tour to start the clock. One game hour takes 30 seconds, so a full day lasts 12 minutes. The clock pauses inside buildings and while the map is open. Vehicle physics, fares and transit keep their usual timing.
 
 For a quick evening drive, press **L** at startup to jump to 19:00, then **K** to watch the sky darken. Press **K** again to hold the light for a photo. **H** hides the HUD. The times are artistic lighting presets for gameplay.
+
+## Rain and wet roads
+
+**Auto weather** starts with clear skies. After 45 seconds outdoors, clouds build and a shower starts. Showers vary in strength and last about 35–75 seconds, with 80–150 seconds of clearing weather between them. The forecast runs while the daylight clock is stopped and pauses on the map and indoors.
+
+Press **J** once from Auto to keep it raining, again for clear skies and once more to restart Auto. Give the rain about five seconds to build. Water collects in low patches on the asphalt, softening reflections as drops hit. When the rain stops, a fully wet road takes about a minute to dry. Rain changes visibility and road appearance. Steering, braking and the depth of mapped waterways stay the same.
 
 ## Street navigation
 
@@ -129,6 +136,8 @@ The Blender script regenerates art/Chennai.blend and Models.gz. Save manual chan
 
 
 ### Regenerating landmark placements
+
+Run the Windows player with `-batchmode -chennaiWeather <absolute-output-folder> -logFile <absolute-log-path>` to check the forecast, manual modes, indoor and map pauses, road drying and combined night lighting. The check saves 18 views and logs offscreen frame times from the same camera in dry and rainy weather. Look for `CHENNAI WEATHER COMPLETE` and check the log for failed checks, exceptions and shader errors. These timings include an explicit camera render and apply only to this test scene.
 
 For a lighting check, run the Windows player with `-batchmode -chennaiLighting <absolute-output-folder> -logFile <absolute-log-path>` on a machine with graphics enabled. The player checks the fixed presets, midnight rollover, map and interior pauses and a full cycle. It saves 20 camera views across five locations. Check for `CHENNAI LIGHTING COMPLETE` and no failed checks, exceptions or shader errors.
 
