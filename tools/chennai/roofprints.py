@@ -45,4 +45,3 @@ with gzip.open(archive) as data, out.with_suffix('.tmp').open('wb') as dest:
 out.with_suffix('.tmp').replace(out)
 for i in range(0,length,step):
     (cache / f'{i:010d}.gzpart').unlink(missing_ok=True)
-

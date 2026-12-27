@@ -118,4 +118,3 @@ if __name__ == '__main__':
     with (root/'Heights.bin').open('wb') as f:
         f.write(struct.pack('<4sII',b'HT01',guide['worldBytes'],len(out)))
         out.tofile(f)
-

@@ -76,4 +76,3 @@ with (root/'World.bin').open('rb') as f:
             pos+=9+n*8+m*2
 assert not pending
 print(len(meshes),'valid meshes,',len(pins),'tour views,',len(all_records),'verified tile record offsets')
-

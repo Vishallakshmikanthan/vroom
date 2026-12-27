@@ -1009,4 +1009,3 @@ for x,y,angle in [(-31,114,78.2),(32,116,104),(92,88,128.7),(132,36,154.8),
     rotate_section(start,x,y,-math.radians(angle))
 terminal_parts.append(len(V))
 finish('Kilambakkam')
-

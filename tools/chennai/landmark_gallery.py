@@ -56,4 +56,3 @@ document.querySelector('input').addEventListener('input',e=>{
 </script></html>"""
 (folder/'index.html').write_text(page.replace('COUNT',str(len(cards))).replace('CARDS','\n'.join(cards)),encoding='utf8')
 print('Verified and indexed',len(cards),'views in',folder)
-

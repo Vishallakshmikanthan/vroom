@@ -59,4 +59,3 @@ points = s.points(trees)
 assert clear(obstacles,points,4).all()
 assert clear(s.STRtree(np.concatenate([filler,roofs])),points,4).all()
 print(len(points),'canopy positions clear of buildings and route reserves')
-
