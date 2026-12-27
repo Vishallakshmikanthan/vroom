@@ -50,6 +50,7 @@ SubShader {
   samplerCUBE _RoadProbe;
   float _Brake;
   float _Evening;
+  float4 _ChennaiWeather; // rain, surface water, cloud cover
   float4 _Walker;
   float4 _Contact[13];
   struct Attributes {float3 p:POSITION;float3 n:NORMAL;float4 c:COLOR;};
@@ -239,9 +240,21 @@ SubShader {
      shine=28;
      extra=float3(.072,.089,.104)*f*(.5+.5*patches);
      float film=smoothstep(.27,.78,patches*.58+.23*fine+.26*noise(p.xz*.09));
-     float3 wetRay=reflect(-V,normalize(float3(bump.x*.067,1,bump.y*.074)));
-     float3 reflected=texCUBElod(_RoadProbe,float4(wetRay,1.85+fine*1.18)).rgb;
-     extra=extra*(1-.93*_Evening)+min(reflected,2.5)*film*(.068+.33*f+.25*_Evening);
+     // Low patches fill first and hold water longest. Reuse the one road-probe sample.
+     float wet=_ChennaiWeather.y;
+     float pool=smoothstep(.72,1.35,film*.75+wet);
+     film=lerp(film,wet*(.26+.74*pool),_ChennaiClarity);
+     float2 slope=bump*float2(.067,.074)*(1-.64*film*wet);
+     if(_ChennaiWeather.x>.001 && dist<24){
+        float2 cell=p.xz*1.8;
+        float phase=frac(hash(floor(cell))+_Time.y*2.3);
+        float2 center=frac(cell)-.5;
+        float ring=1-smoothstep(.012,.065,abs(length(center)-phase*.42));
+        slope+=center*ring*(1-phase)*.36*_ChennaiWeather.x*(1-smoothstep(12.,24.,dist));
+     }
+     float3 wetRay=reflect(-V,normalize(float3(slope.x,1,slope.y)));
+     float3 reflected=texCUBElod(_RoadProbe,float4(wetRay,1.85+fine*1.18-1.5*film*wet)).rgb;
+     extra=extra*(1-.93*_Evening)+min(reflected,2.5)*film*(.068+.33*f+.25*_Evening+wet*(.16+.34*f));
      base*=1-.37*film;
      float occlusion=1;
      for(int n=0;n<13;n++){
@@ -272,6 +285,9 @@ SubShader {
        base+=float3(.065,.046,.029)*dust*(.19+grain+.42*fine);
        gloss+=.09*track;
        extra+=float3(.041,.045,.053)*f*film*(1.-dust);
+       base*=1-.43*wet;
+       gloss+=.35*film*occlusion;
+       shine+=65*wet;
      }
    }
    if(kind==13||kind==19){
@@ -380,6 +396,11 @@ SubShader {
    if(_Walker.z>0&&abs(p.y-_Walker.w)<.075&&N.y>.88){
       float2 q=(p.xz-_Walker.xy)/float2(.45,.41);
       result*=1-.58*exp(-dot(q,q)*1.22)*_Walker.z;
+   }
+   if(_ChennaiWeather.z>0 && p.y<1400){
+      float3 mist=lerp(float3(.4,.47,.53),float3(.045,.065,.103),night);
+      haze=lerp(haze,mist,_ChennaiWeather.z);
+      fog=lerp(fog,1-exp(-max(0.,dist-8)*.0065),_ChennaiWeather.x);
    }
    result=lerp(result,haze,fog);
    return half4(result,1);
