@@ -129,6 +129,9 @@ public sealed partial class Chennai : MonoBehaviour {
         public bool active;
         public Vector3 start,end;
         public int from,to;
+        public int next;
+        public float nextSpeed,nextOffset,cornerSpeed;
+        public Vector3 enter,leave;
     }
     readonly List<Fleet> traffic=new();
     void SetupTraffic(){
