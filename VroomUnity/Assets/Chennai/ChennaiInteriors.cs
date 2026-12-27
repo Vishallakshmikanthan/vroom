@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
-    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office }
+    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office,Arcade }
     readonly struct Entry {
         public readonly Vector3 at;
         public readonly string title;
@@ -25,9 +25,10 @@ public sealed partial class Chennai {
         if(terminals.TryGetValue(id,out var t)){
             entry=new Entry(p.Pin,p.name,Space.Airport,t.number);return true;
         }
-        if(p.model=="" && id!=10 && id!=11)return false;
+        if(string.IsNullOrEmpty(p.model) && id!=10 && id!=11)return false;
         if(p.model is "Victory" or "Schmidt" or "Obelisk" or "MGR" or "Anna" or "Amma" or "Kalaignar")return false;
         Space use=p.model switch {
+            ""=>Space.Arcade,
             "Books" or "Library"=>Space.Library,
             "Gopuram" or "Kalikambal" or "TwinTemples" or "Marundeeswarar" or "Mylapore" or "Velveeswarar" or "Triplicane" or "Thyagaraja"=>Space.Temple,
             "Santhome" or "Luz" or "FortChurch" or "Cathedral" or "Armenian"=>Space.Church,
@@ -59,6 +60,10 @@ public sealed partial class Chennai {
                 var closest=a+edge*Clamp01(Vector3.Dot(player-a,edge)/Max(.01f,edge.sqrMagnitude));
                 if((closest-player).sqrMagnitude<24)return PlaceEntry(pair.Key,out entry);
             }
+        }
+        for(int id=10;id<=11;id++){
+            if((spots[id].Pin-player).sqrMagnitude<90*90 && Physics.Raycast(player+U,Forward(yaw),4))
+                return PlaceEntry(id,out entry);
         }
         if(entry.title!=null)return true;
         foreach(int id in tourStops){
@@ -236,6 +241,23 @@ public sealed partial class Chennai {
             else for(int j=0;j<3;j++){
                 Shelves(-5,-3-3*j,16);Shelves(4,-3-3*j,16);
             }
+        }else if(e.use==Space.Arcade){
+            for(int side=-1;side<=1;side+=2){
+                var centre=V(9.38f*side,-6);
+                Block(centre.x,centre.z,0,.97f,15.58f,3.65f,iron,true);
+                Block(centre.x,centre.z,3.58f,2.46f,15.6f,.25f,accent);
+                Block(8.35f*side,-6,3.49f,.13f,15.45f,.1f,light);
+                for(int j=0;j<3;j++){
+                    int trade=(e.trade+j+(side>0?3:0))%6;
+                    Sign(V(side*8.71f,-11+5*j,3.11f),-N*(side*1.95f),Chennai.boards[trade],.39f);
+                }
+            }
+            for(int i=0;i<3;i++){
+                float z=-9+i*4;
+                Bench(-2.3f,z,0);Bench(2.3f,z,0);
+                Block(0,z,7,3.44f,3.5f,.08f,light);
+            }
+            BoardAt(0,2.86f,2.18f,7,"Food court     /     Level 1   >");
         }else if(e.use==Space.Home){
             Bench(-2,-2,0);Block(-2,-3.3f,0,1.45f,.64f,.44f,oak,true);
             Shelves(-2,2.31f,13);
@@ -274,6 +296,13 @@ public sealed partial class Chennai {
         }
         if(rail||metro)for(int j=-1;j<=1;j++)
             Model(metro?"Train":"Suburban",V(-7.93f,j*20.55f,InteriorY-.91f),0,root);
+        if(e.use==Space.Arcade)for(int side=-1;side<=1;side+=2){
+            for(int j=0;j<3;j++){
+                int trade=(e.trade+j+(side>0?3:0))%6;
+                Model("Shop"+trade,V(side*8.85f,-11+5*j,InteriorY),side*90,root);
+            }
+            Visitor(root,side*6.97f,-8+side*2,side*81);
+        }
         if(e.use==Space.Shop)Model("Shop"+e.trade,V(-1.52f,.47f,InteriorY),0,root).localScale=new(.73f,1,1);
         foreach(var sign in boards)Board(root,sign.p,0,sign.w,.7f,new Color(1,.87f,.54f)).text=sign.text;
         Cursor.lockState=review?CursorLockMode.None:CursorLockMode.Locked;
