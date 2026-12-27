@@ -356,6 +356,7 @@ for family in ("Bus","Train","Suburban"):
     label('SOUTHERN RAILWAY' if family=='Suburban' else 'CHENNAI METRO' if train else 'M T C',0,-Y-.075,1.44,.18,white)
     finish(family)
 
+exec(compile((here/'chennai_transport.py').read_text(encoding='utf-8-sig'),'chennai_transport.py','exec'))
 exec(compile((here/'streetkit.py').read_text(encoding='utf-8-sig'),'streetkit.py','exec'))
 for i in range(24):
     rod((.002*i*i,0,.41*i),(.002*(i+1)**2,0,.41*(i+1)),.245-.004*i,rng.choice(['695348','775a45','544437']),8,.215-.004*i)
