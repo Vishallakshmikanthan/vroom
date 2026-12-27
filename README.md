@@ -2,19 +2,19 @@
 
 Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the 58-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
 
-[Explore on foot](docs/Chennai-streets.md) at Guindy Metro, Mambalam railway station and Chennai airport. Search the map for a station or terminal and select **Explore inside**.
+![The red clock tower and station frontage of MGR Chennai Central at 17:30](docs/chennai-central-sunset.png)
 
-**[City gallery](docs/Chennai-gallery.md) · [Controls and coverage](docs/Chennai.md) · [Blender scene](art/Chennai.blend) · [City data](VroomUnity/Assets/StreamingAssets/Chennai/)**
+## Drive from morning into night
 
-The Windows build uses satellite-derived building outlines, heights and tree cover. Compare the [neighbourhood views](docs/Chennai-gallery.md#above-the-neighbourhoods) with the [satellite reference map](docs/chennai-satellite.png). The [map credits](VroomUnity/Assets/StreamingAssets/Chennai/MapCredits.txt) list data sources and licences.
+Press **K** to start the clock. A full day takes 12 minutes. Press **K** again to hold the light or **L** to jump between morning and evening. For a night drive, press **L** at startup, then **K**. Watch the windows light up as you pass under the tracks in Tambaram.
 
-![Chennai Central in the Windows player](docs/chennai-central.png)
-
-| Kathipara Interchange | Route 29C in Otteri |
+| Tambaram · 08:00 | Chennai Lighthouse · 17:30 |
 | --- | --- |
-| ![Elevated ramps and surface roads at Kathipara](docs/chennai-bridge.png) | ![MTC bus displaying Besant Nagar and Otteri](docs/chennai-bus.png) |
-| **Kapaleeshwarar Temple** | **Chennai Metro** |
-| ![The temple gateway in Mylapore](docs/chennai-temple.png) | ![A blue and white train on elevated tracks](docs/chennai-metro.png) |
+| ![Driving beside the elevated tracks in Tambaram in daylight](docs/chennai-tambaram-morning.png) | ![Late afternoon light on the striped tower at Marina Beach](docs/chennai-lighthouse-afternoon.png) |
+| **Kapaleeshwarar Temple · 19:00** | **Tambaram · 22:00** |
+| ![The temple gateway against the sunset over Mylapore](docs/chennai-mylapore-dusk.png) | ![The same Tambaram road at night with lit windows and reflections](docs/chennai-tambaram-night.png) |
+
+All five screenshots come from the Chennai Windows player at 1280 × 720 with the HUD hidden.
 
 ## Play Chennai from source
 
@@ -23,6 +23,12 @@ The Windows build uses satellite-derived building outlines, heights and tree cov
 3. Press **T** to toggle the tour and **←** or **→** to change stops. You can also select **View landmark** on a modelled destination. Press **F** to leave a stopped car. Stop near a passenger and press **G** to start a fare.
 
 For a Windows build, choose **Vroom → Build Chennai for Windows** and run `VroomUnity/Builds/ChennaiMetro/Chennai.exe`.
+
+[Explore on foot](docs/Chennai-streets.md) at Guindy Metro, Mambalam railway station and Chennai airport. Search the map for a station or terminal and select **Explore inside**.
+
+**[City gallery](docs/Chennai-gallery.md) · [Controls and coverage](docs/Chennai.md) · [Blender scene](art/Chennai.blend) · [City data](VroomUnity/Assets/StreamingAssets/Chennai/)**
+
+The Windows build uses satellite-derived building outlines, heights and tree cover. Compare the [neighbourhood views](docs/Chennai-gallery.md#above-the-neighbourhoods) with the [satellite reference map](docs/chennai-satellite.png). The [map credits](VroomUnity/Assets/StreamingAssets/Chennai/MapCredits.txt) list data sources and licences.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [geography notes](docs/Chennai.md#geography-and-architecture-references) cover licensing and sources. Transit runs in simulation time. Building facades and elevations are approximate.
 
