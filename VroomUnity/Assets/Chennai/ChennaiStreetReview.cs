@@ -12,6 +12,19 @@ public sealed partial class Chennai {
             cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(focus-eye));
         }
         Check(stations.Count==113&&terminals.Count==3,"hub count");
+        foreach(bool metro in new[]{true,false}){
+            var run=railService.Find(v=>v.metro==metro&&v.stops.Count>0);
+            Check(run!=null,"matched station stops");
+            if(run==null)continue;
+            float stop=run.stops[0];
+            foreach(float sign in new[]{1f,-1f}){
+                run.at=stop-sign*5;run.wait=0;run.sign=sign;run.speed=2;
+                for(int i=0;i<200;i++)run.Step(.04f);
+                Check(run.at==stop&&run.wait>0&&run.speed==0,"platform dwell");
+                run.wait=0;run.Step(.1f);
+                Check((run.at-stop)*sign>0,"depart platform");
+            }
+        }
         Arrive(9,true);var start=player;
         foreach(int id in new[]{9,171,4,5,280,pinID-2,-1,-2}){
             Entry entry;

@@ -13,6 +13,7 @@ public sealed partial class Chennai {
         public float at,speed,wait,sign=1;
         public Transform[] coaches;
         public bool metro;
+        public readonly List<float> stops=new();
         public LineRun(Vector3[] p){
             points=p;meters=new float[p.Length];
             for(int i=1;i<p.Length;i++)meters[i]=meters[i-1]+Vector3.Distance(p[i-1],p[i]);
@@ -23,14 +24,37 @@ public sealed partial class Chennai {
             i=Clamp(~i,1,points.Length-1);
             return Vector3.Lerp(points[i-1],points[i],InverseLerp(meters[i-1],meters[i],distance));
         }
+        public void Platform(Vector3 site){
+            float best=12*12,stop=-1;
+            for(int j=1;j<points.Length;j++){
+                var d=points[j]-points[j-1];
+                float t=Clamp01(Vector3.Dot(site-points[j-1],d)/Max(.001f,d.sqrMagnitude));
+                float gap=(site-points[j-1]-d*t).sqrMagnitude;
+                if(gap>=best)continue;
+                best=gap;stop=Lerp(meters[j-1],meters[j],t);
+            }
+            // 'at' follows the leading coach. Centre the consist at the platform.
+            if(stop<0)return;
+            stop+=(coaches.Length-1)*10.275f;
+            if(stop<20+(coaches.Length-1)*20.55f||stop>Length-20)return;
+            foreach(float other in stops)if(Abs(other-stop)<85)return;
+            stops.Add(stop);
+        }
         public void Step(float dt){
             float end=Length-10.33f,begin=10.33f+(coaches.Length-1)*20.55f;
-            float left=sign>0?end-at:at-begin;
             if(wait>0)wait-=dt;
             else{
+                float target=sign>0?end:begin;
+                foreach(float stop in stops)
+                    if((stop-at)*sign>0 && (target-stop)*sign>0)target=stop;
+                float left=Abs(target-at);
                 speed=MoveTowards(speed,Min(metro?17:21,Sqrt(Max(0,2.6f*left))),dt*1.26f);
-                at=Clamp(at+sign*speed*dt,begin,end);
-                if(left<.17f){wait=4;sign=-sign;speed=0;}
+                at=MoveTowards(at,target,speed*dt);
+                if(Abs(target-at)<.12f){
+                    speed=0;at=target;
+                    if(target==begin||target==end){wait=4;sign=-sign;}
+                    else wait=metro?14:21;
+                }
             }
             for(int i=0;i<coaches.Length;i++){
                 float d=at-i*20.55f;var a=Sample(d-8);var b=Sample(d+8);
@@ -44,6 +68,8 @@ public sealed partial class Chennai {
         if(run.Length<175)return;
         int cars=metro?4:6;
         run.coaches=new Transform[cars];
+        foreach(var s in stations.Values)
+            if(s.mode==(metro?2:0))run.Platform(V(s.x,s.z,metro?10:0));
         run.at=Lerp(20.55f*cars,run.Length-15,Repeat(railService.Count*.647f+.26f,1));
         run.speed=9;
         for(int i=0;i<cars;i++)run.coaches[i]=Model(metro?"Train":"Suburban",run.Sample(run.at),0);
