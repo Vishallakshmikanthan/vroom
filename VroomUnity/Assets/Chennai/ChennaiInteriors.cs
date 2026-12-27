@@ -75,6 +75,16 @@ public sealed partial class Chennai {
     Vector3 feet;
     float halfRoom,lengthRoom,leftWall,look,tilt,nearClip;
     readonly List<Rect> furniture=new();
+    readonly List<(Drive.Walker rig,Vector3 p,float yaw)> visitors=new();
+    void Visitor(Transform root,float x,float z,float angle,float y=0){
+        int i=visitors.Count;
+        var colour=(i%5) switch {0=>"aa4731",1=>"255370",2=>"eddbaf",3=>"24635a",_=>"ab713e"};
+        var rig=new Drive.Walker(Instantiate(walker,root),colour,.9f+.035f*(i%4));
+        var p=V(x,z,InteriorY+y);
+        visitors.Add((rig,p,angle));
+        rig.Pose(p,angle,0,0);
+        furniture.Add(new Rect(x-.41f,z-.41f,.82f,.82f));
+    }
     void OpenInterior(Entry e){
         visiting=e;look=tilt=0;
         bool small=e.use==Space.Shop || e.use==Space.Home;
@@ -160,6 +170,23 @@ public sealed partial class Chennai {
         for(float x=left+1.6f;x<w-1;x+=3)Bench(x,l-1,3.06f);
         BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
         if(rail||metro){
+            // Ribbed platform piers, ticket windows and illuminated route band.
+            for(int j=-1;j<=1;j++){
+                float x=3.2f*j;
+                Block(x,2.69f,.72f,2.84f,.27f,1.33f,pane,true);
+                Block(x,2.35f,.86f,2.96f,.55f,.14f,metal,true);
+                for(int k=-1;k<=1;k++)Block(x+k*1.32f,2.48f,.97f,.062f,.083f,1.06f,metal);
+                Block(x,2.41f,1.07f,.59f,.064f,.24f,iron);
+            }
+            for(int j=0;j<3;j++){
+                float z=-10+j*5;
+                Block(-4.43f,z,0,.53f,.65f,h,cement,true);
+                Block(-4.43f,z,1.41f,.58f,.68f,.35f,accent);
+                Block(-4.43f,z,3.82f,.79f,.86f,.24f,metal);
+                Block(-4.43f,z,0,.72f,.83f,.45f,accent);
+            }
+            Block(-4.43f,0,4.06f,1,2*l,.63f,accent);
+            Block(-4.97f,0,4.17f,.08f,2*l,.093f,light);
             Block(-5.35f,0,.007f,.33f,l*2,.024f,C(0xe7b231));
             for(float z=-l+1;z<l;z+=2)Block(-5.35f,z,.034f,.32f,.07f,.01f,iron);
             for(int i=0;i<4;i++){
@@ -168,8 +195,24 @@ public sealed partial class Chennai {
             }
             Bench(-2.85f,-4,0);Bench(-2.85f,-8,0);
             BoardAt(0,-4,3.6f,8,e.trade==9?"1   Airport      /      2   Wimco Nagar Depot":e.title+"    /    01");
-            BoardAt(0,2.9f,2.2f,6,metro?"Tickets      /      Exit   >":"Enquiries     /     Tickets   >");
+            BoardAt(0,2.34f,2.47f,6,metro?"Tickets      /      Exit   >":"Enquiries     /     Tickets   >");
         }else if(airport){
+            for(int s=-1;s<=1;s+=2){
+                for(int j=0;j<4;j++){
+                    float z=-17+j*5,x=11.8f*s;
+                    Block(x,z,0,.74f,.74f,h-1.8f,tile,true);
+                    for(int k=0;k<5;k++)Block(x,z,6.9f+k*.62f,.94f+k*.33f,.94f+k*.33f,.62f,accent);
+                }
+                for(int k=0;k<4;k++){
+                    float x=s*(1.67f+k*2.7f);
+                    for(int j=0;j<4;j++){
+                        float z=-9+j*1.45f;
+                        Block(x,z,0,.36f,.36f,.055f,metal,true);
+                        Block(x,z,.055f,.071f,.071f,.89f,metal);
+                        if(j<3)Block(x,z+.725f,.79f,.039f,1.46f,.084f,accent);
+                    }
+                }
+            }
             for(int j=0;j<6;j++){
                 float x=-11+j*4;
                 Block(x,-2,0,3.1f,1.52f,1.14f,accent,true);
@@ -217,16 +260,28 @@ public sealed partial class Chennai {
         }
         room=EndBatch(e.title);
         var root=room.transform;
-        if(rail||metro)for(int j=-1;j<=1;j++)
-            Model(metro?"Train":"Suburban",V(-7.93f,j*20.55f,-.91f),0,root);
-        if(e.use==Space.Shop)Model("Shop"+e.trade,V(-1.52f,.47f),0,root).localScale=new(.73f,1,1);
-        foreach(var sign in boards)Board(root,sign.p,0,sign.w,.7f,new Color(1,.87f,.54f)).text=sign.text;
         root.position=U*InteriorY;
+        if(rail||metro){
+            Visitor(root,-5.18f,-7,-78);Visitor(root,3.2f,-7.54f,9);
+            Visitor(root,3.12f,1.56f,-4);Visitor(root,-2.9f,1.38f,11);
+            Visitor(root,1.46f,4.7f,171,3.06f);
+        }else if(airport){
+            for(int i=0;i<6;i++)Visitor(root,-11+i*4,-3.29f,i*5-13);
+            Visitor(root,-3.44f,-11,14);Visitor(root,5.1f,-12,179);
+            Visitor(root,2.78f,5.5f,103,3.06f);
+        }else if(e.use==Space.Library){
+            Visitor(root,-3.89f,-4.16f,13);Visitor(root,4.2f,-7.14f,-12);
+        }
+        if(rail||metro)for(int j=-1;j<=1;j++)
+            Model(metro?"Train":"Suburban",V(-7.93f,j*20.55f,InteriorY-.91f),0,root);
+        if(e.use==Space.Shop)Model("Shop"+e.trade,V(-1.52f,.47f,InteriorY),0,root).localScale=new(.73f,1,1);
+        foreach(var sign in boards)Board(root,sign.p,0,sign.w,.7f,new Color(1,.87f,.54f)).text=sign.text;
         Cursor.lockState=review?CursorLockMode.None:CursorLockMode.Locked;
         IndoorView();
     }
     void IndoorView()=>cam.transform.SetPositionAndRotation(feet+U*(InteriorY+1.61f),Quaternion.Euler(tilt,look,0));
     void CloseInterior(){
+        visitors.Clear();
         Destroy(room.GetComponent<MeshFilter>().sharedMesh);room.SetActive(false);Destroy(room);room=null;
         cam.nearClipPlane=nearClip;SetCursor();CameraPose();
     }
@@ -242,6 +297,7 @@ public sealed partial class Chennai {
     }
     void InteriorInput(Keyboard kb,Mouse mouse){
         if(kb.escapeKey.wasPressedThisFrame||kb.eKey.wasPressedThisFrame){CloseInterior();return;}
+        foreach(var v in visitors)v.rig.Pose(v.p,v.yaw,0,Time.deltaTime);
         var delta=mouse==null?Vector2.zero:mouse.delta.ReadValue()*.11f;
         look+=delta.x;tilt=Clamp(tilt-delta.y,-80,80);
         var dir=Forward(look)*((kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0))+
