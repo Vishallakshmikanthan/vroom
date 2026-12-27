@@ -1,5 +1,7 @@
 # Vroom · Chennai
 
+[Explore the street and interior guide](Chennai-streets.md) for the new station, airport, shop and water views.
+
 [Browse the city gallery](Chennai-gallery.md) · [Open the Blender scene](../art/Chennai.blend) · [Explore the city assets](../VroomUnity/Assets/StreamingAssets/Chennai/)
 
 Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders intact. The executable opens as Vroom. In Unity 6000.3.29f1, open **Assets/Scenes/Chennai.unity** and press Play. Terrain, roads and most visible objects load at runtime. The Port Meridian scene and its saves remain separate.
@@ -15,12 +17,13 @@ Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders
 | Hold F | Stand at another available sedan’s door for 1.4 seconds to take it. Your previous vehicle stays parked. |
 | X | Cancel the route and any active fare |
 | WASD | Drive, walk or fly |
+| E on foot | Enter at a doorway prompt. Use E or Esc to return outside. Supported map destinations also offer **Explore inside**. |
 | Space | Brake in the car |
 | Mouse | Look around on foot or in flight. Hold the right button to orbit while driving. |
 | C | Toggle fly mode and driving |
 | Q / E and left Shift | Descend, climb and fly faster. Shift also lets you run on foot. |
 | H / L | Hide or restore the HUD and switch between daylight and evening |
-| R | Recalculate the active route, or return to the selected destination when guidance is off |
+| R | Recover the vehicle in water. On land, recalculate the active route or return to the selected destination when guidance is off. |
 
 ## Street navigation
 
@@ -34,11 +37,11 @@ For the 1,266 directory entries, the [destination access report](Chennai-access.
 
 The [satellite reference map](chennai-satellite.png) shows the height and land-cover inputs. The neighbourhood layer adds 246,567 roof outlines, replaces fallback heights on 309,320 existing building parts and suppresses 56,602 speculative frontages. The overlay also samples 672,661 possible tree locations from tree-covered terrain. Each tile loads on approach. The base map counts below precede these changes. An outline can cover more than one address, and one building can have several outlines.
 
-This is an exterior exploration prototype. The area is a geographic crop from 80.029 to 80.35 degrees east and 12.855 to 13.231 degrees north, about 35 by 42 km. This excludes some outer suburbs. The local projection uses 108,484 metres per longitude degree and 110,631 per latitude degree at Chennai. North is positive Z. The mapped centre of Tambaram is around 15.4 km inland. The suburb marker for Besant Nagar is around 530 m inland. Search for Karl Schmidt Memorial to visit the sand at Elliot’s Beach.
+The area is a geographic crop from 80.029 to 80.35 degrees east and 12.855 to 13.231 degrees north, about 35 by 42 km. This excludes some outer suburbs. The local projection uses 108,484 metres per longitude degree and 110,631 per latitude degree at Chennai. North is positive Z. The mapped centre of Tambaram is around 15.4 km inland. The suburb marker for Besant Nagar is around 530 m inland. Search for Karl Schmidt Memorial to visit the sand at Elliot’s Beach.
 
 - The 22,484 streamed world tiles include 376,435 mapped building polygons plus 65,804 generated frontage buildings tagged as type 4. Mapped shapes do not establish facade accuracy. Heights and road widths fall back to estimates where necessary. Shops, tree placement, vehicle movement and pedestrians are illustrative. The base terrain is flat. Junctions, bridge levels, water boundaries, kerbs and traffic collisions are simplified. Cars and pedestrians can overlap. Some blocks are sparse.
-- The 58 camera stops include different parts of the same site. At Mylapore you can visit the eastern gateway, the inner court and the pavilion in the tank. At Fort St. George you can see the museum, church and Secretariat. Some models show only a front elevation, gateway or wing. Dimensions, nearby buildings and decorative details are approximate. Interiors are outside this model set.
-- The [structure report](Chennai-structures.csv) tracks all 712 reference rows. 51 have a custom exterior and one more has a model at an estimated temple site. 51 use shared campus facades, 270 have a base map feature or pin only, and 238 remain unresolved. The remaining rows describe 83 routes and 18 waterways. Some places appear more than once. The [original atlas](Chennai-coverage.csv) predates the two additional site identifications at Kilambakkam and George Town. Name-only matches still need review.
+- The 58 camera stops include different parts of the same site. At Mylapore you can visit the eastern gateway, the inner court and the pavilion in the tank. At Fort St. George you can see the museum, church and Secretariat. Some models show only a front elevation, gateway or wing. Dimensions, nearby buildings and decorative details are approximate. Supported destinations load separate, interpreted interiors.
+- The original [structure report](Chennai-structures.csv) tracks all 712 reference rows before the station and airport additions. 51 have a custom exterior and one more has a model at an estimated temple site. 51 use shared campus facades, 270 have a base map feature or pin only, and 238 remain unresolved. The remaining rows describe 83 routes and 18 waterways. Some places appear more than once. The [original atlas](Chennai-coverage.csv) predates the two additional site identifications at Kilambakkam and George Town. Name-only matches still need review.
 - The grounds layer styles 821 building parts inside mapped campuses and places 1,953 shelter bays on mapped platforms. It adds 2,001 planting positions in selected grounds. These details are procedural. Their exact appearance and locations have not been surveyed.
 - [Bus data](Chennai-buses.csv) identifies continuous mapped sections of MTC relations. The player simulates movement along those sections and along elevated metro alignments. Service dates, frequency, operating status and timetables are not simulated. The MTC boards update in simulation time using 27 route numbers on 265 connected sections. Destinations come from relation tags. Nearby areas use the closest mapped locality. Stops are inferred from bus stops along each line and may include stops for other routes. Sections restart at their beginning. The [official MTC live service](https://mtcbus.tn.gov.in/) is separate. There is no live GPS connection or bus boarding.
 
@@ -56,7 +59,7 @@ The compiler trims footprints around the corridors occupied by roads and railway
 
 [Photographic references and Blender models](Chennai-art.md) document the art pass. The compiler collects 1,627 named shop points. The renderer looks for nearby eligible storefronts within 13 m and estimates their orientation and trade. This does not verify current storefront occupancy. Nearby shops and upper floors use 24 shared 3D modules. Distant buildings simplify to their base geometry and shader windows. The six landmark miniatures are orthographic renders from the same Blender meshes. The map links each miniature to its geographic position.
 
-Up to 104 local vehicles follow directed roads. They slow behind nearby vehicles. Despawning, intersections and lane changes are simplified. The sedan is the driveable traffic model. The new taxi, SUV, hatchback, scooter and auto-rickshaw are ambient traffic.
+Up to 104 local vehicles follow directed roads. They slow behind nearby vehicles. Despawning, intersections and lane changes are simplified. The sedan is the driveable traffic model. The compact, estate, taxi, SUV, hatchback, scooter and auto-rickshaw are ambient traffic.
 
 ## Geography and architecture references
 
@@ -101,6 +104,11 @@ python tools/chennai/roofprints.py
 python tools/chennai/landcover.py
 python tools/chennai/heights.py
 python tools/chennai/neighbourhoods.py
+python tools/chennai/water.py
+python tools/chennai/junctions.py
+python tools/chennai/transit_sites.py
+python tools/chennai/plaza.py
+python tools/chennai/check_streets.py
 python tools/chennai/check_districts.py
 python tools/chennai/satellite_map.py
 python tools/chennai/check.py

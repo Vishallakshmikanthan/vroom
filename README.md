@@ -4,6 +4,8 @@
 
 Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the 58-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
 
+[Explore on foot](docs/Chennai-streets.md) at Guindy Metro, Mambalam railway station and Chennai airport. Search the map for a station or terminal and select **Explore inside**.
+
 **[City gallery](docs/Chennai-gallery.md) · [Controls and coverage](docs/Chennai.md) · [Blender scene](art/Chennai.blend) · [City data](VroomUnity/Assets/StreamingAssets/Chennai/)**
 
 The Windows build uses satellite-derived building outlines, heights and tree cover. Compare the [neighbourhood views](docs/Chennai-gallery.md#above-the-neighbourhoods) with the [satellite reference map](docs/chennai-satellite.png). The [map credits](VroomUnity/Assets/StreamingAssets/Chennai/MapCredits.txt) list data sources and licences.
