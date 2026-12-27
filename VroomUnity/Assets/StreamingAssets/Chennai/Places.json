@@ -324,7 +324,7 @@
    "model": "Armenian",
    "yaw": 9.0,
    "distance": 28.0,
-   "height": 16.0,
+   "height": 21.0,
    "side": 17.0,
    "aim": 6.0
   },
@@ -1956,7 +1956,7 @@
    "model": "Thousand",
    "yaw": -76.9,
    "distance": 36.0,
-   "height": 11.0,
+   "height": 16.0,
    "side": 8.0,
    "aim": 10.0
   },
@@ -2200,7 +2200,7 @@
    "model": "Egmore",
    "yaw": -8.8,
    "distance": 83.0,
-   "height": 15.0,
+   "height": 26.0,
    "side": 19.0,
    "aim": 8.0
   },
@@ -3532,7 +3532,7 @@
    "model": "Library",
    "yaw": -115.0,
    "distance": 96.0,
-   "height": 21.0,
+   "height": 33.0,
    "side": 52.0,
    "aim": 17.0
   },
@@ -3560,7 +3560,7 @@
    "model": "Tidel",
    "yaw": -89.0,
    "distance": 143.0,
-   "height": 26.0,
+   "height": 59.0,
    "side": 60.0,
    "aim": 24.0
   },
@@ -14612,7 +14612,7 @@
    "model": "RailHQ",
    "yaw": -7.0,
    "distance": 104.0,
-   "height": 22.0,
+   "height": 53.0,
    "side": 32.0,
    "aim": 11.0
   },
