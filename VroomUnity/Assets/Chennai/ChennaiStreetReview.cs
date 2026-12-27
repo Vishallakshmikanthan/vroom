@@ -26,12 +26,17 @@ public sealed partial class Chennai {
             }
         }
         Arrive(9,true);var start=player;
-        foreach(int id in new[]{9,171,4,5,280,pinID-2,-1,-2}){
+        foreach(int id in new[]{9,171,4,5,280,10,282,3,pinID-2,-1,-2}){
             Entry entry;
             if(id<0)entry=new Entry(default,id==-1?"Fruit market":"Residence",id==-1?Space.Shop:Space.Home,2);
             else if(!PlaceEntry(id,out entry)){Check(false,"entry "+id);continue;}
             OpenInterior(entry);yield return null;
             capture("Inside"+entry.use);
+            if(entry.use==Space.Home){
+                feet=V(-2,-4.33f);
+                for(int j=0;j<12;j++)IndoorStep(N*.1f);
+                Check(feet.z< -3.8f,"coffee table collision");
+            }
             feet=V(halfRoom-1.5f,-3.5f);
             for(int j=0;j<74;j++)IndoorStep(.1f*N);
             Check(feet.y>3,"climb "+entry.title);
@@ -78,6 +83,7 @@ public sealed partial class Chennai {
         }
         foreach(int id in new[]{218,5,7,212,9,13}){
             var p=spots[id].Road;var fwd=Forward(spots[id].angle);
+            if(id==5){p=V(7619,3719);fwd=Vector3.left;}
             if(id==218){
                 View(V(4220,4497,1.72f),V(4234,4499,2.67f));
                 yield return null;capture("Plaza");
@@ -87,13 +93,20 @@ public sealed partial class Chennai {
             yield return null;capture("Street"+id);
             if(id==218||id==5){
                 int shots=0;
+                bool testedDoor=false;
                 foreach(var list in facades.Values)foreach(var bay in list){
                     if(shots>=2||!bay.retail||(bay.center-p).sqrMagnitude>135*135)continue;
                     var eye=bay.center+bay.normal*6.1f+U*.38f+Vector3.Cross(U,bay.normal)*1.11f;
                     if(Physics.Linecast(eye,bay.center+bay.normal*.34f)||Physics.CheckSphere(eye,.65f))continue;
+                    if(!testedDoor){
+                        var old=player;player=bay.bottom+bay.normal*1.65f;
+                        testedDoor=NearbyEntrance(out var shop)&&shop.use==Space.Shop;
+                        player=old;
+                    }
                     cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(bay.center+U*.65f-eye));
                     yield return null;capture("Shop"+id+"-"+shots++);
                 }
+                Check(testedDoor,"shop doorway "+id);
             }
         }
         var lot=V(9112,6027,.04f);
