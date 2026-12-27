@@ -65,6 +65,8 @@ public sealed partial class Chennai {
         colors[j+2]=new(255,5,(byte)row,22);colors[j+3]=new(255,251,(byte)row,22);
     }
     bool ClearView(Vector3 point){
+        if(stationForecourts.TryGetValue(Cell(point),out var entries))
+            foreach(var entrance in entries)if((point-entrance).sqrMagnitude<49)return true;
         for(int i=0;i<6;i++){
             var delta=Quaternion.Euler(0,-spots[i].yaw,0)*(point-spots[i].Pin);
             if(delta.z<0 && delta.z>-95 && Abs(delta.x)<(i==0?55:30))return true;

@@ -31,11 +31,20 @@ public sealed partial class Chennai {
     }
     readonly Dictionary<int,StationSite> stations=new();
     readonly Dictionary<int,Terminal> terminals=new();
+    readonly Dictionary<Vector2Int,List<Vector3>> stationForecourts=new();
     void ReadHubs(){
         var hubs=JsonUtility.FromJson<TransportSites>(File.ReadAllText(FileAt("Hubs.json")));
         replaced.UnionWith(hubs.remove);
         spots[17].name="Chennai Airport Metro";
-        foreach(var s in hubs.sites)stations.Add(s.index,s);
+        foreach(var s in hubs.sites){
+            stations.Add(s.index,s);
+            var p=V(s.ex,s.ez)-Forward(s.angle)*3.4f;
+            for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
+                var cell=Cell(p)+new Vector2Int(x,z);
+                if(!stationForecourts.TryGetValue(cell,out var list2))stationForecourts[cell]=list2=new();
+                list2.Add(p);
+            }
+        }
         var list=new List<Place>(spots);
         BeginBatch();
         foreach(var path in hubs.paths){
@@ -80,13 +89,13 @@ public sealed partial class Chennai {
         var go=new GameObject(title);
         var m=new Mesh{name=title,indexFormat=IndexFormat.UInt32};
         m.SetVertices(pos);m.SetColors(colors);m.SetTriangles(tris,0);m.RecalculateNormals();
-        go.AddComponent<MeshFilter>().sharedMesh=m;
-        go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
         if(walls.Count>0){
             var collision=new Mesh{indexFormat=IndexFormat.UInt32};
             collision.SetVertices(pos);collision.SetTriangles(walls,0);
             go.AddComponent<MeshCollider>().sharedMesh=collision;
         }
+        go.AddComponent<MeshFilter>().sharedMesh=m;
+        go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
         return go;
     }
     void TerminalShell(Terminal t){
@@ -125,6 +134,10 @@ public sealed partial class Chennai {
             bool metro=s.mode!=0;
             if(s.kiosk){
                 var door=Model(metro?"MetroDoor":"RailDoor",V(s.ex,s.ez),s.angle);
+                foreach(float side in new[]{-1f,1f}){
+                    var edge=door.gameObject.AddComponent<BoxCollider>();
+                    edge.center=V(side*2.65f,0,1.81f);edge.size=V(.34f,4.34f,3.62f);
+                }
                 Board(door,V(0,-2.65f,3.91f),0,5.92f,.51f,Color.white).text=name;
             }
             if(s.mode==1)continue;

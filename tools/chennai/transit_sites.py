@@ -4,6 +4,7 @@ from collections import Counter
 import numpy as np
 import osmium
 import shapely as s
+from shapely import affinity
 import mapbox_earcut as ear
 from heights import root,records
 from neighbourhoods import barriers
@@ -113,6 +114,25 @@ for i,p in enumerate(places):
     sites.append(dict(index=i,mode=2 if elevated else 1 if metro else 0,
         x=round(nearest.x,2),z=round(nearest.y,2),angle=round(angle,2),
         ex=round(entry.x,2),ez=round(entry.y,2),kiosk=bool(len(ix)),gap=round(at.distance(nearest),1)))
+# Long platform roofs are tagged as buildings in the extract. An extrusion
+# turns these canopies into solid walls that swallow the platform and train.
+spans=[]
+for v in sites:
+    if v['mode']==1:continue
+    half,run=(9.6,55) if v['mode']==2 else (7.4,45)
+    zone=affinity.rotate(s.box(-half,-run,half,run),-v['angle'])
+    spans.append(affinity.translate(zone,v['x'],v['z']))
+span_index=s.STRtree(spans)
+for off,k,h,pts in records():
+    if k>=5:continue
+    footprint=s.Polygon(pts)
+    for i in span_index.query(footprint,predicate='intersects'):
+        span=spans[i]
+        overlap=footprint.intersection(span).area
+        if k==4 or overlap>footprint.area*.25 or (overlap>45 and footprint.length>100 and footprint.area<footprint.length*5):
+            remove.append(off)
+            break
+remove=sorted(set(remove))
 print(Counter(v['mode'] for v in sites),sum(v['kiosk'] for v in sites),'entrances',len(remove),'replacements')
 (root/'Hubs.json').write_text(json.dumps(dict(sites=sites,air=[t for p,t in terminals],paths=paths,remove=remove),
     separators=(',',':')),encoding='utf8')
