@@ -48,7 +48,7 @@ def label(text,x,y,z,size,c):
     for p in m.polygons:face([tuple(t.matrix_world@m.vertices[v].co) for v in p.vertices],c)
     obj.to_mesh_clear();bpy.data.objects.remove(t,do_unlink=True)
 # Site-specific plan adjustments for the driving and rail corridors.
-plan_fit={'Moore':(1,.91),'Dare':(.8,1),'Ezhilagam':(.69,1),
+plan_fit={'Moore':(1,.91),'Dare':(.8,1),'Ezhilagam':(.69,1),'Books':(.8,1),
           'PostOffice':(1,.96),'RailHQ':(1,.91),'Royapuram':(1,.96),
           'FortMuseum':(1,.96),'Secretariat':(.69,.86),'Mylapore':(1,.96)}
 def finish(name):

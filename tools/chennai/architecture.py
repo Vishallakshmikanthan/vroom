@@ -45,6 +45,11 @@ for site in sites:
     hull=affinity.translate(affinity.rotate(hull,-p['yaw'],origin=(0,0)),p['x'],p['z'])
     shapes.append(hull)
 idx=S.STRtree(shapes)
+# The bookshop's lettering faces Anna Salai. Reserve the central approach
+# for the sign, leaving the other generated roadside trees in place.
+books=next(s for s in sites if s['model']=='Books')
+sign_view=affinity.translate(affinity.rotate(S.box(-4,-22,4,-7),-float(books['yaw']),origin=(0,0)),
+                             float(books['x']),float(books['z']))
 for site,hull in zip(sites,shapes):
     p=by_id[site['source']]
     for j in tree.query([p['x'],p['z']],k=512)[1]:
@@ -79,7 +84,11 @@ with (root/'World.bin').open('rb') as f:
             if k<5:
                 end=struct.unpack_from('<H',data,a-2*m)[0]
                 shape=S.Polygon(xy[:end]).buffer(0)
-            elif k>=30:shape=S.Point(xy[0]).buffer(.89)
+            elif k>=30:
+                shape=S.Point(xy[0]).buffer(.89)
+                if k in (30,31) and sign_view.intersects(shape):
+                    blocked.append(base+start)
+                    continue
             elif k in (11,12,13,15):
                 line=S.LineString(xy)
                 for i in idx.query(line,predicate='dwithin',distance=h/2+3):
