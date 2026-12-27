@@ -32,6 +32,8 @@ For the 1,266 directory entries, the [destination access report](Chennai-access.
 
 ## Coverage
 
+The [satellite reference map](chennai-satellite.png) shows the height and land-cover inputs. The neighbourhood layer adds 246,567 roof outlines, replaces fallback heights on 309,320 existing building parts and suppresses 56,602 speculative frontages. The overlay also samples 672,661 possible tree locations from tree-covered terrain. Each tile loads on approach. The base map counts below precede these changes. An outline can cover more than one address, and one building can have several outlines.
+
 This is an exterior exploration prototype. The area is a geographic crop from 80.029 to 80.35 degrees east and 12.855 to 13.231 degrees north, about 35 by 42 km. This excludes some outer suburbs. The local projection uses 108,484 metres per longitude degree and 110,631 per latitude degree at Chennai. North is positive Z. The mapped centre of Tambaram is around 15.4 km inland. The suburb marker for Besant Nagar is around 530 m inland. Search for Karl Schmidt Memorial to visit the sand at Elliot’s Beach.
 
 - The 22,484 streamed world tiles include 376,435 mapped building polygons plus 65,804 generated frontage buildings tagged as type 4. Mapped shapes do not establish facade accuracy. Heights and road widths fall back to estimates where necessary. Shops, tree placement, vehicle movement and pedestrians are illustrative. The base terrain is flat. Junctions, bridge levels, water boundaries, kerbs and traffic collisions are simplified. Cars and pedestrians can overlap. Some blocks are sparse.
@@ -58,6 +60,8 @@ Up to 104 local vehicles follow directed roads. They slow behind nearby vehicles
 
 ## Geography and architecture references
 
+[Google Open Buildings v3](https://sites.research.google/gr/open-buildings/) supplies satellite-derived footprint candidates under the ODbL option. The compiler clips the download to Chennai and requires a footprint confidence of at least 0.8 and area of at least 30 m². It checks for a second detection in the 2023 height grid, rejects overlaps and leaves room for roads, railways, plants, landmarks and nearby buildings. Narrow outlines can shrink or disappear. The models use procedural windows, doors and parapets. Imagery dates differ between sources, and very recent construction can be missing.
+
 Ground materials use modified [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221) data © ESA WorldCover project 2021, produced by the ESA WorldCover consortium under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The game averages 10 m land classes into a 20 m texture that controls paving, grass and ground colour beneath mapped features.
 
 The 2023 [Google Open Buildings 2.5D Temporal dataset](https://sites.research.google/gr/open-buildings/temporal/) supplies estimated heights from Sentinel-2. The game uses the ODbL option. For each eligible mapped part, the compiler takes the strongest interior presence sample on the 4 m grid from up to nine points. It requires at least 60 percent presence and 3 m height. It preserves explicitly tagged buildings and the separate landmark meshes. A strong detection can still have an inaccurate height, especially along shared roofs.
@@ -73,7 +77,7 @@ Reference material included the [Directorate General of Lighthouses and Lightshi
 The checked-in runtime files allow offline play. Rebuilding from upstream data may produce different results. Run the following from the repository root with Python 3.14, Blender 5.2 and PowerShell 7 on Windows. Use a trusted local cache for the intermediate pickle file.
 
 ```powershell
-python -m pip install osmium shapely numpy scipy mapbox_earcut Pillow requests
+python -m pip install osmium shapely numpy scipy mapbox_earcut Pillow requests rasterio pyproj tifffile
 New-Item -ItemType Directory -Force .local
 curl.exe -fL https://download.openstreetmap.fr/extracts/asia/india/tamil_nadu-latest.osm.pbf -o .local/tn.osm.pbf
 python tools/chennai/extract.py
@@ -92,6 +96,13 @@ python tools/chennai/mobility.py
 python tools/chennai/architecture.py
 python tools/chennai/grounds.py
 python tools/chennai/check_architecture.py
+python tools/chennai/satellite.py
+python tools/chennai/roofprints.py
+python tools/chennai/landcover.py
+python tools/chennai/heights.py
+python tools/chennai/neighbourhoods.py
+python tools/chennai/check_districts.py
+python tools/chennai/satellite_map.py
 python tools/chennai/check.py
 python tools/chennai/check_clearance.py
 python tools/chennai/check_routes.py
@@ -102,6 +113,10 @@ The Blender script regenerates art/Chennai.blend and Models.gz. Save manual chan
 
 
 ### Regenerating landmark placements
+
+The satellite scripts read public data into `.local`. The first footprint download is about 1.12 GB. The compiled Windows player works offline. Run the height and neighbourhood compilers again after any footprint or world data change. The district audit checks the final polygons in `Districts.bin` against buildings, map reserves, parks and one another. It also checks that `Heights.bin` leaves tagged buildings alone. These tests cover geometry and record placement. They cannot establish that the source detections are correct. The optional satellite map plot uses the Segoe UI fonts on Windows.
+
+Launch the player with `-chennaiDistricts <absolute-output-folder> -logFile <absolute-log-path>` for 12 offscreen neighbourhood views. The [map credits](../VroomUnity/Assets/StreamingAssets/Chennai/MapCredits.txt) ship with the game.
 
 The [site table](../art/chennai-sites.csv) holds metre coordinates, orientation and camera settings for the 52 additional views. Blender writes local base geometry to `.local/bases.json`. Run the architecture and grounds scripts after each Blender or city rebuild. They bind models to atlas entries and identify which base-map objects to hide by their byte offsets in `World.bin`. Keep `Places.json`, `Grounds.bin`, `World.bin` and `Models.gz` from the same build.
 
