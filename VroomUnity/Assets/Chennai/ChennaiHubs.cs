@@ -101,7 +101,7 @@ public sealed partial class Chennai {
     void TerminalShell(Terminal t){
         bool gold=t.number==2;
         var trim=gold?C(0xe0ac55,11):C(0xe4e7e1,11);
-        float Roof(Vector3 p)=> (gold?23:17)+2.7f*Cos(Vector3.Dot(p-V(t.x,t.z),Forward(69))*.069f);
+        float Roof(Vector3 p)=>gold?23:17;
         int start=pos.Count;
         for(int j=0;j<t.Count;j++){
             var p=t.Point(j);Vertex(p+U*Roof(p),cement);
@@ -127,8 +127,51 @@ public sealed partial class Chennai {
             Quad(l,l+n*3+U,r+n*3+U,r,trim);
             Quad(l+n*3,l+n*3+U,r+n*3+U,r+n*3,trim);
         }
+        // Separate roof runs on the landside halls and the offset airside piers.
+        var along=Forward(69);var front=Forward(159);
+        var centre=V(t.x,t.z);
+        void Vault(float startX,float endX,float from,float to,int waves){
+            float width=(endX-startX)/waves;
+            for(int bay=0;bay<waves;bay++){
+                Vector3 Arch(int i,float depth){
+                    float u=i/16f;
+                    float rise=(gold?4.6f:3.9f)*Sin(PI*u);
+                    return centre+along*(startX+(bay+u)*width)+front*depth+U*(Roof(centre)+.34f+rise);
+                }
+                for(int j=0;j<16;j++){
+                    var a=Arch(j,from);var b=Arch(j,to);
+                    var d=Arch(j+1,from);var e=Arch(j+1,to);
+                    var sky=j==7||j==8;
+                    Quad(a,b,e,d,sky?pane:C(gold?0xe4d6bb:0xe8ebed,11));
+                    Quad(a,b,b+U*.19f,a+U*.19f,trim);
+                    Quad(b,b-U*1.07f,e-U*1.07f,e,trim);
+                    Quad(a,a-U*1.07f,d-U*1.07f,d,trim);
+                    for(float z=from+4;sky&&z<to;z+=5)Strip(Arch(j,z)+U*.05f,Arch(j+1,z)+U*.05f,front*.09f,metal);
+                }
+            }
+        }
+        switch(t.number){
+            case 1: Vault(-109,106,5,79,6);Vault(-133,140,-66,-14,8);break;
+            case 4: Vault(-87,138,3,72,6);Vault(-134,51,-72,-13,5);break;
+            case 2: Vault(-137,136,-78,95,9);break;
+        }
+        float setback=TerminalFront(t);
+        for(int i=-5;i<=5;i++){
+            var p=centre+along*(i*15)+front*setback;
+            Box(p+front*1.13f,along*.42f,front*.42f,16.1f,trim);
+            Box(p+front*1.22f+U*5.2f,along*7.5f,front*2.7f,.46f,trim);
+            if(i%2==0){
+                Box(p+front*.36f,along*3.4f,front*.15f,4.35f,iron);
+                for(int j=-2;j<=2;j++)Box(p+front*.54f+along*(j*1.29f),along*.58f,front*.05f,3.8f,pane);
+            }
+        }
     }
+    static float TerminalFront(Terminal t)=>t.number==1?73:t.number==4?66:92;
     void StationBuildings(){
+        foreach(var t in terminals.Values){
+            var entrance=V(t.x,t.z,11.2f)+Forward(159)*(TerminalFront(t)+2);
+            Board(transform,entrance,-21,59,3.8f,Color.white).text="CHENNAI    /    TERMINAL  "+t.number;
+        }
         foreach(var pair in stations){
             var s=pair.Value;var name=spots[pair.Key].name;
             bool metro=s.mode!=0;
