@@ -96,7 +96,14 @@ def candidates(grid, obstacles, parks):
             geom = s.transform(s.from_wkt([r['geometry'] for r in rows]),local)
             geom = geom[s.is_valid(geom) & (s.area(geom)<18000)]
             geom = geom[clear(parks,geom,1)]
-            geom = geom[clear(obstacles,geom,.85)]
+            # Where a detection only touches a boundary, keep the inset roof
+            # if it still retains most of its area and clears every reserve.
+            free = clear(obstacles,geom,.85)
+            close = geom[~free]
+            inset = s.buffer(close,-.96,join_style='mitre')
+            ok = (s.get_type_id(inset)==3) & (s.area(inset)>.64*s.area(close))
+            inset = inset[ok]
+            geom = np.concatenate([geom[free],inset[clear(obstacles,inset,.57)]])
             h,p = grid.sample(geom)
             ok = (p>=50) & (h>=30) & (h<=1200)
             result.extend(geom[ok])
