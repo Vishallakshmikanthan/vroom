@@ -82,6 +82,7 @@ public sealed partial class Chennai : MonoBehaviour {
         spots=guide.places;
         ReadServices();
         ReadHubs();
+        PondyBazaar();
         for(int i=0;i<spots.Length;i++){
             var s=spots[i];
             if(string.IsNullOrEmpty(s.model))continue;

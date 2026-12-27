@@ -3,6 +3,42 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
+    [System.Serializable] class Plaza {
+        public Terminal[] slabs;
+        public float[] benches;
+    }
+    void PondyBazaar(){
+        var data=JsonUtility.FromJson<Plaza>(System.IO.File.ReadAllText(FileAt("Plaza.json")));
+        BeginBatch();
+        foreach(var slab in data.slabs){
+            int first=pos.Count;
+            for(int i=0;i<slab.Count;i++)Vertex(slab.Point(i)+U*.038f,C(0xcab59d,14));
+            var tri=slab.indices;
+            for(int j=0;j<tri.Length;j+=3)Tri(first+tri[j],first+tri[j+2],first+tri[j+1]);
+        }
+        for(int i=0;i<data.benches.Length;i+=4){
+            var b=data.benches;
+            var p=V(b[i],b[i+1],.04f);
+            var n=V(b[i+2],b[i+3]).normalized;
+            var d=Vector3.Cross(U,n);
+            var colour=C((i/4)%3==0?0x9d5592:0xcc6486);
+            solid=true;
+            for(int s=-1;s<=1;s+=2){
+                var arm=p+d*(s*.96f);
+                Box(arm,d*.115f,n*.33f,.62f,colour);
+                Box(arm-n*.27f,d*.099f,n*.075f,.96f,colour);
+            }
+            Box(p+U*.38f,d*.91f,n*.3f,.12f,colour);
+            solid=false;
+            for(int j=0;j<4;j++)Box(p+U*(.54f+j*.11f)-n*.27f,d*.92f,n*.053f,.088f,colour);
+            for(int j=-2;j<=2;j++){
+                var ring=p+d*(j*.49f)+n*1.05f;
+                Box(ring,d*.17f,n*.12f,.018f,C(0xb48747,14));
+                for(int k=-2;k<=2;k++)Box(ring+d*(k*.068f)+U*.02f,d*.015f,n*.1f,.008f,C(0xf3cc6b));
+            }
+        }
+        EndBatch("Sir Thyagaraya Road pedestrian plaza");
+    }
     enum Character { Local, Bazaar, Madras, TempleStreet, Tech, Works }
     static Character Neighbourhood(Vector3 p){
         if(p.x>3390&&p.x<4680&&p.z>3990&&p.z<5010)return Character.Bazaar;
