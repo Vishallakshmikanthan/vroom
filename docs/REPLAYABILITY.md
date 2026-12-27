@@ -40,7 +40,7 @@ Later, you take a cab back. Your coupe is still there. The shop has its shutters
 
 The [Unity edition](../VroomUnity/README.md) already starts in free roam. Players can walk, drive, get out, take parked or occupied vehicles, ride the wheel and visit Sierra Pass. The previous car stays in the world for the session. Those are the foundations of the sandbox.
 
-The biggest gaps are what happens **after** taking a car, what lies **behind** a door and what **changes** because the player was there. Buildings are exterior shells, collecting records is the main guided activity and progress resets on exit. The separate [browser edition](../README.md#browser-edition) has pursuit and job systems worth studying. Their Unity counterparts still need to be built.
+The biggest gaps are what happens **after** taking a car, what lies **behind** a door and what **changes** because the player was there. Buildings are exterior shells, collecting records is the main guided activity and progress resets on exit. The separate [browser edition](../LEGACY.md#browser-edition) has pursuit and job systems worth studying. Their Unity counterparts still need to be built.
 
 ## 1. Make the city easy to explore
 
