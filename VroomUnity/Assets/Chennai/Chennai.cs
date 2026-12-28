@@ -132,6 +132,8 @@ public sealed partial class Chennai : MonoBehaviour {
         SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
+        int exercise=Array.IndexOf(args,"-chennaiRoadTest");
+        if(exercise>=0&&exercise+1<args.Length)StartCoroutine(RoadTest(args[exercise+1]));
         int weather=Array.IndexOf(args,"-chennaiWeather");
         if(weather>=0 && weather+1<args.Length)StartCoroutine(LandmarkReview(args[weather+1],weather:true));
         int lighting=Array.IndexOf(args,"-chennaiLighting");
