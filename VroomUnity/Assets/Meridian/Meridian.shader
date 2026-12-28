@@ -197,6 +197,7 @@ SubShader {
       extra=recess*saturate(1-frame)*(reflection(R,p)*(.19+.42*f)*(.47+.53*vis)+
           lerp(float3(.98,.56,.26),float3(.6,.79,.84),step(.87,w))*step(.64,w)*_Evening*(.48+.36*frac(uv.y)+blinds));
    }
+   if(kind==38)extra=base*_Evening*1.86;
    if(kind==37){
       // Oxidation in the cast bronze and a warmer glint on exposed edges.
       float3 local=TransformWorldToObject(p);

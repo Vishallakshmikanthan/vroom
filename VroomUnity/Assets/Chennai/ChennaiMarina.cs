@@ -6,9 +6,10 @@ using static UnityEngine.Mathf;
 public sealed partial class Chennai {
     const string MarinaTrail="Marina walk";
     int gandhi,labour;
-    static bool OutdoorStop(Place s)=>s.model is "Gandhi" or "Labour";
+    static bool OutdoorStop(Place s)=>s.model is "Gandhi" or "Labour" or "Napier";
     void MarinaWalk(){
         using(var file=File.OpenRead(FileAt("Marina.gz")))ReadModels(file);
+        BuildNapier();
         // Upgrade the original OSM pins without disturbing their route IDs or road access.
         int Sculpture(string source,string model,float angle,float distance,float focus,string caption){
             int id=Array.FindIndex(spots,p=>p.source==source);
@@ -25,6 +26,7 @@ public sealed partial class Chennai {
         return (p-spots[gandhi].Pin).sqrMagnitude<8*8 || (p-spots[labour].Pin).sqrMagnitude<10*10;
     }
     void InstallMarinaStop(Place s,Transform root){
+        if(s.model=="Napier"){BridgeRails(root);return;}
         bool wide=s.model=="Labour";
         // A smooth pedestal collision boundary avoids cooking hands, faces and cast lettering.
         var block=root.gameObject.AddComponent<BoxCollider>();
@@ -37,6 +39,7 @@ public sealed partial class Chennai {
     }
     void MarinaView(Place s,float seconds){
         float phase=SmoothStep(0,1,seconds*.1f);
+        if(s.model=="Napier"){BridgeView(s,phase);return;}
         var axis=Forward(s.yaw+Lerp(-28,34,phase));
         player=s.Pin-axis*(s.distance*(1-.21f*phase))+U*(1.72f+phase*s.aim*1.18f);
         var look=Quaternion.LookRotation(s.Pin+U*s.aim-player).eulerAngles;
@@ -45,6 +48,11 @@ public sealed partial class Chennai {
     void WalkToStop(int id){
         Arrive(id,true);
         var s=spots[id];
+        if(id==napier){
+            if(!ExitCar())Notify("No space to walk. Drive ahead and stop at a clear spot.");
+            else{pitch=2;CameraPose();}
+            return;
+        }
         for(int j=0;j<12;j++){
             float angle=s.yaw+(j%2==0?1:-1)*((j+1)/2)*22;
             var p=s.Pin-Forward(angle)*(s.model=="Labour"?6.4f:5.05f);
