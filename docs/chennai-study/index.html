@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vroom · Chennai field study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b20;color:#f8f4e9;font:16px system-ui,sans-serif}
+main{max-width:1340px;padding:18px 3vw 36px;margin:auto}header,nav,footer,.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,nav,footer{justify-content:space-between}header{border-bottom:1px solid #37484e;margin-bottom:16px;padding:0 0 16px}
+b{letter-spacing:.14em;font-size:13px;color:#f9bc69}h1{font-weight:550;font-size:clamp(22px,3vw,34px);margin:4px 0}
+p,footer{color:#b0c5cb;font-size:14px}p{margin:.75rem 0 1rem}button,select{background:#192b33;color:inherit;font:inherit;border-radius:7px;border:1px solid #48606a;padding:9px 13px;cursor:pointer}
+select{max-width:60vw}a{color:#f9bc69}button[aria-pressed=true]{background:#f9bc69;color:#162228;border-color:#f9bc69}
+figure{margin:14px 0 12px;position:relative;overflow:hidden;background:#1b282c;aspect-ratio:16/9;border-radius:8px}
+img{position:absolute;inset:0;width:100%}#first{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;left:var(--split);background:white;width:2px;top:0;bottom:0;box-shadow:0 0 6px #0008}
+#bar:after{content:'↔';background:white;color:#15242c;border-radius:50%;position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);font-size:20px;padding:5px 9px}
+input{position:absolute;inset:0;opacity:0;cursor:ew-resize;margin:0;width:100%;height:100%}figure:focus-within{outline:2px solid #f9bc69}
+footer{gap:10px}#notes{font-size:16px;color:#ecede8;max-width:84ch}
+</style>
+<main>
+<header><div><b>VROOM &nbsp; / &nbsp; CHENNAI</b><h1>Street and landmark study</h1></div><a href="README.md">Measurements and method</a></header>
+<nav><div class="tools"><button id="prev" aria-label="Previous location">←</button><select id="place" aria-label="Location"></select><button id="next" aria-label="Next location">→</button></div>
+<div class="tools"><button id="clear" aria-pressed="true">Clear</button><button id="rain" aria-pressed="false">Rain</button></div></nav>
+<figure style="--split:50%"><img id="last" alt="Updated"><img id="first" alt="Baseline"><div id="bar"></div>
+<input type="range" min="0" max="100" value="50" aria-label="Percentage of baseline visible"></figure>
+<footer><a id="old">Before · PNG</a><span>Drag to compare · 1280 × 720</span><a id="new">After · PNG</a></footer>
+<p id="notes"></p><p id="stats" aria-live="polite"></p><p>Matched camera positions. The traffic, walking poses, cloud motion and falling drops can vary between captures.</p>
+</main>
+<script>
+const metrics={"Pallavaram-clear":[[7.08,7.89,284],[6.12,9.51,308]],"Pallavaram-rain":[[6.57,7.84,285],[6.63,7.66,309]],"Station-clear":[[8.36,9.05,667],[9.44,9.97,686]],"Station-rain":[[8.11,8.67,668],[9.5,9.93,687]],"Besant-clear":[[7.87,8.5,691],[9.37,10.17,716]],"Besant-rain":[[7.77,8.4,687],[7.94,8.39,712]],"GOCHS-clear":[[7.35,8.17,728],[8.58,9.03,750]],"GOCHS-rain":[[7.31,10.41,726],[8.42,9.08,749]],"Bazaar-clear":[[12.61,14.1,1526],[13.15,13.84,1549]],"Bazaar-rain":[[11.18,12.09,1526],[13.75,14.46,1549]],"Central-clear":[[8.59,9.0,895],[9.98,10.44,911]],"Central-rain":[[8.78,9.7,910],[10.02,10.85,921]],"Ripon-clear":[[10.79,11.63,1069],[8.84,10.53,1010]],"Ripon-rain":[[10.62,11.22,1077],[8.63,9.21,1009]],"Lighthouse-clear":[[11.45,12.18,1113],[9.67,10.67,1014]],"Lighthouse-rain":[[11.48,12.45,1107],[11.17,11.81,1013]],"SanThome-clear":[[10.51,11.28,732],[9.58,10.34,597]],"SanThome-rain":[[10.57,11.46,730],[9.35,9.97,593]],"Schmidt-clear":[[8.97,9.54,544],[6.62,7.06,222]],"Schmidt-rain":[[9.09,9.67,536],[6.8,7.25,219]],"Tambaram-clear":[[8.89,9.43,850],[11.06,15.19,871]],"Tambaram-rain":[[8.93,10.77,849],[8.91,9.75,870]]};
+const places=[
+["Pallavaram","Pallavaram","Check the parking shoulder, chipped edge paint, kerbs and the reflection under the player car."],
+["Station","Pallavaram · station","Follow the gutter past the parked car. The road, shoulder and concrete take up water differently."],
+["Besant","Besant Nagar","Compare the transition between the road and shop entrances, window proportions and the lamp posts."],
+["GOCHS","GOCHS Colony","Check the canopy shadows, planting beds and gaps left in front of the signs."],
+["Bazaar","Pondy Bazaar","Look along the edge of the shopping street and check that the bilingual storefronts stay legible."],
+["Central","MGR Chennai Central","Look along the auto stand and the approach to the clock tower. The station mesh is unchanged."],
+["Ripon","Ripon Building","Inspect the planting and seats at the edges of the forecourt and the highlight detail in the white plaster."],
+["Lighthouse","Chennai Lighthouse","Compare the distant sand, the planting by the tower and the crossing in the foreground."],
+["SanThome","San Thome Cathedral Basilica","Compare the approach planting and neighbouring blocks on either side of the tower."],
+["Schmidt","Karl Schmidt Memorial","Check the sand, low grass, crowd spacing, outfits and the horizon under rain."],
+["Tambaram","Tambaram","Compare the verge below the elevated line and look for changes in shadow detail on the street."]];
+const el=id=>document.getElementById(id),select=el('place'),slider=document.querySelector('input');
+places.forEach(([id,title],i)=>select.add(new Option(String(i+1).padStart(2,'0')+'  /  '+title,id)));
+let wet=false;
+function show(){
+ const [id,title,note]=places[select.selectedIndex];
+ const file=id+(wet?'-rain':'-clear')+'.png';
+ el('first').src=el('old').href='before/'+file;
+ el('last').src=el('new').href='after/'+file;
+ el('first').alt=title+' before';el('last').alt=title+' after';
+ el('clear').setAttribute('aria-pressed',!wet);el('rain').setAttribute('aria-pressed',wet);
+ el('notes').textContent=note;
+ const [a,b]=metrics[file.slice(0,-4)];
+ const pair=k=>a[k]+' → '+b[k];
+ el('stats').textContent='Before → after   ·   Median '+pair(0)+' ms   ·   p95 '+pair(1)+' ms   ·   Draw calls '+pair(2)+'   ·   64 frames each';
+}
+function step(n){select.selectedIndex=(select.selectedIndex+n+places.length)%places.length;show()}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+select.onchange=show;el('clear').onclick=()=>{wet=false;show()};el('rain').onclick=()=>{wet=true;show()};
+slider.oninput=()=>slider.parentElement.style.setProperty('--split',slider.value+'%');show();
+</script>
+</html>

@@ -40,9 +40,15 @@ The street compiler identifies 187,574 road joins and bends. Unity fills gaps at
 
 ![Driving under the Guindy viaduct](chennai-guindy-road.png)
 
-The Blender traffic kit adds a compact car and estate to the revised hatchback, taxi and SUV. It also includes a driver in the auto-rickshaw. This lineup shows ambient models. The playable vehicle remains the sedan.
+Green signs show directions and driving distances to nearby destinations. At this approach, continue straight for Island Grounds or turn right for Express Avenue.
 
-![Five of the ambient vehicles in a test lineup](chennai-npc-fleet.png)
+![Overhead directions from the chase camera](chennai-directions.png)
+
+The traffic models have curved body panels, individual grilles and lamp clusters. The sedan keeps its working wheel rig. Approach a stopped sedan on foot and hold **F** to drive it.
+
+![SUV, driveable sedan and hatchback in a test lineup](chennai-sedan.png)
+
+![Estate, taxi, SUV, auto-rickshaw and compact](chennai-npc-fleet.png)
 
 Water depth is a gameplay estimate from bank distance on a 2 m grid, capped at 7 m inland and 12.5 m at sea. Mapped road corridors cut through the grid so bridges and causeways stay passable. The player car samples the front, centre and rear. Shallows slow it down. Deeper water floods the cabin, stalls the engine and pulls the car under. Press **R** to recover to dry ground. NPC traffic remains road-bound. The model omits tides, measured bathymetry, current-driven drift and boat handling.
 

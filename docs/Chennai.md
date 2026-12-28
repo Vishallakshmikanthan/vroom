@@ -42,11 +42,17 @@ Press **J** once from Auto to keep it raining, again for clear skies and once mo
 
 ## Street navigation
 
+The [street directory and gallery](Chennai-places.md) covers 13,753 additional destinations and updates 89 original entries. Use **M** to search by name, category, area or mapped street. **View street** starts in flight facing the selected frontage or stop. **F** returns you to the car.
+
+While driving or walking, **Now in** announces each new neighbourhood for four seconds. The area stays visible with a compass heading and the nearest named street where available. During guidance, look above the minimap for your location. Area names follow the closest directory centre with a 36 m margin to prevent flicker at boundaries. They approximate neighbourhoods.
+
+Green signs above major roads give directions and kilometres to local centres even without an active trip. Arrows refer to the approach immediately ahead. The distances follow the shortest directed roads to the destination's access point, so **Fastest** guidance can differ. These are generated game signs. The sign compiler uses the packaged road widths, graph and directory. Run it again if those change.
+
 **Drive there** returns you to your car and highlights a route on the map and minimap. **Spawn there** moves the car and player to the road near the selected pin, with a clearance check and a short search for nearby space. The guided tour still uses aerial views. Starting another trip or jumping to another location cancels an existing fare. Amber chevrons point along it. Turn instructions and remaining distance appear at the top left. Choose **Fastest** for estimated driving time or **Shortest** for distance before selecting a destination. Estimates use road type, tagged speed limits and a penalty for starting backwards. The route ends at a nearby road. The route recalculates when you leave it.
 
 The road database contains 902,098 connected vertices and 1,777,821 directed edges. The compiler uses shared OSM node IDs, explicit one-way tags, default roundabout directions and motor access tags. It adds intermediate points along longer segments for snapping. A spatial grid handles nearest-node queries. Fastest mode uses directed A* lower bounds from eight precomputed anchors. Offline estimates omit turn restrictions, live traffic and closures. Walking uses the motor network. Use these routes only in the game.
 
-For the 1,266 directory entries, the [destination access report](Chennai-access.csv) gives the distance between each route endpoint and the pin. The median gap is 24 m. For 90% of entries the gap is within 76 m, while Thamaraipakkam has a gap of about 1.7 km. These are straight-line distances. A lake centre, for example, cannot be reached by road.
+For the original 1,266 directory entries, the [destination access report](Chennai-access.csv) gives the distance between each route endpoint and the pin. The median gap is 24 m. For 90% of entries the gap is within 76 m, while Thamaraipakkam has a gap of about 1.7 km. These are straight-line distances. A lake centre, for example, cannot be reached by road.
 
 ## Coverage
 
@@ -123,6 +129,10 @@ python tools/chennai/water.py
 python tools/chennai/junctions.py
 python tools/chennai/transit_sites.py
 python tools/chennai/plaza.py
+python tools/chennai/road_signs.py
+python tools/chennai/extract.py .local/tn.osm.pbf --directory
+python tools/chennai/destinations.py
+python tools/chennai/check_destinations.py --source
 python tools/chennai/check_streets.py
 python tools/chennai/check_districts.py
 python tools/chennai/satellite_map.py

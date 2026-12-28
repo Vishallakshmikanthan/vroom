@@ -1,5 +1,9 @@
 # Vroom · Chennai
 
+Press **M** to [search Chennai's street directory](docs/Chennai-places.md). Try **VR Mall Chennai**, **Pothys T Nagar**, **A2B Perambur**, **Casagrand Asta** or **Cognizant**. Choose **View street** to see the frontage, **Explore inside** for a visit or **Drive there** for directions.
+
+![Chennai shopfronts and mall entrances in the Windows player](docs/chennai-frontages.jpg)
+
 Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the 58-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
 
 ![The red clock tower and station frontage of MGR Chennai Central at 17:30](docs/chennai-central-sunset.png)
@@ -8,8 +12,12 @@ Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Ta
 
 Chennai starts clear. After 45 seconds outdoors, clouds roll in for the first shower. Press **J** to switch from **Auto weather** to **Rain**, **Clear** and back to **Auto**. The forecast runs even when you pause the daylight clock.
 
-| Tambaram · dry | Tambaram · heavy rain |
+[Compare 11 streets and landmarks in clear weather and rain](docs/chennai-study/README.md), with matched screenshots and frame times from the Windows player.
+
+| Pallavaram · clear | Pallavaram · rain |
 | --- | --- |
+| ![Kerbs, drains and parking along a Pallavaram street](docs/chennai-study/after/Pallavaram-clear.png) | ![Puddles along the same street during a shower](docs/chennai-study/after/Pallavaram-rain.png) |
+| **Tambaram · dry** | **Tambaram · heavy rain** |
 | ![Morning drive beside the elevated tracks before the rain](docs/chennai-tambaram-dry.png) | ![The same stretch of road reflecting a grey sky during a shower](docs/chennai-tambaram-rain.png) |
 | **Chennai Central · morning shower** | **Pondy Bazaar · night drive** |
 | ![Rain and mist in front of Chennai Central station](docs/chennai-central-rain.png) | ![Headlights and red tail lights on wet asphalt between the shops in T. Nagar](docs/chennai-pondy-bazaar-rain.png) |
@@ -17,6 +25,10 @@ Chennai starts clear. After 45 seconds outdoors, clouds roll in for the first sh
 Switch to **Clear** to watch puddles recede. A soaked road takes about a minute to dry. [Weather controls and timing](docs/Chennai.md#rain-and-wet-roads)
 
 ## Drive from morning into night
+
+While driving, hold **B** for the horn and tap **V** to switch the headlights on or off. **Left Shift + V** restores automatic lighting at dusk or in rain. **F** leaves a stopped car or gets back in. Hold **F** beside another available sedan to switch cars. The dashboard supports clicks and simultaneous touch input for steering and pedals.
+
+The circular street map turns with your heading. The white arrow points forward even in reverse. Amber shows your route, blue dots show traffic and **N** tracks north. **M** still opens the north-up city guide. For the lower graphics tier, launch the Windows player with `-chennaiLite`. See the [driving and rendering notes](docs/Chennai-driving.md).
 
 Press **K** to start the clock. A full day takes 12 minutes. Press **K** again to hold the light or **L** to jump between morning and evening. For a night drive, press **L** at startup, then **K**. Watch the windows light up as you pass under the tracks in Tambaram.
 
