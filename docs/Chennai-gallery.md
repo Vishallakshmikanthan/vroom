@@ -2,7 +2,7 @@
 
 [Play from source](../README.md#play-chennai-from-source) · [City guide](Chennai.md) · [Art references](Chennai-art.md) · [Editable Blender scene](../art/Chennai.blend)
 
-The Windows player opens on a 58-stop tour. Use **←** and **→** to change stops or **T** to pause or restart the tour. To go straight to a model, press **M**, search its name and choose **View landmark**.
+The Windows player opens on a 62-stop tour. Use **←** and **→** to change stops or **T** to pause or restart the tour. To go straight to a model, press **M**, search its name and choose **View landmark**.
 
 ## Above the neighbourhoods
 

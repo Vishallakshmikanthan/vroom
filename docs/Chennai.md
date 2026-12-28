@@ -4,11 +4,11 @@
 
 [Browse the city gallery](Chennai-gallery.md) · [Open the Blender scene](../art/Chennai.blend) · [Explore the city assets](../VroomUnity/Assets/StreamingAssets/Chennai/)
 
-Launch **VroomUnity/Builds/ChennaiMetro/Chennai.exe** with its companion folders intact. The executable opens as Vroom. In Unity 6000.3.29f1, open **Assets/Scenes/Chennai.unity** and press Play. Terrain, roads and most visible objects load at runtime. The Port Meridian scene and its saves remain separate.
+Launch the latest Windows build with its companion folders intact. The default build path is **VroomUnity/Builds/ChennaiMetro/Chennai.exe**. The [Marina walk](Chennai-Marina.md) review build uses **VroomUnity/Builds/ChennaiMarina/Chennai.exe**. The executable opens as Vroom. In Unity 6000.3.29f1, open **Assets/Scenes/Chennai.unity** and press Play. Terrain, roads and most visible objects load at runtime. The Port Meridian scene and its saves remain separate.
 
 | Control | Action |
 | --- | --- |
-| T | Start or stop the 58-stop camera tour |
+| T | Start or stop the 62-stop camera tour |
 | ← / → | Previous or next stop during the tour |
 | M or Esc | Open the map. Select a result, landmark miniature or point on land. Choose **Drive there**, **Spawn there** or **View landmark** where available. Drag to pan and scroll to zoom. Esc backs out. |
 | Enter | Select the top search result, then confirm Drive there. |

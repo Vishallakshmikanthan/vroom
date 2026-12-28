@@ -1,10 +1,14 @@
 # Vroom · Chennai
 
+Press **M** and choose [**Marina walk**](docs/Chennai-Marina.md) to visit the Gandhi Statue, Triumph of Labour, the 75th Independence Pillar and Napier Bridge. Select **Explore on foot** to walk around a monument or **Drive there** to follow the route from your car.
+
+![Driving over the Cooum on Napier Bridge](docs/marina/Napier-north.png)
+
 Press **M** to [search Chennai's street directory](docs/Chennai-places.md). Try **VR Mall Chennai**, **Pothys T Nagar**, **A2B Perambur**, **Casagrand Asta** or **Cognizant**. Choose **View street** to see the frontage, **Explore inside** for a visit or **Drive there** for directions.
 
 ![Chennai shopfronts and mall entrances in the Windows player](docs/chennai-frontages.jpg)
 
-Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the 58-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
+Explore Chennai from the clock tower at Central to the shore at Besant Nagar. Take the 62-stop landmark tour, drive across Kathipara or pick up a passenger and follow the route through traffic.
 
 ![The red clock tower and station frontage of MGR Chennai Central at 17:30](docs/chennai-central-sunset.png)
 
