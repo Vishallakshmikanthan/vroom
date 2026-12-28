@@ -1,0 +1,1408 @@
+{
+  "marks": [
+    {
+      "key": "a2b",
+      "x": 8,
+      "y": 1934,
+      "w": 200,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.aabsweets.com/order/assets/logo-ZZcEvxsL.webp"
+    },
+    {
+      "key": "aai",
+      "x": 224,
+      "y": 1934,
+      "w": 155,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/e0/Airports_Authority_of_India_logo.svg/250px-Airports_Authority_of_India_logo.svg.png"
+    },
+    {
+      "key": "aavin",
+      "x": 395,
+      "y": 1934,
+      "w": 182,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://aavin.tn.gov.in/image/layout_set_logo?img_id=603276&t=1797369340442"
+    },
+    {
+      "key": "airtel",
+      "x": 593,
+      "y": 1934,
+      "w": 105,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Bharti_Airtel_Logo.svg/250px-Bharti_Airtel_Logo.svg.png"
+    },
+    {
+      "key": "apolloH",
+      "x": 714,
+      "y": 1934,
+      "w": 97,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/c5/Apollo_Hospitals_Logo.svg/250px-Apollo_Hospitals_Logo.svg.png"
+    },
+    {
+      "key": "benz",
+      "x": 827,
+      "y": 1934,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Mercedes-Benz_Star_%281969-1986%2C_2025-%29.svg/250px-Mercedes-Benz_Star_%281969-1986%2C_2025-%29.svg.png"
+    },
+    {
+      "key": "boi",
+      "x": 949,
+      "y": 1934,
+      "w": 223,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Bank_of_India.png/250px-Bank_of_India.png"
+    },
+    {
+      "key": "bpmark",
+      "x": 1188,
+      "y": 1934,
+      "w": 84,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Bharat_Petroleum_logo.svg/250px-Bharat_Petroleum_logo.svg.png"
+    },
+    {
+      "key": "bsnl",
+      "x": 1288,
+      "y": 1934,
+      "w": 241,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/10/BSNL_%28Logo%29.png/250px-BSNL_%28Logo%29.png"
+    },
+    {
+      "key": "copper",
+      "x": 1545,
+      "y": 1934,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://copperkitchen.in/assets/images/logo.png"
+    },
+    {
+      "key": "cub",
+      "x": 1667,
+      "y": 1934,
+      "w": 115,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/21/City_Union_Bank.svg/250px-City_Union_Bank.svg.png"
+    },
+    {
+      "key": "delhivery",
+      "x": 1798,
+      "y": 1934,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.delhivery.com/favicon.png"
+    },
+    {
+      "key": "dmart",
+      "x": 1920,
+      "y": 1934,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.dmart.in/apple-icon3.jpg?5271f95dc4a150d8"
+    },
+    {
+      "key": "ea",
+      "x": 8,
+      "y": 1812,
+      "w": 178,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Express_Yourself.png/250px-Express_Yourself.png"
+    },
+    {
+      "key": "gRT",
+      "x": 202,
+      "y": 1812,
+      "w": 161,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://media.grtjewels.com/themecollection/tmp/image/GRT_Logo_6.png"
+    },
+    {
+      "key": "ganga",
+      "x": 379,
+      "y": 1812,
+      "w": 154,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.gangasweets.com/images/logo.png"
+    },
+    {
+      "key": "hnm",
+      "x": 549,
+      "y": 1812,
+      "w": 161,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/H%26M-Logo.svg/250px-H%26M-Logo.svg.png"
+    },
+    {
+      "key": "hpmark",
+      "x": 726,
+      "y": 1812,
+      "w": 83,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8c/Hindustan_Petroleum_Logo.svg/250px-Hindustan_Petroleum_Logo.svg.png"
+    },
+    {
+      "key": "ioc",
+      "x": 825,
+      "y": 1812,
+      "w": 89,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Indian_Oil_Logo.svg/250px-Indian_Oil_Logo.svg.png"
+    },
+    {
+      "key": "ip",
+      "x": 930,
+      "y": 1812,
+      "w": 163,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.indiapost.gov.in/_next/image?url=%2Fimages%2FLogo.png&w=256&q=75"
+    },
+    {
+      "key": "ir",
+      "x": 1109,
+      "y": 1812,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://indianrailways.gov.in/irw/image/1784021249053WhatsApp_Image_2026-06-01_at_5.01.40_PM.jpeg/Logo"
+    },
+    {
+      "key": "kalyan",
+      "x": 1231,
+      "y": 1812,
+      "w": 133,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.kalyanjewellers.net/images/kalyan_logo.svg"
+    },
+    {
+      "key": "lifestyle",
+      "x": 1380,
+      "y": 1812,
+      "w": 210,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Lifestyle_Stores_-_New.jpg/250px-Lifestyle_Stores_-_New.jpg"
+    },
+    {
+      "key": "loyola",
+      "x": 1606,
+      "y": 1812,
+      "w": 86,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/13/Loyola_College_Chennai_-_Coat_of_arms.png/250px-Loyola_College_Chennai_-_Coat_of_arms.png"
+    },
+    {
+      "key": "med",
+      "x": 1708,
+      "y": 1812,
+      "w": 80,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/2/2e/Madras_University_Seal.svg/250px-Madras_University_Seal.svg.png"
+    },
+    {
+      "key": "metro",
+      "x": 1804,
+      "y": 1812,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://chennaimetrorail.org/wp-content/uploads/2024/02/cropped-chennai-metro-rail-192x192.png"
+    },
+    {
+      "key": "mi",
+      "x": 1926,
+      "y": 1812,
+      "w": 106,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Xiaomi_logo_%282021-%29.svg/120px-Xiaomi_logo_%282021-%29.svg.png"
+    },
+    {
+      "key": "mrf",
+      "x": 8,
+      "y": 1690,
+      "w": 133,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.mrftyres.com/images/mrf-logo.png"
+    },
+    {
+      "key": "murugan",
+      "x": 157,
+      "y": 1690,
+      "w": 138,
+      "h": 106,
+      "back": 6302500,
+      "url": "https://muruganidlishop.com/wp-content/uploads/2026/07/Vector-Smart-Object-1.png"
+    },
+    {
+      "key": "pvr",
+      "x": 311,
+      "y": 1690,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.vrchennai.com/UploadFile/Storeimage/pvr-inox-logo-big.jpg"
+    },
+    {
+      "key": "shell",
+      "x": 475,
+      "y": 1690,
+      "w": 114,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.shell.in/etc.clientlibs/amidala/clientlibs/theme-base/resources/favicon/apple-touch-icon.png"
+    },
+    {
+      "key": "ss",
+      "x": 605,
+      "y": 1690,
+      "w": 76,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://static.wixstatic.com/media/60b717_15ce480498c34721949ddb1c3f48046b~mv2.png"
+    },
+    {
+      "key": "starbucks",
+      "x": 697,
+      "y": 1690,
+      "w": 105,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.starbucks.in/assets/icons/icon-192x192.png"
+    },
+    {
+      "key": "suzuki",
+      "x": 818,
+      "y": 1690,
+      "w": 158,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Suzuki_logo_2025_%28vertical%29.svg/250px-Suzuki_logo_2025_%28vertical%29.svg.png"
+    },
+    {
+      "key": "thala",
+      "x": 992,
+      "y": 1690,
+      "w": 69,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://cdn.uengage.io/brand_logo/logo-64316-1772001002.png"
+    },
+    {
+      "key": "vodafone",
+      "x": 1077,
+      "y": 1690,
+      "w": 110,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Vodafone_Idea_logo_%282026%29.svg/250px-Vodafone_Idea_logo_%282026%29.svg.png"
+    },
+    {
+      "key": "vradidas",
+      "x": 1203,
+      "y": 1690,
+      "w": 159,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Adidas-logo-big.png"
+    },
+    {
+      "key": "vrbatalogothumbnail",
+      "x": 1378,
+      "y": 1690,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/batalogothumbnail.jpg"
+    },
+    {
+      "key": "vrcrocsthumbnail",
+      "x": 1542,
+      "y": 1690,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/crocsthumbnail.jpg"
+    },
+    {
+      "key": "vrfastrack",
+      "x": 1706,
+      "y": 1690,
+      "w": 221,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Fastrack_Logo.png"
+    },
+    {
+      "key": "vrhamleys",
+      "x": 8,
+      "y": 1568,
+      "w": 154,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Hamleys-big.png"
+    },
+    {
+      "key": "vrhealth",
+      "x": 178,
+      "y": 1568,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/health-glow-logo-big.jpg"
+    },
+    {
+      "key": "vrhidesign",
+      "x": 342,
+      "y": 1568,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/hidesign-logo-big.jpg"
+    },
+    {
+      "key": "vrhigginbothams",
+      "x": 506,
+      "y": 1568,
+      "w": 184,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Higginbothams-big.png"
+    },
+    {
+      "key": "vrhomecenter",
+      "x": 706,
+      "y": 1568,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/homecenter-logo-big.jpg"
+    },
+    {
+      "key": "vrjockey",
+      "x": 870,
+      "y": 1568,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Jockey-logo-big.jpg"
+    },
+    {
+      "key": "vrlevis",
+      "x": 1034,
+      "y": 1568,
+      "w": 214,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Levis-big.png"
+    },
+    {
+      "key": "vrmarks",
+      "x": 1264,
+      "y": 1568,
+      "w": 270,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Marks-&-Spencer-big.png"
+    },
+    {
+      "key": "vrnikethumbnail",
+      "x": 1550,
+      "y": 1568,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/nikethumbnail.jpg"
+    },
+    {
+      "key": "vrpeter",
+      "x": 1714,
+      "y": 1568,
+      "w": 216,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Peter-England-big.png"
+    },
+    {
+      "key": "vrpuma",
+      "x": 8,
+      "y": 1446,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/puma-logo-big.jpg"
+    },
+    {
+      "key": "vrramraj",
+      "x": 172,
+      "y": 1446,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/ramraj-logo-big.jpg"
+    },
+    {
+      "key": "vrsoch",
+      "x": 336,
+      "y": 1446,
+      "w": 148,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/soch-logo-big.jpg"
+    },
+    {
+      "key": "wipro",
+      "x": 500,
+      "y": 1446,
+      "w": 263,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://www.wipro.com/content/dam/wipro/social-icons/wipro_new_logo.svg"
+    },
+    {
+      "key": "zara",
+      "x": 779,
+      "y": 1446,
+      "w": 250,
+      "h": 106,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Zara_Logo.svg/250px-Zara_Logo.svg.png"
+    },
+    {
+      "key": "burger",
+      "x": 1045,
+      "y": 1448,
+      "w": 200,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/burgerking-th.png"
+    },
+    {
+      "key": "ccd",
+      "x": 1261,
+      "y": 1448,
+      "w": 72,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Cafe-Coffee-Day-th.png"
+    },
+    {
+      "key": "chai",
+      "x": 1349,
+      "y": 1448,
+      "w": 200,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/chaikings-logo-sml.jpg"
+    },
+    {
+      "key": "kfc",
+      "x": 1565,
+      "y": 1448,
+      "w": 115,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/kfc-logo-sml.png"
+    },
+    {
+      "key": "mc",
+      "x": 1696,
+      "y": 1448,
+      "w": 200,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/mcdonalds-th.png"
+    },
+    {
+      "key": "pizza",
+      "x": 8,
+      "y": 1326,
+      "w": 200,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/pizza-hut-logo-sml.jpg"
+    },
+    {
+      "key": "taco",
+      "x": 224,
+      "y": 1326,
+      "w": 200,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/taco-bell-logo-sml.jpg"
+    },
+    {
+      "key": "taj",
+      "x": 440,
+      "y": 1326,
+      "w": 118,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Taj_Hotels_logo.svg/120px-Taj_Hotels_logo.svg.png"
+    },
+    {
+      "key": "writers",
+      "x": 574,
+      "y": 1326,
+      "w": 200,
+      "h": 104,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/writers-cafe-logo-sml.jpg"
+    },
+    {
+      "key": "dlf",
+      "x": 790,
+      "y": 1330,
+      "w": 280,
+      "h": 100,
+      "back": 16777215,
+      "url": "https://www.dlf.in/images/logo-black.svg"
+    },
+    {
+      "key": "shree",
+      "x": 1086,
+      "y": 1330,
+      "w": 146,
+      "h": 100,
+      "back": 16777215,
+      "url": "https://www.shreemithai.com/cdn/shop/files/Shree_Mithai_Logo_250x100_743c7b98-b442-46ab-9c2e-ece30d4145b8.png?v=1658833941&width=500"
+    },
+    {
+      "key": "infy",
+      "x": 1248,
+      "y": 1332,
+      "w": 247,
+      "h": 98,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Infosys_logo.svg/250px-Infosys_logo.svg.png"
+    },
+    {
+      "key": "medplus2",
+      "x": 1511,
+      "y": 1332,
+      "w": 280,
+      "h": 98,
+      "back": 16777215,
+      "url": "https://www.medplusindia.com/images/medplus_logo.svg"
+    },
+    {
+      "key": "rmz",
+      "x": 1807,
+      "y": 1334,
+      "w": 120,
+      "h": 96,
+      "back": 16777215,
+      "url": "https://www.rmz.com/assets/shared/meta/logo/rmz-logo.webp"
+    },
+    {
+      "key": "sbi",
+      "x": 8,
+      "y": 1214,
+      "w": 280,
+      "h": 96,
+      "back": 16777215,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/State_Bank_of_India.svg"
+    },
+    {
+      "key": "vrril",
+      "x": 304,
+      "y": 1215,
+      "w": 280,
+      "h": 95,
+      "back": 1647164,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/ril-trend-big.png"
+    },
+    {
+      "key": "fortis",
+      "x": 600,
+      "y": 1216,
+      "w": 250,
+      "h": 94,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/ef/Fortis_Healthcare_logo.svg/250px-Fortis_Healthcare_logo.svg.png"
+    },
+    {
+      "key": "anjappar",
+      "x": 866,
+      "y": 1217,
+      "w": 137,
+      "h": 93,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Anjappar-logo.png"
+    },
+    {
+      "key": "vrlenovo",
+      "x": 1019,
+      "y": 1217,
+      "w": 280,
+      "h": 93,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/lenovo-logo-big.png"
+    },
+    {
+      "key": "bob",
+      "x": 1315,
+      "y": 1219,
+      "w": 280,
+      "h": 91,
+      "back": 15885091,
+      "url": "https://bankofbaroda.bank.in/-/media/project/bob/countrywebsites/india/icons/bob-eng.svg"
+    },
+    {
+      "key": "ford",
+      "x": 1611,
+      "y": 1220,
+      "w": 250,
+      "h": 90,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Ford_logo_flat.svg/250px-Ford_logo_flat.svg.png"
+    },
+    {
+      "key": "vrlouis",
+      "x": 8,
+      "y": 1111,
+      "w": 280,
+      "h": 87,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Louis-Philippe-big.png"
+    },
+    {
+      "key": "raymond",
+      "x": 304,
+      "y": 1114,
+      "w": 250,
+      "h": 84,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Raymond_logo.svg/250px-Raymond_logo.svg.png"
+    },
+    {
+      "key": "sangeetha",
+      "x": 570,
+      "y": 1114,
+      "w": 157,
+      "h": 84,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Sangeetha_th.png"
+    },
+    {
+      "key": "dominos",
+      "x": 743,
+      "y": 1115,
+      "w": 83,
+      "h": 83,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/dominos-pizza-th.png"
+    },
+    {
+      "key": "indian",
+      "x": 842,
+      "y": 1116,
+      "w": 280,
+      "h": 82,
+      "back": 16777215,
+      "url": "https://indianbank.bank.in/documents/d/guest/logo"
+    },
+    {
+      "key": "vrus",
+      "x": 1138,
+      "y": 1116,
+      "w": 280,
+      "h": 82,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/US-Polo-Assoc-b.png"
+    },
+    {
+      "key": "vrmanyavar",
+      "x": 1434,
+      "y": 1118,
+      "w": 280,
+      "h": 80,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Manyavar-logo-big.png"
+    },
+    {
+      "key": "chennaisilks",
+      "x": 1730,
+      "y": 1119,
+      "w": 280,
+      "h": 79,
+      "back": 16777215,
+      "url": "https://www.thescmsilk.in/media/logo/stores/1/SCMSILK_LOGO_FINAL_WEB_1.png"
+    },
+    {
+      "key": "kvb",
+      "x": 8,
+      "y": 1016,
+      "w": 280,
+      "h": 79,
+      "back": 16777215,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Karur_Vysya_Bank.svg"
+    },
+    {
+      "key": "naturals",
+      "x": 304,
+      "y": 1016,
+      "w": 280,
+      "h": 79,
+      "back": 4334691,
+      "url": "https://naturals.in/assets/naturals_header_logo.png"
+    },
+    {
+      "key": "ibaco",
+      "x": 600,
+      "y": 1017,
+      "w": 280,
+      "h": 78,
+      "back": 16777215,
+      "url": "https://www.ibaco.in/assets/img/ibaco-logo-new.png"
+    },
+    {
+      "key": "tmb",
+      "x": 896,
+      "y": 1017,
+      "w": 250,
+      "h": 78,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/TMB_SVG_Logo.svg/250px-TMB_SVG_Logo.svg.png"
+    },
+    {
+      "key": "wow",
+      "x": 1162,
+      "y": 1017,
+      "w": 188,
+      "h": 78,
+      "back": 16777215,
+      "url": "https://www.wowmomo.com/wp-content/uploads/2019/09/Wow_logo_website.png"
+    },
+    {
+      "key": "mch",
+      "x": 1366,
+      "y": 1018,
+      "w": 280,
+      "h": 77,
+      "back": 16777215,
+      "url": "https://res.cloudinary.com/m8vcztsl/image/upload/f_auto,q_auto:best/v1791181560/Logo_copy_jpg_hzehvt.webp"
+    },
+    {
+      "key": "nilgiris",
+      "x": 1662,
+      "y": 1019,
+      "w": 250,
+      "h": 76,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/94/Nilgiris_1905.svg/250px-Nilgiris_1905.svg.png"
+    },
+    {
+      "key": "central",
+      "x": 8,
+      "y": 929,
+      "w": 250,
+      "h": 71,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/06/Central_Bank_of_India.svg/250px-Central_Bank_of_India.svg.png"
+    },
+    {
+      "key": "lic",
+      "x": 274,
+      "y": 929,
+      "w": 146,
+      "h": 71,
+      "back": 16777215,
+      "url": "https://licindia.in/documents/20121/0/logo.png/284a37df-1dff-e7c2-b8c1-59d8fa1fb7c3"
+    },
+    {
+      "key": "max",
+      "x": 436,
+      "y": 929,
+      "w": 280,
+      "h": 71,
+      "back": 16777215,
+      "url": "https://assets-cloud.landmarkshops.in/website_images/in/logos/header/logo-max.svg"
+    },
+    {
+      "key": "reliancefresh",
+      "x": 732,
+      "y": 929,
+      "w": 280,
+      "h": 71,
+      "back": 16777215,
+      "url": "https://relianceretail.com/img/brands/larg/ril-fresh-logo.jpg"
+    },
+    {
+      "key": "axis",
+      "x": 1028,
+      "y": 930,
+      "w": 280,
+      "h": 70,
+      "back": 9901133,
+      "url": "https://www.axis.bank.in/assets/images/logo.svg"
+    },
+    {
+      "key": "kotak",
+      "x": 1324,
+      "y": 930,
+      "w": 280,
+      "h": 70,
+      "back": 16777215,
+      "url": "https://www.kotak.bank.in/content/dam/Kotak/svg-icons/kotak-header-logo.svg"
+    },
+    {
+      "key": "olympia",
+      "x": 1620,
+      "y": 930,
+      "w": 230,
+      "h": 70,
+      "back": 16777215,
+      "url": "https://www.olympiagroup.in/img/logos/olympia-logo.png"
+    },
+    {
+      "key": "reebok",
+      "x": 8,
+      "y": 843,
+      "w": 248,
+      "h": 70,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Reebok_red_logo.svg/250px-Reebok_red_logo.svg.png"
+    },
+    {
+      "key": "subway",
+      "x": 272,
+      "y": 846,
+      "w": 53,
+      "h": 67,
+      "back": 16777215,
+      "url": "https://www.subway.in/logo.png"
+    },
+    {
+      "key": "accenture",
+      "x": 341,
+      "y": 847,
+      "w": 250,
+      "h": 66,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Accenture.svg/250px-Accenture.svg.png"
+    },
+    {
+      "key": "casagrand",
+      "x": 607,
+      "y": 847,
+      "w": 280,
+      "h": 66,
+      "back": 16777215,
+      "url": "https://casagrand-prod.s3.ap-south-1.amazonaws.com/wp-content/uploads/2021/07/Casagrand-Logo1.png?ver=1.213"
+    },
+    {
+      "key": "rbl",
+      "x": 903,
+      "y": 850,
+      "w": 240,
+      "h": 63,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/RBL_Bank_Logo.png/250px-RBL_Bank_Logo.png"
+    },
+    {
+      "key": "vrtasmac",
+      "x": 1159,
+      "y": 850,
+      "w": 256,
+      "h": 63,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Tasmac-big.png"
+    },
+    {
+      "key": "pothys",
+      "x": 1431,
+      "y": 851,
+      "w": 238,
+      "h": 62,
+      "back": 16777215,
+      "url": "https://www.pothys.com/cdn/shop/files/pothys-logo-white-text.png?v=1728539955&width=240"
+    },
+    {
+      "key": "iit",
+      "x": 1685,
+      "y": 853,
+      "w": 272,
+      "h": 60,
+      "back": 16777215,
+      "url": "https://www.iitm.ac.in/themes/custom/iitm/assets/images/iitm_logo.png"
+    },
+    {
+      "key": "tcs",
+      "x": 8,
+      "y": 767,
+      "w": 250,
+      "h": 60,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/b1/Tata_Consultancy_Services.svg/250px-Tata_Consultancy_Services.svg.png"
+    },
+    {
+      "key": "green",
+      "x": 274,
+      "y": 769,
+      "w": 268,
+      "h": 58,
+      "back": 4464720,
+      "url": "https://www.mygreentrends.in/wp-content/themes/greentrends/images/logo.png"
+    },
+    {
+      "key": "poorvika",
+      "x": 558,
+      "y": 769,
+      "w": 280,
+      "h": 58,
+      "back": 16017696,
+      "url": "https://img.poorvika.com/common/Poorvika-english-logo.svg"
+    },
+    {
+      "key": "vrvan",
+      "x": 854,
+      "y": 769,
+      "w": 280,
+      "h": 58,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/Van-Heusen-big.png"
+    },
+    {
+      "key": "canara",
+      "x": 1150,
+      "y": 770,
+      "w": 280,
+      "h": 57,
+      "back": 158126,
+      "url": "https://www.canarabank.bank.in:443/documents/20126/0/logo-white.png/e29a1cf3-77f5-4d94-03f4-ae18fe978839?version=1.0&t=1765452000992"
+    },
+    {
+      "key": "nissan",
+      "x": 1446,
+      "y": 770,
+      "w": 250,
+      "h": 57,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Nissan_Motor_Corporation_2020_logo.svg/250px-Nissan_Motor_Corporation_2020_logo.svg.png"
+    },
+    {
+      "key": "ashok",
+      "x": 1712,
+      "y": 771,
+      "w": 280,
+      "h": 56,
+      "back": 16777215,
+      "url": "https://www.ashokleyland.com/pwa/img/FE/Ashok-Leyland-Brand-Logo.svg"
+    },
+    {
+      "key": "bosch",
+      "x": 8,
+      "y": 695,
+      "w": 250,
+      "h": 56,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bosch-logo.svg/250px-Bosch-logo.svg.png"
+    },
+    {
+      "key": "itc",
+      "x": 274,
+      "y": 695,
+      "w": 250,
+      "h": 56,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/48/ITC_Hotels_Limited_Logo%2C_2026.png/250px-ITC_Hotels_Limited_Logo%2C_2026.png"
+    },
+    {
+      "key": "mtc",
+      "x": 540,
+      "y": 695,
+      "w": 280,
+      "h": 56,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/6/63/MTC_%28Chennai%29_Logo%2C_2023.png/330px-MTC_%28Chennai%29_Logo%2C_2023.png"
+    },
+    {
+      "key": "hdfc",
+      "x": 836,
+      "y": 696,
+      "w": 280,
+      "h": 55,
+      "back": 16777215,
+      "url": "https://s7ap1.scene7.com/is/content/hdfcbankPWS/hdfc-bank-logo?fmt=webp"
+    },
+    {
+      "key": "nalli",
+      "x": 1132,
+      "y": 696,
+      "w": 66,
+      "h": 55,
+      "back": 16777215,
+      "url": "https://www.nalli.com/cdn/shop/files/Logo_1.webp?height=55&v=1752222706"
+    },
+    {
+      "key": "sks",
+      "x": 1214,
+      "y": 696,
+      "w": 200,
+      "h": 55,
+      "back": 16777215,
+      "url": "https://srikrishnasweets.com/cdn/shop/files/sks_logo_SKS_SriKrishnaSweets_Sri_Krishna_Sweets_mysurpa_LOGO.jpg?v=1709299960&width=200"
+    },
+    {
+      "key": "uco",
+      "x": 1430,
+      "y": 698,
+      "w": 250,
+      "h": 53,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/UCO_Bank.jpg/250px-UCO_Bank.jpg"
+    },
+    {
+      "key": "gcm",
+      "x": 1696,
+      "y": 699,
+      "w": 38,
+      "h": 52,
+      "back": 16777215,
+      "url": "https://chennaicorporation.gov.in/gcc/images/logo.png"
+    },
+    {
+      "key": "idbi",
+      "x": 1750,
+      "y": 699,
+      "w": 250,
+      "h": 52,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/41/IDBI_Logo.svg/250px-IDBI_Logo.svg.png"
+    },
+    {
+      "key": "yamaha",
+      "x": 8,
+      "y": 627,
+      "w": 250,
+      "h": 52,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Yamaha_Motor_2025.svg/250px-Yamaha_Motor_2025.svg.png"
+    },
+    {
+      "key": "hcl",
+      "x": 274,
+      "y": 628,
+      "w": 280,
+      "h": 51,
+      "back": 16777215,
+      "url": "https://www.hcltech.com/themes/custom/hcltech/images/hcltech-logo.svg"
+    },
+    {
+      "key": "ssW",
+      "x": 570,
+      "y": 628,
+      "w": 248,
+      "h": 51,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/36/SaravanaStoresLogo.png/250px-SaravanaStoresLogo.png"
+    },
+    {
+      "key": "tvs",
+      "x": 834,
+      "y": 628,
+      "w": 280,
+      "h": 51,
+      "back": 16777215,
+      "url": "https://www.tvsmotor.com/-/media/Feature/Header/TVSLogo-hr.svg"
+    },
+    {
+      "key": "bandhan",
+      "x": 1130,
+      "y": 629,
+      "w": 249,
+      "h": 50,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Bandhan_Bank_Svg_Logo.svg/250px-Bandhan_Bank_Svg_Logo.svg.png"
+    },
+    {
+      "key": "cts",
+      "x": 1395,
+      "y": 629,
+      "w": 280,
+      "h": 50,
+      "back": 16777215,
+      "url": "https://cognizant.scene7.com/is/content/cognizant/COG-Logo-2022-1?fmt=png-alpha"
+    },
+    {
+      "key": "iob",
+      "x": 1691,
+      "y": 629,
+      "w": 280,
+      "h": 50,
+      "back": 16777215,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Indian_Overseas_Bank_Logo.svg"
+    },
+    {
+      "key": "sony",
+      "x": 8,
+      "y": 561,
+      "w": 280,
+      "h": 50,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_logo.svg/330px-Sony_logo.svg.png"
+    },
+    {
+      "key": "capgemini",
+      "x": 304,
+      "y": 563,
+      "w": 214,
+      "h": 48,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7c/Capgemini_New_logo.svg/250px-Capgemini_New_logo.svg.png"
+    },
+    {
+      "key": "dhan",
+      "x": 534,
+      "y": 563,
+      "w": 243,
+      "h": 48,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/46/Dhanlaxmi_Bank.svg/250px-Dhanlaxmi_Bank.svg.png"
+    },
+    {
+      "key": "tidel",
+      "x": 793,
+      "y": 567,
+      "w": 207,
+      "h": 44,
+      "back": 16777215,
+      "url": "https://www.tidelpark.com/assets/img/logo.png"
+    },
+    {
+      "key": "yes",
+      "x": 1016,
+      "y": 568,
+      "w": 250,
+      "h": 43,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/85/Yes_Bank_logo.svg/250px-Yes_Bank_logo.svg.png"
+    },
+    {
+      "key": "fed",
+      "x": 1282,
+      "y": 569,
+      "w": 250,
+      "h": 42,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Federal_bank.logo.svg/250px-Federal_bank.logo.svg.png"
+    },
+    {
+      "key": "inox",
+      "x": 1548,
+      "y": 569,
+      "w": 250,
+      "h": 42,
+      "back": 1512992,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/PVR_INOX_logo.svg/250px-PVR_INOX_logo.svg.png"
+    },
+    {
+      "key": "union2",
+      "x": 8,
+      "y": 503,
+      "w": 280,
+      "h": 42,
+      "back": 16777215,
+      "url": "https://www.unionbankofindia.bank.in/img/header/ubi_logo.png"
+    },
+    {
+      "key": "vrsamsung",
+      "x": 304,
+      "y": 503,
+      "w": 280,
+      "h": 42,
+      "back": 16777215,
+      "url": "https://vrchennai.com/UploadFile/StoreImage/samsung-logo-big.png"
+    },
+    {
+      "key": "hsb",
+      "x": 600,
+      "y": 507,
+      "w": 280,
+      "h": 38,
+      "back": 16777215,
+      "url": "https://saravanabhavan.com/images/logo/svb_logo.svg"
+    },
+    {
+      "key": "icici",
+      "x": 896,
+      "y": 507,
+      "w": 208,
+      "h": 38,
+      "back": 10695703,
+      "url": "https://www.icici.bank.in/content/dam/icicibank-revamp/images/icici-logo/icici-header-logo.png"
+    },
+    {
+      "key": "lg",
+      "x": 1120,
+      "y": 507,
+      "w": 250,
+      "h": 38,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/LG_Electronics_Logo_%28modern%29.svg/250px-LG_Electronics_Logo_%28modern%29.svg.png"
+    },
+    {
+      "key": "royal",
+      "x": 1386,
+      "y": 508,
+      "w": 280,
+      "h": 37,
+      "back": 16777215,
+      "url": "https://www.royalenfield.com/content/dam/RE-Platform-Revamp/re-revamp-commons/logo.webp"
+    },
+    {
+      "key": "baskin",
+      "x": 1682,
+      "y": 509,
+      "w": 280,
+      "h": 36,
+      "back": 16777215,
+      "url": "https://cdn.shopify.com/s/files/1/0624/7065/2146/files/Main_Logo.png?v=1681288046"
+    },
+    {
+      "key": "decathlon",
+      "x": 8,
+      "y": 451,
+      "w": 236,
+      "h": 36,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Decathlon_-_logo_%28France%2C_2024%29.svg/250px-Decathlon_-_logo_%28France%2C_2024%29.svg.png"
+    },
+    {
+      "key": "pnb",
+      "x": 260,
+      "y": 451,
+      "w": 280,
+      "h": 36,
+      "back": 8458551,
+      "url": "https://pnb.bank.in/images/logo.png"
+    },
+    {
+      "key": "anna",
+      "x": 556,
+      "y": 452,
+      "w": 280,
+      "h": 35,
+      "back": 16777215,
+      "url": "https://www.annauniv.edu/images/ANNAUNIVERSITYLOGO.png"
+    },
+    {
+      "key": "lenskart",
+      "x": 852,
+      "y": 452,
+      "w": 250,
+      "h": 35,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/47/Lenskart_logo.svg/250px-Lenskart_logo.svg.png"
+    },
+    {
+      "key": "bank",
+      "x": 1118,
+      "y": 454,
+      "w": 248,
+      "h": 33,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Karnataka_Bank_svg_Logo.svg/250px-Karnataka_Bank_svg_Logo.svg.png"
+    },
+    {
+      "key": "hyundai",
+      "x": 1382,
+      "y": 454,
+      "w": 250,
+      "h": 33,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Hyundai_Motor_Company_logo.svg/250px-Hyundai_Motor_Company_logo.svg.png"
+    },
+    {
+      "key": "panta",
+      "x": 1648,
+      "y": 454,
+      "w": 280,
+      "h": 33,
+      "back": 16777215,
+      "url": "https://imagescdn.pantaloons.com/img/app/brands/pantaloons/pantaloons-logo-v2.svg"
+    },
+    {
+      "key": "honda",
+      "x": 8,
+      "y": 403,
+      "w": 250,
+      "h": 32,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Honda_logo.svg/250px-Honda_logo.svg.png"
+    },
+    {
+      "key": "apollo",
+      "x": 274,
+      "y": 405,
+      "w": 32,
+      "h": 30,
+      "back": 16777215,
+      "url": "https://images.apollo247.in/images/favicon.png"
+    },
+    {
+      "key": "indus",
+      "x": 322,
+      "y": 405,
+      "w": 280,
+      "h": 30,
+      "back": 16777215,
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/40/IndusInd_Bank_SVG_Logo.svg"
+    },
+    {
+      "key": "vr",
+      "x": 618,
+      "y": 405,
+      "w": 166,
+      "h": 30,
+      "back": 16777215,
+      "url": "https://vrchennai.com/assets/img/logo_new.png"
+    },
+    {
+      "key": "maruti",
+      "x": 800,
+      "y": 407,
+      "w": 250,
+      "h": 28,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Maruti_Suzuki_logo.svg/250px-Maruti_Suzuki_logo.svg.png"
+    },
+    {
+      "key": "skechers",
+      "x": 1066,
+      "y": 412,
+      "w": 250,
+      "h": 23,
+      "back": 16777215,
+      "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Skechers_wordmark.svg/250px-Skechers_wordmark.svg.png"
+    }
+  ]
+}

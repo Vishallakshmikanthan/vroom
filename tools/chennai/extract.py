@@ -8,9 +8,14 @@ def inside(p):
 src=Path(sys.argv[1] if len(sys.argv)>1 else '.local/tn.osm.pbf')
 geo=osmium.geom.GeoJSONFactory()
 keys="name name:en name:ta historic tourism amenity shop building building:levels height natural landuse leisure highway lanes width oneway bridge tunnel water waterway railway layer location place man_made station subway".split()
+directory = '--directory' in sys.argv[2:]
+if directory:
+    keys += 'office industrial craft healthcare brand brand:en addr:suburb addr:street'.split()
 fp=osmium.FileProcessor(str(src)).with_locations().with_areas().with_filter(osmium.filter.KeyFilter(*keys))
-with open('.local/chennai.ndjson','w',encoding='utf8') as f:
+with open('.local/venues.ndjson' if directory else '.local/chennai.ndjson','w',encoding='utf8') as f:
     for o in fp:
+        if directory and (o.is_way() or not any(k in o.tags for k in ('name','name:en','brand','brand:en'))):
+            continue
         if o.is_node():
             if not inside(o.location):continue
             g=[o.location.lon,o.location.lat]

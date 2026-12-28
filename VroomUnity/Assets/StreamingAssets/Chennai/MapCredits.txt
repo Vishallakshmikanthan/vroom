@@ -21,3 +21,7 @@ The game crops and aggregates the classes into material weights and
 uses the tree-cover class to sample illustrative planting positions.
 
 All map features are approximations for use in a game.
+
+The separate Logos.png atlas contains third-party logos. Logos.json
+lists the artwork sources. The geographic data licence does not cover
+the artwork. No endorsement by the featured organisations is implied.

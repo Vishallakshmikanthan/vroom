@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chennai · Vroom street directory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:360px 1fr;background:#10252c;color:#f5f0dd;height:100dvh;font:15px system-ui,sans-serif}
+aside{display:flex;min-height:0;flex-direction:column;background:#0c2026;border-right:1px solid #34505a}
+header,footer{padding:19px 22px}small,footer,p{font-size:12px;color:#9dbdc1}b,a{color:#80e3ca}header b{font-size:11px;letter-spacing:3px}h1{margin:2px 0 12px;font-size:38px;letter-spacing:-1.5px}
+input,select,button{font:inherit;color:inherit;background:#18333c;border:1px solid #35545e;padding:10px;border-radius:6px}input,select{width:100%;margin-bottom:7px}button{cursor:pointer}button:hover,button.active{background:#245252}input:focus,select:focus{outline:2px solid #80e3ca}
+#list{overflow:auto;flex:1;padding:0 12px}#list button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:5px;border-color:transparent;font-size:14px}span{min-width:0;overflow-wrap:anywhere}small{display:block;margin-top:3px}canvas.badge{width:65px;flex:none;border-radius:4px}
+main{position:relative;overflow:hidden;background:#142a32}#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#map:active{cursor:grabbing}nav{position:absolute;right:16px;top:16px;display:grid;gap:4px}nav button{font-weight:700;font-size:18px}
+article{position:absolute;bottom:16px;left:16px;width:min(394px,calc(100% - 32px));background:#081c23f5;border:1px solid #608081;border-radius:10px;padding:16px}
+article strong{font-size:20px}article a{font-size:13px;margin-right:20px}article p{margin:9px 0}article button{float:right;padding:2px 8px;margin-left:6px}
+#key{position:absolute;left:18px;top:20px;font-size:12px;line-height:1.8;background:#071b22e8;padding:7px 13px;border-radius:4px;pointer-events:none}
+@media(max-width:740px){body{grid-template-columns:1fr;grid-template-rows:54% 46%}aside{grid-row:2}header{padding:8px 12px}header b,h1{display:none}input,select{font-size:14px;width:49%}footer{padding:7px 12px}#key{font-size:10px;top:8px;left:8px}article{bottom:6px;left:6px;width:calc(100% - 12px);padding:10px}}
+</style>
+<aside><header><b>VROOM &nbsp; / &nbsp; STREET DIRECTORY</b><h1>Chennai</h1>
+<input type="search" placeholder="Find a place, area or street" aria-label="Search places"><select aria-label="Category"><option value="">All categories</option></select><small id="count"></small></header>
+<div id="list"></div><footer>Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a><br>Game coordinates are approximate. Drag or zoom to explore.</footer></aside>
+<main><canvas id="map" aria-label="Map of Chennai"></canvas>
+<div id="key"><b>●</b> Landmark &nbsp; <span style="color:#ffbd60">●</span> Frontage &nbsp; <span style="color:#c0adff">●</span> Sign or pin</div>
+<nav><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button aria-label="Fit city">⌂</button></nav><article hidden></article></main>
+<script>
+const rows=@places@, [west,south,east,north]=@bounds@, marks=new Map(@marks@.map(m=>[m.key,m]));
+const $=s=>document.querySelector(s),input=$('input'),filter=$('select'),list=$('#list'),card=$('article'),map=$('#map'),c=map.getContext('2d'),city=new Image(),logos=new Image();
+const norm=t=>t.toLowerCase().replace(/[.']/g,'').replaceAll('chrompet','chromepet');
+for(const r of rows)r.search=norm(r.slice(0,4).join(' ')+' '+(r[7]||''));
+for(const group of [...new Set(rows.map(r=>r[1]))].sort())filter.add(new Option(group,group));
+let matches=[],chosen=null,shown=0,x=0,z=0,scale=1,w,h,fit,drag;
+const point=(a,b)=>[w/2+(a-x)*scale,h/2+(z-b)*scale];
+function draw(){
+ c.fillStyle='#142a32';c.fillRect(0,0,w,h);
+ if(city.naturalWidth)c.drawImage(city,...point(west,north),(east-west)*scale,(north-south)*scale);
+ for(const r of matches){
+  const [a,b]=point(r[4],r[5]);if(a<0||a>w||b<0||b>h)continue;
+  const special=r[10]==='Landmark',size=special?6:scale>fit*5||matches.length<100?4:1.8;
+  c.fillStyle=special?'#80e3ca':r[10]==='Frontage'?'#ffbd60':'#c0adff';
+  c.fillRect(a-size/2,b-size/2,size,size);
+ }
+ if(!chosen)return;
+ const [a,b]=point(chosen[4],chosen[5]);
+ c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(a,b,9,0,Math.PI*2);c.stroke();
+ if(chosen[8]!=null){
+  const [u,v]=point(chosen[8],chosen[9]);c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke();
+  c.fillStyle='#ffb04f';c.fillRect(u-3,v-3,6,6);
+ }
+}
+function home(){x=(east+west)/2;z=(north+south)/2;scale=fit;draw()}
+function resize(){
+ w=map.clientWidth;h=map.clientHeight;const dpi=Math.min(devicePixelRatio,2);
+ map.width=w*dpi;map.height=h*dpi;c.setTransform(dpi,0,0,dpi,0,0);
+ fit=Math.min(w/(east-west),h/(north-south));home()
+}
+function zoom(by,a=w/2,b=h/2){
+ const next=Math.max(fit,Math.min(6,scale*by));x+=(a-w/2)*(1/scale-1/next);z-=(b-h/2)*(1/scale-1/next);scale=next;draw()
+}
+function element(parent,tag,value){
+ const e=document.createElement(tag);e.textContent=value;parent.append(e);return e
+}
+function pick(r){
+ chosen=r;card.replaceChildren();card.hidden=!r;
+ if(r){
+  x=r[4];z=r[5];scale=Math.max(scale,fit*20);
+  element(card,'button','×').onclick=()=>pick(null);
+  element(card,'strong',r[0]);element(card,'small',[r[1],r[3],r[2]].filter(Boolean).join(' · '));
+  const lat=(13+r[5]/110631).toFixed(6),lon=(80.2+r[4]/108484).toFixed(6);
+  element(card,'p',r[10]+'   /   '+lat+'° N   '+lon+'° E');
+  const kind={n:'node',r:'relation',w:'way'}[r[6][0]];
+  const link=(name,url)=>{const a=element(card,'a',name);a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
+  link('View on OpenStreetMap','https://www.openstreetmap.org/'+(kind?kind+'/'+r[6].slice(1):'?mlat='+lat+'&mlon='+lon));
+  if(marks.has(r[7]))link('Logo source',marks.get(r[7]).url)
+ }
+ draw()
+}
+function more(){
+ const end=Math.min(matches.length,shown+60);
+ for(;shown<end;shown++){
+  const r=matches[shown],button=element(list,'button',''),m=marks.get(r[7]);
+  if(m&&logos.naturalWidth){
+   const badge=element(button,'canvas','');badge.className='badge';badge.width=156;badge.height=84;
+   const ctx=badge.getContext('2d'),k=Math.min(146/m.w,74/m.h);
+   ctx.fillStyle='#'+m.back.toString(16).padStart(6,'0');ctx.fillRect(0,0,156,84);
+   ctx.drawImage(logos,m.x,2048-m.y-m.h,m.w,m.h,(156-m.w*k)/2,(84-m.h*k)/2,m.w*k,m.h*k)
+  }
+  const label=element(button,'span',r[0]);element(label,'small',[r[1],r[2]].filter(Boolean).join(' · '));
+  button.onclick=()=>pick(r)
+ }
+}
+function search(){
+ const terms=norm(input.value.trim()).split(/\s+/);
+ matches=rows.filter(r=>(!filter.value||filter.value===r[1])&&terms.every(t=>r.search.includes(t)));
+ $('#count').textContent=matches.length.toLocaleString('en-IN')+' places';
+ list.replaceChildren();list.scrollTop=shown=0;more();pick(null);home()
+}
+input.oninput=filter.onchange=search;input.onkeydown=e=>{if(e.key==='Enter'&&matches[0])pick(matches[0])};
+list.onscroll=()=>{if(list.scrollTop+list.clientHeight>list.scrollHeight-60)more()};
+map.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.5:1/1.5,e.offsetX,e.offsetY)};
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,x,z]};
+map.onpointermove=e=>{if(!drag)return;x=drag[2]-(e.offsetX-drag[0])/scale;z=drag[3]+(e.offsetY-drag[1])/scale;draw()};
+map.onpointerup=e=>{
+ if(!drag)return;const click=Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<4;drag=null;if(!click)return;
+ let near=null,d=13;for(const r of matches){const [a,b]=point(r[4],r[5]),dist=Math.hypot(a-e.offsetX,b-e.offsetY);if(dist<d){d=dist;near=r}}
+ pick(near)
+};
+map.onpointercancel=()=>drag=null;
+const buttons=document.querySelectorAll('nav button');buttons[0].onclick=()=>zoom(2);buttons[1].onclick=()=>zoom(.5);buttons[2].onclick=home;
+city.onload=draw;logos.onload=search;window.onresize=resize;resize();search();
+city.src='data:image/png;base64,@City@';logos.src='data:image/png;base64,@Logos@';
+</script></html>
