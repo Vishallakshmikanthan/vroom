@@ -65,6 +65,7 @@ public sealed partial class Chennai {
         colors[j+2]=new(255,5,(byte)row,22);colors[j+3]=new(255,251,(byte)row,22);
     }
     bool ClearView(Vector3 point){
+        if(ObscuresVenue(point))return true;
         if(stationForecourts.TryGetValue(Cell(point),out var entries))
             foreach(var entrance in entries)if((point-entrance).sqrMagnitude<49)return true;
         for(int i=0;i<6;i++){
@@ -75,11 +76,16 @@ public sealed partial class Chennai {
     }
     void Tree(Vector3 center,float height){
         if(ClearView(center))return;
-        foreach(var axis in new[]{E,N}){
-            var l=center-axis*height*.49f;var r=center+axis*height*.49f;
+        int seed=LotSeed(center);
+        var branch=Forward(seed%90);
+        for(int k=0;k<2;k++){
+            var axis=k==0?branch:Vector3.Cross(U,branch);
+            var spread=axis*height*(.41f+.014f*(seed%10));
+            var l=center-spread;var r=center+spread;
             int j=pos.Count;Quad(l,l+U*height,r+U*height,r,C(0,19));
-            colors[j]=new(0,0,142,19);colors[j+1]=new(0,255,165,19);
-            colors[j+2]=new(255,255,165,19);colors[j+3]=new(255,0,142,19);
+            byte tint=(byte)(110+seed%76);
+            colors[j]=new(0,0,tint,19);colors[j+1]=new(0,255,tint,19);
+            colors[j+2]=new(255,255,tint,19);colors[j+3]=new(255,0,tint,19);
         }
     }
     struct Bay {
@@ -103,6 +109,8 @@ public sealed partial class Chennai {
     void LateUpdate(){
         if(rainRenderer)rainRenderer.enabled=rain>.001f && !room && !map;
         if(room)return;
+        UpdateStreetDetails();
+        if(review){LightStreets();}
         int used=0;
         var eye=cam.transform.position;var forward=cam.transform.forward;
         var origin=Key(eye);
@@ -110,7 +118,7 @@ public sealed partial class Chennai {
             if((pair.Key-origin).sqrMagnitude>2)continue;
             foreach(var bay in pair.Value){
                 var v=bay.center-eye;
-                if(v.sqrMagnitude>120*120 || Vector3.Dot(v,bay.normal)>1.1f)continue;
+                if(v.sqrMagnitude>(lowDetail?78*78:120*120) || Vector3.Dot(v,bay.normal)>1.1f)continue;
                 float depth=Vector3.Dot(v,forward)+6;
                 if(depth<0||depth*depth*3.4f<v.sqrMagnitude)continue;
                 if(used==bayPool.Count){
@@ -201,7 +209,13 @@ public sealed partial class Chennai {
     }
     void Structure(int kind,float height,int count,int record){
         if(campusUse.TryGetValue(record,out var use)){
-            for(int j=0;j<count;j++)CampusWall(use,poly[j],poly[(j+1)%count],height);
+            for(int j=0;j<count;j++){
+                var a0=poly[j];var b0=poly[(j+1)%count];
+                if(tenancies.TryGetValue((record,j),out var entrance)){
+                    solid=true;Quad(a0-U*.24f,a0+U*height,b0+U*height,b0-U*.24f,cement);solid=false;
+                    Storefront(entrance,a0,b0,height);
+                }else CampusWall(use,a0,b0,height);
+            }
             return;
         }
         var district=Neighbourhood(poly[0]);
@@ -230,11 +244,18 @@ public sealed partial class Chennai {
             float parapet=modern?.34f:.32f+.115f*(style%6);
             Quad(l+h,l+h+U*parapet,r+h+U*parapet,r+h,C(rgb));
             if(len<4)continue;
-            if(j==front)StreetElevation(l,r,height,record%997,district);
+            if(tenancies.TryGetValue((record,j),out var tenant)){
+                Storefront(tenant,l,r,height);
+                continue;
+            }
+            if(j==front){
+                StreetElevation(l,r,height,record%997,district);
+                if(!modern&&len>6&&height>3.3f)currentDetail.terraces.Add((l,r,height,record%997));
+            }
             Box(mid+h+U*parapet,wing,norm*.16f,.13f,cement);
             int bays=Clamp(RoundToInt(len/module),1,16);
             float width=len/bays;
-            bool shops=(j==front&&retail||retailGrid.ContainsKey(Cell(mid))&&retailGrid[Cell(mid)].Exists(business=>(mid-V(business.x,business.z)).sqrMagnitude<145)) && level>=2.87f && width<9;
+            bool shops=!nonRetail.Contains(record)&&(j==front&&retail||retailGrid.ContainsKey(Cell(mid))&&retailGrid[Cell(mid)].Exists(business=>(mid-V(business.x,business.z)).sqrMagnitude<145)) && level>=2.87f && width<9;
             if(shops){
                 for(int bay=0;bay<bays;bay++){
                     var bottom=l+dir*((bay+.5f)*width);
@@ -274,8 +295,6 @@ public sealed partial class Chennai {
                     Box(l+dir*(k*width),dir*.21f,norm*.32f,height,cement);
                 for(int k=1;k<floors;k++)
                     Box(mid+U*(k*level),wing,norm*.35f,.24f,cement);
-                if(len>35)for(int mall=10;mall<=11;mall++)
-                    if((spots[mall].Pin-mid).sqrMagnitude<180*180)Sign(mid+norm*.51f+U*(height*.73f),dir*8,mall);
             }else if(!modern){
                 for(int k=1;k<Min(5,floors);k++){
                     var p=mid+U*(level*k);
@@ -347,14 +366,19 @@ public sealed partial class Chennai {
                 Strip(a-U*.074f,b-U*.074f,r*(w*.5f),C(0x2b5965,3));
             }else{
                 if(kind>10 && DeckCentre((a+b)*.5f,d)){run+=len;continue;}
-                var offset=r*w*.5f;
                 var level=kind==10?-.039f:0;
                 float pad=Min(w*.4f,len*.32f);
-                Strip(a-d*pad+U*level,b+d*pad+U*level,offset,kind==10?C(0xd2c3b0,14):C(0,26));
+                Vector3 startSide=RoadSide(j-1,r),endSide=RoadSide(j,r);
+                Vector3 start=a+U*level-(j==1?d*pad:default);
+                Vector3 end=b+U*level+(j==poly.Count-1?d*pad:default);
+                var left=startSide*(w*.5f);var right=endSide*(w*.5f);
+                Quad(start-left,end-right,end+right,start+left,kind==10?C(0xd2c3b0,14):C(0,26));
                 if(kind>10){
+                    currentDetail.roads.Add(new Span{a=a,b=b,half=w*.5f});
                     byte width=(byte)Clamp(RoundToInt(w*10),0,255);
                     for(int k=0;k<4;k++)colors[pos.Count-4+k]=new((byte)(k<2?0:255),width,0,26);
                     float cutA=Approach(a,d,w,len),cutB=Approach(b,-d,w,len);
+                    StreetMargins(kind,w,a,b,d,r,startSide,endSide,len,cutA,cutB);
                     a+=d*cutA;b-=d*cutB;
                     len-=cutA+cutB;
                     run+=cutA;
@@ -362,16 +386,22 @@ public sealed partial class Chennai {
                     // Advance the dash phase by the unpainted end as well.
                     unpainted=cutB;
                 }
-                if(kind>=12){
-                    for(int s=-1;s<=1;s+=2){
-                        var edge=s*offset;
-                        Strip(a+edge-U*.045f,b+edge-U*.045f,r*1.18f,C(0xbab4a8,14));
-                        var mark=edge*.91f+U*.019f;
-                        Strip(a+mark,b+mark,r*.064f,C(0xe6dfca,0));
+                if(kind>=12 && w>=5.8f){
+                    int lanesAcross=Clamp(RoundToInt(w/3.4f),2,6);
+                    for(int lane=1;lane<lanesAcross;lane++){
+                        // Use the same mitres as the asphalt instead of offsetting
+                        // the centreline by an unrelated perpendicular at bends.
+                        float shift=w*((float)lane/lanesAcross-.5f);
+                        Vector3 PaintAt(float t,float side){
+                            var axis=Vector3.Lerp(startSide,endSide,t/len);
+                            return a+d*t+axis*(shift+side)+U*.018f;
+                        }
+                        // Include the carry-over part of a dash across short map segments.
+                        for(float k=Floor(run/8)*8-run;k<len;k+=8){
+                            float from=Max(k,0),to=Min(len,k+3.4f);
+                            if(to>from+.01f)Quad(PaintAt(from,-.071f),PaintAt(to,-.071f),PaintAt(to,.071f),PaintAt(from,.071f),roadPaint);
+                        }
                     }
-                    for(float k=Ceil(run/8)*8-run;k<len;k+=8)
-                        Strip(a+d*k+U*.023f,a+d*Min(len,k+3.6f)+U*.023f,r*.09f,C(0xf6eddc,0));
-
                 }
             }
             run+=len+unpainted;
@@ -433,15 +463,39 @@ public sealed partial class Chennai {
             }
         }
     }
+    // Collider topology is independent of decoration. Remap only referenced
+    // vertices, preserving triangle order, winding and exact world positions.
+    readonly List<Vector3> collisionPoints=new();
+    int[] collisionIndex=Array.Empty<int>();
+    Mesh CollisionMesh(){
+        if(collisionIndex.Length<pos.Count)collisionIndex=new int[NextPowerOfTwo(pos.Count)];
+        collisionPoints.Clear();
+        for(int i=0;i<walls.Count;i++){
+            int sourceIndex=walls[i];
+            int mapped=collisionIndex[sourceIndex];
+            if(mapped==0){
+                collisionPoints.Add(pos[sourceIndex]);
+                mapped=collisionIndex[sourceIndex]=collisionPoints.Count;
+            }
+            walls[i]=mapped-1;
+        }
+        Array.Clear(collisionIndex,0,pos.Count);
+        var mesh=new Mesh{name="Chennai collision",indexFormat=collisionPoints.Count<65535?IndexFormat.UInt16:IndexFormat.UInt32};
+        mesh.SetVertices(collisionPoints);mesh.SetTriangles(walls,0);
+        return mesh;
+    }
+
     void LoadTile(Vector2Int key){
         live[key]=null;
-        if(!index.TryGetValue(key,out var slot)&&!vergeIndex.ContainsKey(key)&&!deckTiles.ContainsKey(key)&&!districtTiles.ContainsKey(key))return;
+        if(!index.TryGetValue(key,out var slot)&&!vergeIndex.ContainsKey(key)&&!deckTiles.ContainsKey(key)&&!districtTiles.ContainsKey(key)&&!roadside.ContainsKey(key))return;
+        localLetters=lettering[key]=new();
         sector=new GameObject("Chennai "+key).transform;live[key]=sector.gameObject;
         buildingBays=facades[key]=new();
         localDoors=doorways[key]=new();
         assigned.Clear();surfaced.Clear();lastShop=-1;
         rand=new System.Random(key.x*34591+key.y);
         var paths=lanes[key]=new();
+        currentDetail=details[key]=new();
         pos.Clear();colors.Clear();tris.Clear();walls.Clear();
         var f=source;f.BaseStream.Position=slot.start;
         while(f.BaseStream.Position<slot.end){
@@ -455,8 +509,9 @@ public sealed partial class Chennai {
             for(int j=0;j<n;j++)poly.Add(V(f.ReadSingle(),f.ReadSingle()));
             if(kind>=30){
                 Vector3 p=poly[0],d=poly[1],r=Vector3.Cross(U,d);
-                if(ClearView(p))continue;
+                if(ClearView(p)||ObscuresSign(p))continue;
                 if(kind==32){
+                    currentDetail.lamps.Add(p+U*7.4f-r*1.83f);
                     solid=true;Box(p,r*.09f,d*.09f,7.7f,metal);solid=false;
                     Box(p+U*7.5f-r*.93f,r*1.02f,d*.09f,.12f,metal);
                     Box(p+U*7.39f-r*1.83f,r*.49f,d*.22f,.13f,C(0xffebb2,4));
@@ -501,15 +556,14 @@ public sealed partial class Chennai {
         DrawGrounds(key);
         DrawDecks(key);
         Verges(key);
-        DrawDistrict(key);
+        DrawDistrict(key);DrawRoadSigns(key);DrawStops(key);
         var mesh=new Mesh{name="Chennai streets",indexFormat=IndexFormat.UInt32};
         mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
+        // Attach collision before the MeshFilter so Unity never tries to cook the render mesh.
+        if(walls.Count>0)sector.gameObject.AddComponent<MeshCollider>().sharedMesh=CollisionMesh();
         sector.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
         sector.gameObject.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
-        if(walls.Count>0){
-            var collider=new Mesh{indexFormat=IndexFormat.UInt32};collider.SetVertices(pos);collider.SetTriangles(walls,0);
-            sector.gameObject.AddComponent<MeshCollider>().sharedMesh=collider;
-        }
+        mesh.UploadMeshData(true);
     }
     void OpenWorld(){
         ReadJunctions();
@@ -541,9 +595,12 @@ public sealed partial class Chennai {
                 if(go.TryGetComponent<MeshCollider>(out var wall))Destroy(wall.sharedMesh);
                 go.SetActive(false);Destroy(go);
             }
-            live.Remove(key);lanes.Remove(key);facades.Remove(key);doorways.Remove(key);
+            if(details.Remove(key,out var detail) && detail.mesh)Destroy(detail.mesh);
+            live.Remove(key);lanes.Remove(key);facades.Remove(key);doorways.Remove(key);lettering.Remove(key);
         }
-        int budget=2;
+        // A dense tile can occupy a frame by itself. During movement fill the
+        // outer ring one tile at a time, keeping teleports synchronous.
+        int budget=1;
         for(int radius=0;radius<=4;radius++)
             for(int i=-radius;i<=radius;i++)for(int j=-radius;j<=radius;j++){
                 if(Max(Abs(i),Abs(j))!=radius || i*i+j*j>18)continue;

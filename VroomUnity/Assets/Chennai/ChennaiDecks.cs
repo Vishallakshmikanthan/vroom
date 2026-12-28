@@ -52,7 +52,7 @@ public sealed partial class Chennai {
         foreach(var shop in stores){
             var d=V(shop.x,shop.z)-p;
             float score=d.sqrMagnitude+2*Max(0,Vector3.Dot(d,normal));
-            if(score>=min||assigned.Contains(shop.id))continue;
+            if(score>=min||assigned.Contains(shop.id)||namedShops.Contains(shop.id))continue;
             min=score;best=shop;
         }
         if(best!=null)assigned.Add(best.id);
@@ -93,6 +93,7 @@ public sealed partial class Chennai {
         foreach(var s in list){
             var f=(s.b-s.a).normalized;var r=Vector3.Cross(U,f).normalized;
             var a=s.a-f*.13f+U*.042f;var b=s.b+f*.13f+U*.042f;
+            currentDetail.roads.Add(s);
             var half=s.half;var side=r*half;
             Strip(a,b,side,C(0,26));
             for(int j=0;j<4;j++)colors[pos.Count-4+j]=new((byte)(j<2?0:255),(byte)RoundToInt(20*half),0,26);

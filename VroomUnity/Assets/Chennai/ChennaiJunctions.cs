@@ -19,7 +19,7 @@ public sealed partial class Chennai {
         var key=NodeKey(p);
         if(!junctions.TryGetValue(key,out var node))return 0;
         if(surfaced.Add(key)){
-            var centre=p+U*.008f;
+            var centre=p+U*.006f;
             for(int k=0;k<16;k++){
                 var a=Forward(k*22.5f)*node.radius;var b=Forward((k+1)*22.5f)*node.radius;
                 var c=new Color32(128,(byte)Clamp(RoundToInt(node.radius*20),0,255),0,26);
@@ -35,10 +35,10 @@ public sealed partial class Chennai {
             var start=p+dir*stop+U*.031f;
             for(int j=0;j<count;j++){
                 var pt=start+across*((j-(count-1)*.5f)*.78f);
-                Strip(pt,pt+dir*2.68f,across*.204f,C(0xe4e0ce,0));
+                Strip(pt,pt+dir*2.68f,across*.204f,roadPaint);
             }
             start+=dir*3.58f;
-            Strip(start-across*(width*.44f),start-across*.2f,dir*.15f,C(0xf2ecd8,0));
+            Strip(start-across*(width*.44f),start-across*.2f,dir*.15f,roadPaint);
             stop+=4.3f;
         }
         return stop;

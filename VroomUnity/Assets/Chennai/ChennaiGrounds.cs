@@ -28,7 +28,7 @@ public sealed partial class Chennai {
         if(!grounds.TryGetValue(key,out var features))return;
         foreach(var (p,value,tree) in features){
             if(!tree){Platform(p,value);continue;}
-            if(ClearView(p))continue;
+            if(ClearView(p)||ObscuresSign(p))continue;
             if(value>10.3f)Model("Palm",p,Repeat(p.x*32,360),sector);
             else Tree(p,value);
             solid=true;

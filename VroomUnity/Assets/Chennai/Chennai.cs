@@ -20,7 +20,10 @@ public sealed partial class Chennai : MonoBehaviour {
     float originalShadowRange;
     public Texture2D signs;
     [Serializable] public class Place {
-        public string name,group,source,model;
+        public string name,group,source,model,area,style,logo,street,mall;
+        public int record,edge;
+        public float fx,fz,facing,span;
+        public string Description=>string.IsNullOrEmpty(area)?group:group+"   /   "+area;
         public float x,z,sx,sz,angle,yaw,distance,height,side,aim;
         public Vector3 Pin=>V(x,z);
         public Vector3 Road=>V(sx,sz);
@@ -63,6 +66,8 @@ public sealed partial class Chennai : MonoBehaviour {
             for(int j=0;j<n;j++)p[j]=Vec();
             for(int j=0;j<n;j++)normals[j]=Vec();
             for(int j=0;j<n;j++)c[j]=new(r.ReadByte(),r.ReadByte(),r.ReadByte(),r.ReadByte());
+            if(name.StartsWith("Home",StringComparison.Ordinal))
+                for(int j=0;j<n;j++)if(c[j].a==6)c[j].a=36;
             int[] idx=new int[r.ReadInt32()];
             Buffer.BlockCopy(r.ReadBytes(idx.Length*4),0,idx,0,idx.Length*4);
             models[name]=new Mesh{name=name,indexFormat=IndexFormat.UInt32,vertices=p,normals=normals,colors32=c,triangles=idx};
@@ -75,7 +80,9 @@ public sealed partial class Chennai : MonoBehaviour {
         go.AddComponent<MeshFilter>().sharedMesh=models[id];go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
         return go.transform;
     }
+    bool lowDetail;
     void Start(){
+        lowDetail=Array.IndexOf(Environment.GetCommandLineArgs(),"-chennaiLite")>=0;
         SetupLighting();
         SetupWeather();
         Application.targetFrameRate=90;Application.runInBackground=true;
@@ -98,12 +105,16 @@ public sealed partial class Chennai : MonoBehaviour {
         spots=guide.places;
         ReadServices();
         ReadHubs();
+        ReadDestinations();
+        ReadLogos();
+        ReadRoadSigns();
         PondyBazaar();
         for(int i=0;i<spots.Length;i++){
             var s=spots[i];
             if(string.IsNullOrEmpty(s.model))continue;
             tourStops.Add(i);
             var model=Model(s.model,s.Pin,s.yaw);
+            LandmarkSign(s,model);
             model.gameObject.AddComponent<MeshCollider>().sharedMesh=models[s.model];
         }
         ground=new GameObject("Ground").transform;
@@ -131,6 +142,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(photos>=0 && photos+1<args.Length)StartCoroutine(LandmarkReview(args[photos+1]));
         int areas=Array.IndexOf(args,"-chennaiDistricts");
         if(areas>=0 && areas+1<args.Length)StartCoroutine(LandmarkReview(args[areas+1],true));
+        int shops=Array.IndexOf(args,"-chennaiPlaces");
+        if(shops>=0 && shops+1<args.Length)StartCoroutine(LandmarkReview(args[shops+1],places:true));
         int streets=Array.IndexOf(args,"-chennaiStreets");
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
@@ -141,7 +154,7 @@ public sealed partial class Chennai : MonoBehaviour {
         RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
         source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();
-        Destroy(landCover);Cursor.lockState=CursorLockMode.None;
+        Destroy(shoreProfile);Destroy(logoSheet);Destroy(landCover);Cursor.lockState=CursorLockMode.None;
     }
     sealed class Fleet {
         public Transform body;
@@ -199,12 +212,12 @@ public sealed partial class Chennai : MonoBehaviour {
         spawnCenter=Vector3.positiveInfinity;
         foreach(var resident in people)resident.ready=false;
         nearPerson=-1;crowdTick=0;
-        SetCursor();ReadStreetName();CameraPose();
+        locality=null;SetCursor();ReadStreetName();CameraPose();
     }
     void SetCursor(){Cursor.lockState=map||mode==Mode.Drive||review||tour?CursorLockMode.None:CursorLockMode.Locked;}
     void ReturnCar(){
         mode=Mode.Drive;player=car.position;player.y+=submersion-.035f;yaw=car.eulerAngles.y;
-        pitch=10;orbit=velocity=steer=0;Stream(player,true);SetCursor();
+        pitch=10;orbit=velocity=steer=0;Stream(player,true);ReadStreetName();enteredAt=Time.time;SetCursor();
     }
     void Move(Vector3 delta){
         if(mode==Mode.Fly){MoveStep(delta);return;}
@@ -330,7 +343,7 @@ public sealed partial class Chennai : MonoBehaviour {
         // Preserve sharp contact shadows while driving. Above the roofs the
         // nearest ground can be further away than the default shadow range.
         if(activePipeline){
-            float range=Clamp(90+Max(0,player.y-8)*3,90,410);
+            float range=lowDetail?Clamp(62+player.y*2,62,220):Clamp(90+Max(0,player.y-8)*3,90,410);
             if(Abs(range-activePipeline.shadowDistance)>5)activePipeline.shadowDistance=range;
         }
         if(mode!=Mode.Walk && avatar.root.gameObject.activeSelf)avatar.root.gameObject.SetActive(false);
@@ -364,7 +377,7 @@ public sealed partial class Chennai : MonoBehaviour {
         Shader.SetGlobalVectorArray("_Contact",contacts);
     }
     // Render the same tour camera even when the player has no visible window.
-    IEnumerator LandmarkReview(string path,bool neighbourhoods=false,bool lighting=false,bool streets=false,bool weather=false){
+    IEnumerator LandmarkReview(string path,bool neighbourhoods=false,bool lighting=false,bool streets=false,bool weather=false,bool places=false){
         review=true;tour=false;hidden=true;SetCursor();Directory.CreateDirectory(path);
         var targetTexture=new RenderTexture(1280,720,24);
         var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
@@ -378,7 +391,9 @@ public sealed partial class Chennai : MonoBehaviour {
             File.WriteAllBytes(Path.Combine(path,name+".png"),image.EncodeToPNG());
             Debug.Log("CHENNAI view "+name);
         }
-        if(streets){
+        if(places){
+            yield return ReviewPlaces(Capture);
+        }else if(streets){
             yield return ReviewStreets(Capture);
         }else if(weather){
             yield return ReviewWeather(Capture);
@@ -409,7 +424,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         cam.targetTexture=null;
         Destroy(image);Destroy(targetTexture);
-        Debug.Log(weather?"CHENNAI WEATHER COMPLETE":lighting?"CHENNAI LIGHTING COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
+        Debug.Log(weather?"CHENNAI WEATHER COMPLETE":lighting?"CHENNAI LIGHTING COMPLETE":places?"CHENNAI PLACES COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
     IEnumerator Tour(string path){
         void Verify(bool ok,[System.Runtime.CompilerServices.CallerLineNumber]int line=0){if(!ok)Debug.LogError("CHENNAI check failed at "+line);}
@@ -549,6 +564,16 @@ public sealed partial class Chennai : MonoBehaviour {
             yield return null;ScreenCapture.CaptureScreenshot(Path.Combine(path,"bus.png"));yield return null;
             Debug.Log("MOBILITY bus "+demo.route.number+" "+demo.route.origin+" to "+demo.route.destination+" near "+demo.area);
         }
+        Arrive(0,true);Verify(locality.name=="Park Town");
+        var initialArea=locality;
+        helpTime=0;
+        foreach(var point in signChecks){
+            Verify(ReviewSign(point));
+            for(int i=0;i<5;i++){Transit(.05f);yield return null;}
+            ScreenCapture.CaptureScreenshot(Path.Combine(path,"sign"+RoundToInt(point.x)+".png"));yield return null;
+        }
+        Verify(locality!=initialArea);
+        Debug.Log("STREETS checked locality changes and road signs");
         for(int i=0;i<8;i++)yield return null;
         Debug.Log("CHENNAI TOUR COMPLETE");Application.Quit();
     }

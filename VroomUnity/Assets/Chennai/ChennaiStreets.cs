@@ -27,6 +27,7 @@ public sealed partial class Chennai {
         }
         count=r.ReadInt32();
         for(int j=0;j<count;j++)coast.Add(Pt());
+        MapShore();
         // A narrow band of animated foam follows the OSM coastline.
         pos.Clear();colors.Clear();tris.Clear();
         for(int i=1;i<coast.Count;i++){
@@ -40,6 +41,28 @@ public sealed partial class Chennai {
         mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
         foam.AddComponent<MeshFilter>().sharedMesh=mesh;
         foam.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
+    }
+    // East-facing beach profile at approximately five metre intervals. Only
+    // mapped sand samples this lookup. Sea collision still uses the full polygon.
+    Texture2D shoreProfile;
+    void MapShore(){
+        const int rows=8192;
+        var edge=new float[rows];
+        for(int i=1;i<coast.Count;i++){
+            var a=coast[i-1];var b=coast[i];
+            if(a.z>b.z)(a,b)=(b,a);
+            int start=Max(0,CeilToInt((a.z-south)*rows/(north-south)-.5f));
+            for(int j=start;j<rows;j++){
+                float z=Lerp(south,north,(j+.5f)/rows);
+                if(z>b.z)break;
+                float x=Lerp(a.x,b.x,InverseLerp(a.z,b.z,z));
+                if(x>5000 && (edge[j]==0||x<edge[j]))edge[j]=x;
+            }
+        }
+        shoreProfile=new Texture2D(rows,1,TextureFormat.RFloat,false,true){wrapMode=TextureWrapMode.Clamp};
+        shoreProfile.SetPixelData(edge,0);shoreProfile.Apply(false,true);
+        cityMaterial.SetTexture("_ShoreProfile",shoreProfile);
+        cityMaterial.SetVector("_ShoreRange",new Vector4(south,1/(north-south),0,0));
     }
     bool AtSea(Vector3 p){
         if(p.x<5000)return false;
@@ -62,7 +85,7 @@ public sealed partial class Chennai {
                 if(dist<minDist){street=name;minDist=dist;}
             }
         }
-        lastStreet=Time.time;
+        LocatePlayer();NearbySigns();NearbyLettering();lastStreet=Time.time;
     }
     // The guided camera stays clear of the temple street and adjacent rooftops.
     bool tour;

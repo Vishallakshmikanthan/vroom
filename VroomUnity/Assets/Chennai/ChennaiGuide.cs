@@ -24,8 +24,14 @@ public sealed partial class Chennai {
         Panel(new Rect(x,y,568,308),new Color(.045f,.129f,.151f));
         Panel(new Rect(x,y,568,4),mint);
         var dest=spots[selection];
-        Text(x+29,y+24,430,15,"DESTINATION    /    "+dest.group.ToUpperInvariant(),mint);
-        Text(x+29,y+57,507,Min(31,Max(16,890/Max(1,dest.name.Length))),dest.name,paper,true);
+        bool branded=!string.IsNullOrEmpty(dest.logo);
+        if(branded)LogoCard(dest,new Rect(x+426,y+28,114,63));
+        float space=branded?389:507;
+        Text(x+29,y+24,space,15,dest.Description.ToUpperInvariant(),mint);
+        var title=Style(Min(31,Max(15,(branded?660:870)/Max(1,dest.name.Length))),paper,true);
+        title.wordWrap=true;
+        GUI.Label(new Rect(x+29,y+49,space,57),dest.name,title);
+        if(!string.IsNullOrEmpty(dest.street))Text(x+29,y+130,507,13,dest.street,mint);
         Text(x+29,y+107,515,16,"Road access    "+Metres(Vector3.Distance(dest.Road,dest.Pin))+" from pin     /     "+(network.shortest?"Shortest":"Fastest")+" route",paper);
         for(int i=0;i<2;i++){
             var r=new Rect(x+29+i*262,y+155,248,93);
@@ -40,11 +46,15 @@ public sealed partial class Chennai {
                 Arrive(selection);GUIUtility.ExitGUI();
             }
         }
+        var entrance=Entrance(dest);
+        if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),entrance==dest?"View street":"View mall")){
+            StreetView(selection);GUIUtility.ExitGUI();
+        }
         if(PlaceEntry(selection,out var entry)){
             if(GUI.Button(new Rect(x+210,y+260,179,32),"Explore inside")){
                 Arrive(selection,true);OpenInterior(entry);GUIUtility.ExitGUI();
             }
-        }else if(string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
+        }else if(dest.span<=0&&string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
         if(GUI.Button(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
     }
     void DropPin(Vector3 p){
@@ -64,7 +74,7 @@ public sealed partial class Chennai {
     }
     Font display,label;
     string query="";
-    readonly List<int> found=new();
+    readonly List<int> found=new(),tenantResults=new();
     Vector2 scroll;
     static readonly Color paper=new(.97f,.95f,.87f),mint=new(.39f,.92f,.8f),dark=new(.033f,.085f,.106f,.94f);
     void SetupGuide(){
@@ -75,19 +85,41 @@ public sealed partial class Chennai {
             icons[i].LoadImage(System.IO.File.ReadAllBytes(FileAt("Icons/"+spots[i].model+".png")));
         }
         pinID=spots.Length;System.Array.Resize(ref spots,pinID+1);
+        searchText=new string[pinID];
+        for(int i=0;i<pinID;i++){
+            var p=spots[i];
+            // Retain legacy route IDs but show the entry with street access in search.
+            if(p.source is "Q56064045" or "Q3493024" or "Q2844086" or "w393560243" or "w198258763" or "w1542982524")continue;
+            string terms=p.group switch {
+                "Office" or "Commercial complex"=>" company companies business offices",
+                "Industry"=>" factory industrial industries", "Apartment"=>" flats residential apartments",
+                "Mall"=>" shopping malls", "Cinema" or "Theatre"=>" movies theatres cinemas",
+                "Restaurant" or "Cafe & food"=>" food restaurants", "Shop"=>" shops",_=>""
+            };
+            searchText[i]=NormalizeQuery(p.name+" "+p.Description+" "+p.street+terms+(p.logo=="a2b"?" A2B Adyar Ananda Bhavan":""));
+        }
         Search();
     }
+    string[] searchText;
+    static string NormalizeQuery(string value)=>value.ToLowerInvariant().Replace(".","").Replace("chrompet","chromepet").Replace("tnagar","t nagar");
     void Search(){
         found.Clear();scroll=Vector2.zero;
         if(string.IsNullOrWhiteSpace(query)){
             found.AddRange(tourStops);
-            for(int i=0;i<pinID;i++)if(string.IsNullOrEmpty(spots[i].model))found.Add(i);
+            for(int i=0;i<pinID;i++)if(searchText[i]!=null&&string.IsNullOrEmpty(spots[i].model))found.Add(i);
             return;
         }
+        var words=NormalizeQuery(query).Split(' ',System.StringSplitOptions.RemoveEmptyEntries);
+        tenantResults.Clear();
         for(int i=0;i<pinID;i++){
-            var p=spots[i];
-            if((p.name+" "+p.group).Contains(query.Trim(),System.StringComparison.OrdinalIgnoreCase))found.Add(i);
+            if(searchText[i]==null)continue;
+            bool match=true;
+            foreach(var term in words)if(!searchText[i].Contains(term)){match=false;break;}
+            if(!match)continue;
+            // Mall and branch names take precedence over matches in a tenant's address.
+            (string.IsNullOrEmpty(spots[i].mall)?found:tenantResults).Add(i);
         }
+        found.AddRange(tenantResults);
     }
     void OpenGuide(){selection=-1;map=true;query="";Search();SetCursor();}
     static void Panel(Rect rect,Color c){
@@ -119,10 +151,14 @@ public sealed partial class Chennai {
             return;
         }
         GUI.DrawTextureWithTexCoords(area,atlas,new Rect(start,range));
-        for(int i=0;i<pinID;i++){
-            if(i>20&&i!=target && !(overview&&zoom>5))continue;
+        int count=overview&&zoom>5?firstDestination:Min(21,firstDestination);
+        for(int i=0;i<count;i++){
             var v=Pixel(spots[i].Pin);if(!area.Contains(v))continue;
             Panel(new Rect(v.x-3,v.y-3,6,6),i==target?Color.yellow:paper);
+        }
+        if(target>=count&&target<pinID){
+            var point=Pixel(spots[target].Pin);
+            if(area.Contains(point))Panel(new Rect(point.x-4,point.y-4,8,8),Color.yellow);
         }
         MapRoute(area,Pixel,false);
         if(overview)MapControls(area,center,Pixel);
@@ -167,6 +203,25 @@ public sealed partial class Chennai {
             GUI.color=new Color(1.3f,1.3f,1.3f);GUI.DrawTexture(thumb,icons[id],ScaleMode.ScaleToFit);GUI.color=Color.white;
             GUI.Label(new Rect(card.x,card.yMax-20,card.width,20),captions[id],new GUIStyle(Style(id==5?11:13,accent)){alignment=TextAnchor.MiddleCenter});
         }
+        int venue=-1;
+        if(query.Length>0 || zoom>=8){
+            float best=64;
+            foreach(int id in found){
+                if(id<firstDestination&&query.Length==0&&spots[id].span<=0)continue;
+                var pt=pixel(spots[id].Pin);
+                if(!area.Contains(pt))continue;
+                var p=spots[id];
+                float size=string.IsNullOrEmpty(p.style)?5:9;
+                var tint=p.group switch {
+                    "Bus stop" or "Bus terminus"=>mint,"Cinema" or "Theatre"=>new Color(1,.54f,.66f),
+                    "Apartment"=>new Color(.56f,.8f,1),"Industry" or "Office"=>new Color(.81f,.64f,1),
+                    _=>new Color(1,.75f,.3f)
+                };
+                if(hitTest==null)Panel(new Rect(pt.x-size/2,pt.y-size/2,size,size),tint);
+                float d=(pointer-pt).sqrMagnitude;
+                if(d<best){best=d;venue=id;}
+            }
+        }
         if(hitTest==null && query.Length>0 && found.Count>0){
             var pt=pixel(spots[found[0]].Pin);
             if(area.Contains(pt))Panel(new Rect(pt.x-6,pt.y-6,12,12),mint);
@@ -182,6 +237,7 @@ public sealed partial class Chennai {
             if(!hitTest.HasValue)e.Use();
             if(dragging){dragging=false;return;}
             if(hover>=0)SelectPlace(hover);
+            else if(venue>=0)SelectPlace(venue);
             else{
                 var u=center+frac/zoom;
                 DropPin(V(Lerp(west,east,u.x),Lerp(south,north,u.y)));
@@ -189,6 +245,12 @@ public sealed partial class Chennai {
             if(!review)GUIUtility.ExitGUI();
         }
         if(hitTest!=null)return;
+        if(inside&&venue>=0&&hover<0){
+            var p=spots[venue];float y=pointer.y<area.center.y?area.yMax-67:area.y+5;
+            Panel(new Rect(area.x+5,y,area.width-10,61),dark);
+            Text(area.x+15,y+3,area.width-25,17,p.name,paper,true);
+            Text(area.x+15,y+29,area.width-25,13,p.Description,mint);
+        }
         if(hover>=0){
             var preview=new Rect(area.x+8,area.y+8,212,176);
             Panel(preview,dark);
@@ -228,19 +290,19 @@ public sealed partial class Chennai {
         }
         if(!map){
             GuideArrows(scale);DriverHUD(w,h);TransitHUD(w,h);PassengerHUD(w,h);WaterHUD(w,h);
-            string name=spots[target].name;
-            float d=Vector3.Distance(player,spots[target].Pin);
-            Panel(new Rect(26,25,340,84),dark);Panel(new Rect(26,25,4,84),mint);
-            Text(45,35,307,14,routing?"ROUTE    /    "+Metres(remaining):"CHENNAI    /    "+(d>1000?(d/1000).ToString("0.0")+" km":RoundToInt(d)+" m"),mint);
-            Text(44,58,307,Min(28,Max(15,610/Max(1,name.Length))),name,paper,true);
+            if(routing||tour){
+                string name=spots[target].name;
+                float d=Vector3.Distance(player,spots[target].Pin);
+                Panel(new Rect(26,25,340,84),dark);Panel(new Rect(26,25,4,84),mint);
+                Text(45,35,307,14,routing?"ROUTE    /    "+Metres(remaining):"CHENNAI    /    "+Metres(d),mint);
+                Text(44,58,307,Min(28,Max(15,610/Max(1,name.Length))),name,paper,true);
+            }
             if(routing){
                 Panel(new Rect(26,109,392,58),dark);
                 Text(44,113,364,17,instruction,mint);
                 Text(44,139,340,13,"X   End directions",paper);
-            }else if(!tour&&street.Length>0){
-                Panel(new Rect(26,109,340,34),dark);
-                Text(44,112,310,16,street,paper);
             }
+            if(!tour)LocationHUD(routing?h-366:25);
             Panel(new Rect(26,h-215,205,190),dark);
             DrawMap(new Rect(31,h-210,195,144),UV(player),1400,false);
             Text(40,h-60,180,19,mode==Mode.Drive?RoundToInt(Abs(velocity)*3.6f)+"  km/h":"  "+mode.ToString().ToUpper(),paper,true);
@@ -258,15 +320,18 @@ public sealed partial class Chennai {
         var input=GUI.TextField(new Rect(x,142,480,43),query,new GUIStyle(GUI.skin.textField){font=label,fontSize=22,alignment=TextAnchor.MiddleLeft});
         GUI.FocusControl("search");
         if(input!=query){query=input;Search();}
-        if(query.Length==0)Text(x+10,148,435,18,"Search neighbourhoods and landmarks",new Color(.63f,.72f,.74f));
+        if(query.Length==0)Text(x+10,148,458,18,"Search places, shops, cinemas or bus stops",new Color(.63f,.72f,.74f));
         float height=h-293;
         scroll=GUI.BeginScrollView(new Rect(x,203,485,height),scroll,new Rect(0,0,458,found.Count*53));
         for(int j=Max(0,FloorToInt(scroll.y/53));j<Min(found.Count,CeilToInt((scroll.y+height)/53)+1);j++){
             int id=found[j];var item=spots[id];var r=new Rect(0,j*53,458,50);
             bool hover=r.Contains(Event.current.mousePosition);
             Panel(r,hover?new Color(.16f,.32f,.35f):new Color(.09f,.17f,.19f));
-            Text(13,r.y+1,347,18,item.name,id==target?mint:paper);
-            Text(13,r.y+25,420,12,item.group.ToUpperInvariant(),mint);
+            bool branded=!string.IsNullOrEmpty(item.logo);
+            if(branded)LogoCard(item,new Rect(7,r.y+6,62,38));
+            float start=branded?78:13;
+            Text(start,r.y+1,370-start,Clamp((branded?510:620)/Max(1,item.name.Length),13,18),item.name,id==target?mint:paper);
+            Text(start,r.y+25,370-start,12,item.Description.ToUpperInvariant(),mint);
             Text(380,r.y+12,74,15,"Select  >",mint);
             if(GUI.Button(r,"",GUIStyle.none)){SelectPlace(id);GUIUtility.ExitGUI();}
         }

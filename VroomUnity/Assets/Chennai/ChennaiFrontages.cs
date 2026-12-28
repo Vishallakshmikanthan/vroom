@@ -86,12 +86,37 @@ public sealed partial class Chennai {
     }
     static readonly int[] heritage={0xf1d389,0xffefcd,0xc99473,0xdabf94,0xb4d3c9,0xe1ab85};
     static readonly int[] paintwork={0x26608c,0x345b54,0x583e34,0x80372b,0x485266};
+    // Project only from a known street face. Leave the centre open to the door.
+    void Verandah(Vector3 l,Vector3 r,float height,int seed){
+        if(height>=3.04f&&(r-l).sqrMagnitude>=5.6f*5.6f)
+            currentDetail.galleries.Add((l,r,height,seed));
+    }
+    void DrawVerandah(Vector3 l,Vector3 r,float height,int seed){
+        float width=(r-l).magnitude;
+        var d=(r-l)/width;var n=Vector3.Cross(U,d);
+        var trim=C(paintwork[seed%paintwork.Length]);
+        float side=seed%2==0?-1:1;
+        var center=(l+r)*.5f;
+        float span=Min(width*.39f,4.1f);
+        var origin=center+d*side*(width*.46f-span);
+        var lip=origin+U*Min(height,3.22f);
+        Box(lip,d*span,n*.54f,.135f,cement);
+        Box(lip+n*.53f,d*span,n*.04f,.16f,trim);
+        if(height>5.7f){
+            // Shaded upper gallery with a continuous coloured fascia and end returns.
+            Box(lip+n*.46f,d*span,n*.075f,.91f,trim);
+            for(int k=-1;k<=1;k+=2)Box(lip+k*d*(span-.08f)+n*.25f,d*.08f,n*.28f,.91f,cement);
+            Box(lip+n*.46f+U*.91f,d*span,n*.096f,.08f,cement);
+        }
+        if(seed%3==0)Box(origin+U*(height+.4f),d*span*.7f,n*.22f,.45f,trim);
+    }
     void StreetElevation(Vector3 l,Vector3 r,float height,int seed,Character area){
         float len=(r-l).magnitude;
         if(len<4.5f||height<3.05f)return;
         var d=(r-l)/len;var n=Vector3.Cross(U,d);var mid=(l+r)*.5f;
         var half=(r-l)*.5f;var top=mid+U*height;
         var trim=C(paintwork[seed%paintwork.Length]);
+        if(area==Character.Local&&seed%3!=0)Verandah(l,r,height,seed);
         int rhythm=Clamp(RoundToInt(len/(3.1f+.36f*(seed%5))),1,14);
         float module=len/rhythm;
         var milk=C(0xffedca);

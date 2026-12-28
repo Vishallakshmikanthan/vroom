@@ -30,6 +30,7 @@ public sealed partial class Chennai {
         f.BaseStream.Position=start;
         int blocks=f.ReadUInt16(),trees=f.ReadUInt16();
         for(int n=0;n<blocks;n++){
+            int record=-(int)f.BaseStream.Position;
             float height=f.ReadUInt16()*.1f;
             int count=f.ReadByte(),indices=f.ReadByte();
             poly.Clear();
@@ -53,20 +54,25 @@ public sealed partial class Chennai {
                 Quad(a-U*.24f,a+top,b+top,b-U*.24f,face);
                 solid=false;
                 Quad(a+top,a+top+U*.44f,b+top+U*.44f,b+top,trim);
+                if(tenancies.TryGetValue((record,j),out var tenant))Storefront(tenant,a,b,height);
                 float len=(b-a).sqrMagnitude;
                 if(len>longest){longest=len;front=j;}
             }
             if(longest<25)continue;
             int facing=StreetSide(count);
             if(facing>=0)front=facing;
+            if(tenancies.ContainsKey((record,front)))continue;
             var l=poly[front];var r=poly[(front+1)%count];
             var mid=(l+r)*.5f;
             var along=(r-l).normalized;
             var outward=Vector3.Cross(U,along);
             var area=Neighbourhood(mid);
             int seed=Abs(RoundToInt(mid.x*117+mid.z*39));
+            if(facing>=0&&height>3.3f&&seed%5==0)
+                currentDetail.terraces.Add((l,r,height,LotSeed(mid)%997));
             if(area!=Character.Local||seed%4==0)StreetElevation(l,r,height,seed,area);
-            if(area==Character.Bazaar && height>=3 && (r-l).magnitude<24){
+            else if(facing>=0)Verandah(l,r,height,seed);
+            if(!nonRetail.Contains(record)&&area==Character.Bazaar && height>=3 && (r-l).magnitude<24){
                 int bays=Max(1,RoundToInt((r-l).magnitude/5));
                 float bay=(r-l).magnitude/bays;
                 for(int j=0;j<bays;j++)Shop(l+along*(j+.5f)*bay,along,outward,bay*.48f,Min(height,3.37f),height>5);
@@ -87,7 +93,7 @@ public sealed partial class Chennai {
         }
         for(int i=0;i<trees;i++){
             var p=V(f.ReadSingle(),f.ReadSingle());
-            if(ClearView(p))continue;
+            if(ClearView(p)||ObscuresSign(p))continue;
             Tree(p,8.4f+Pick(84)*.1f);
             solid=true;
             Box(p,E*.15f,N*.15f,2.55f,C(0x504331));

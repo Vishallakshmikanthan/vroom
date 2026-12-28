@@ -3,6 +3,52 @@ using System.Collections;
 using UnityEngine;
 
 public sealed partial class Chennai {
+    static readonly Vector3[] signChecks={V(7680.62f,8308.1f),V(7180.7f,9997.85f),V(-6253.34f,-4283.49f)};
+    bool ReviewSign(Vector3 point){
+        if(!signTiles.TryGetValue(Key(point),out var signsHere))return false;
+        var board=signsHere.Find(b=>(b.Point-point).sqrMagnitude<1);
+        if(board==null||board.rows.Length!=2)return false;
+        mode=Mode.Drive;yaw=board.yaw;player=point-Forward(yaw)*14-Forward(yaw+90)*1.35f;
+        Stream(player,true);ReadStreetName();CameraPose();
+        return board.face && board.face.activeInHierarchy;
+    }
+    IEnumerator ReviewPlaces(Action<string> capture){
+        foreach(var (term,sourceID) in new[]{
+            ("bilal anna salai","triplicane-bilal"),("pothys t nagar","w1127416926"),
+            ("saravana stores padi","w635188365"),("max chrompet","w819428970"),
+            ("trends chromepet","w199149149"),("pantaloons chromepet","w356192719"),
+            ("pvr cinemas vr","w1552400417"),("ashok pillar bus stop","n1024560151"),
+            ("pothys padi","w1534023217"),("saravana stores chromepet","w369389652"),
+            ("express avenue","w154030370"),("vr mall chennai","w634144271"),
+            ("phoenix marketcity","r15321422"),("spencer plaza","w1128509238"),
+            ("a2b perambur","n4799120033"),("casagrand asta","w1595932046"),
+            ("cognizant office","w28856014"),("alpha industries","w355048412"),
+            ("bharat petroleum","n257532624"),("starbucks phoenix","n10558960223")
+        }){
+            query=term;Search();
+            int id=found.Find(i=>spots[i].source==sourceID);
+            if(id<0){Debug.LogError("CHENNAI check failed search "+term);continue;}
+            var p=spots[id];
+            var entrance=Entrance(p);
+            if(entrance.span<=0||entrance.record!=0&&!PlaceEntry(id,out _))Debug.LogError("CHENNAI check failed venue "+term);
+            Directions(id);
+            if(!routing)Debug.LogError("CHENNAI check failed route "+term);
+            StreetView(id);
+            if(mode!=Mode.Fly||map||target!=id)Debug.LogError("CHENNAI check failed street view "+term);
+            yield return null;yield return null;
+            capture(sourceID);
+            if((sourceID=="triplicane-bilal"||sourceID=="w1552400417"||sourceID=="w634144271")&&PlaceEntry(id,out var entry)){
+                OpenInterior(entry);yield return null;
+                capture("Inside"+entry.use);CloseInterior();
+            }
+        }
+        OpenGuide();query="bilal triplicane";Search();
+        int bilal=found[0];
+        var area=MapArea(1280,720);var uv=UV(spots[bilal].Pin);
+        TestMapClick(area.x+area.width*uv.x,area.yMax-area.height*uv.y);
+        if(selection!=bilal)Debug.LogError("CHENNAI check failed venue map hit");
+        map=false;selection=-1;query="";Search();
+    }
     IEnumerator ReviewLighting(Action<string> capture){
         void Check(bool pass,string what){
             if(!pass)Debug.LogError("CHENNAI check failed lighting "+what);
@@ -73,7 +119,7 @@ public sealed partial class Chennai {
             }
         }
         Arrive(9,true);var start=player;
-        foreach(int id in new[]{9,171,4,5,280,10,282,3,pinID-2,-1,-2}){
+        foreach(int id in new[]{9,171,4,5,280,10,282,3,firstDestination-2,-1,-2}){
             Entry entry;
             if(id<0)entry=new Entry(default,id==-1?"Fruit market":"Residence",id==-1?Space.Shop:Space.Home,2);
             else if(!PlaceEntry(id,out entry)){Check(false,"entry "+id);continue;}
@@ -156,6 +202,10 @@ public sealed partial class Chennai {
                 Check(testedDoor,"shop doorway "+id);
             }
         }
+        foreach(var point in signChecks){
+            Check(ReviewSign(point),"direction sign");
+            yield return null;capture("Sign"+Mathf.RoundToInt(point.x));
+        }
         var lot=V(9112,6027,.04f);
         View(lot+V(0,10,2.18f),lot+U*.8f);
         int slot=-2;
@@ -163,5 +213,15 @@ public sealed partial class Chennai {
             var t=NewVehicle(id);t.SetPositionAndRotation(lot+E*(slot++*3.15f),Quaternion.Euler(0,27,0));t.gameObject.SetActive(true);
         }
         yield return null;capture("Vehicles");
+        View(lot+V(1,-8,1.8f),lot+U*.8f);
+        yield return null;capture("Rear");
+        lot+=N*25;slot=-1;
+        foreach(var id in new[]{"Hatch","Sedan","SUV"}){
+            var t=NewVehicle(id);t.SetPositionAndRotation(lot+E*(slot++*3.42f),Quaternion.Euler(0,-38,0));t.gameObject.SetActive(true);
+        }
+        View(lot+V(0,7,1.85f),lot+U*.8f);
+        yield return null;capture("Cars");
+        View(lot+V(0,-8,1.65f),lot+U*.8f);
+        yield return null;capture("CarsRear");
     }
 }

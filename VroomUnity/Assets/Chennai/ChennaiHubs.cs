@@ -97,11 +97,7 @@ public sealed partial class Chennai {
         var go=new GameObject(title);
         var m=new Mesh{name=title,indexFormat=IndexFormat.UInt32};
         m.SetVertices(pos);m.SetColors(colors);m.SetTriangles(tris,0);m.RecalculateNormals();
-        if(walls.Count>0){
-            var collision=new Mesh{indexFormat=IndexFormat.UInt32};
-            collision.SetVertices(pos);collision.SetTriangles(walls,0);
-            go.AddComponent<MeshCollider>().sharedMesh=collision;
-        }
+        if(walls.Count>0)go.AddComponent<MeshCollider>().sharedMesh=CollisionMesh();
         go.AddComponent<MeshFilter>().sharedMesh=m;
         go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
         return go;
@@ -182,6 +178,7 @@ public sealed partial class Chennai {
             var sign=Board(transform,entrance,-21,5.9f,.38f,Color.white);
             sign.transform.parent.localScale*=10;
             sign.text="CHENNAI    /    TERMINAL  "+t.number;
+            AddLogo(sign,"aai",true);
         }
         foreach(var pair in stations){
             var s=pair.Value;var name=spots[pair.Key].name;
@@ -192,15 +189,20 @@ public sealed partial class Chennai {
                     var edge=door.gameObject.AddComponent<BoxCollider>();
                     edge.center=V(side*2.65f,0,1.81f);edge.size=V(.34f,4.34f,3.62f);
                 }
-                Board(door,V(0,-2.65f,3.91f),0,5.92f,.51f,Color.white).text=name;
+                var station=Board(door,V(0,-2.65f,3.91f),0,5.92f,.51f,Color.white);
+                station.text=name;
+                AddLogo(station,spots[pair.Key].logo,true);
             }
             if(s.mode==1)continue;
             int half=metro?5:4;
             for(int i=-half;i<=half;i++){
                 var p=V(s.x,s.z,metro?10:0)+Forward(s.angle)*(10*i);
                 var span=Model(metro?"MetroVault":"RailVault",p,s.angle);
-                if(i==0)for(int sign=-1;sign<=1;sign+=2)
-                    Board(span,V(sign*(metro?9.78f:7.58f),0,6.29f),-sign*90,9,.64f,Color.white).text=name;
+                if(i==0)for(int sign=-1;sign<=1;sign+=2){
+                    var station=Board(span,V(sign*(metro?9.78f:7.58f),0,6.29f),-sign*90,9,.64f,Color.white);
+                    station.text=name;
+                    AddLogo(station,spots[pair.Key].logo,true);
+                }
             }
         }
     }

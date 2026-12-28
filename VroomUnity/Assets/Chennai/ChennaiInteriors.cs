@@ -4,14 +4,15 @@ using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
-    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office,Arcade }
+    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office,Arcade,Cinema,Dining }
     readonly struct Entry {
         public readonly Vector3 at;
         public readonly string title;
         public readonly Space use;
         public readonly int trade;
-        public Entry(Vector3 at,string title,Space use,int trade=0){
-            this.at=at;this.title=title;this.use=use;this.trade=trade;
+        public readonly Place place;
+        public Entry(Vector3 at,string title,Space use,int trade=0,Place place=null){
+            this.at=at;this.title=title;this.use=use;this.trade=trade;this.place=place;
         }
     }
     readonly Dictionary<Vector2Int,List<Entry>> doorways=new();
@@ -19,6 +20,11 @@ public sealed partial class Chennai {
     static readonly string[] trades={"Filter coffee","Tea stall","Fruit market","Pharmacy","Silks","Bakery"};
     bool PlaceEntry(int id,out Entry entry){
         var p=spots[id];entry=default;
+        var entrance=Entrance(p);
+        if(entrance.record!=0){
+            entry=entrance==p?StoreDoor(p):new Entry(StoreDoor(entrance).at,p.name,Venue(p),Trade(p),p);
+            return true;
+        }
         if(stations.TryGetValue(id,out var s)){
             entry=new Entry(V(s.ex,s.ez),p.name,s.mode==0?Space.Rail:Space.Metro,id);return true;
         }
@@ -61,10 +67,6 @@ public sealed partial class Chennai {
                 if((closest-player).sqrMagnitude<24)return PlaceEntry(pair.Key,out entry);
             }
         }
-        for(int id=10;id<=11;id++){
-            if((spots[id].Pin-player).sqrMagnitude<90*90 && Physics.Raycast(player+U,Forward(yaw),4))
-                return PlaceEntry(id,out entry);
-        }
         if(entry.title!=null)return true;
         foreach(int id in tourStops){
             if((spots[id].Pin-player).sqrMagnitude<36*36 && PlaceEntry(id,out entry))return true;
@@ -92,6 +94,12 @@ public sealed partial class Chennai {
     }
     void OpenInterior(Entry e){
         visiting=e;look=tilt=0;
+        List<Place> tenants=null;
+        if(e.place?.group=="Mall")mallShops.TryGetValue(e.place.source,out tenants);
+        Place Tenant(int side,int j){
+            int index=j+(side>0?3:0);
+            return tenants!=null&&index<tenants.Count?tenants[index]:null;
+        }
         bool small=e.use==Space.Shop || e.use==Space.Home;
         halfRoom=small?5:e.use==Space.Airport?16:10;
         lengthRoom=small?8:e.use==Space.Airport?21:14;
@@ -106,6 +114,10 @@ public sealed partial class Chennai {
         bool temple=e.use==Space.Temple,church=e.use==Space.Church;
         Color32 tile=C(0xe0d9c8),oak=C(0x824c2b,15),light=C(0xfff0cf,4);
         var accent=C(metro?0x135980:airport?0xb37a35:rail?0x8f3524:temple?0xaa4732:0x34655d);
+        bool cinema=e.use==Space.Cinema;
+        var plaster=cinema?C(0x332331):cement;
+        if(cinema){tile=C(0x2b2032);accent=C(0x231f2a);}
+        if(e.use==Space.Dining)accent=C(0x68412b);
         var seat=church||temple?oak:accent;
         void Block(float x,float z,float y,float dx,float dz,float dy,Color32 c,bool barrier=false){
             Box(V(x,z,y),E*(dx*.5f),N*(dz*.5f),dy,c);
@@ -130,14 +142,19 @@ public sealed partial class Chennai {
             }
         }
         Block(0,0,-.22f,2*w,2*l,.22f,tile);
-        Block(0,0,h,2*w,2*l,.2f,cement);
+        Block(0,0,h,2*w,2*l,.2f,plaster);
         for(float i=-w+1;i<w;i++)Block(i,0,0,.013f,2*l,.003f,metal);
         for(float j=-l+1;j<l;j++)Block(0,j,0,2*w,.013f,.003f,metal);
         for(int s=-1;s<=1;s+=2){
-            Block(0,s*l,0,2*w,.2f,h,cement);
-            Block(w*s,0,0,.2f,2*l,h,temple?C(0xe4b581):cement);
+            Block(0,s*l,0,2*w,.2f,h,plaster);
+            Block(w*s,0,0,.2f,2*l,h,temple?C(0xe4b581):plaster);
             Block((w-.13f)*s,0,1,.12f,2*l,.21f,accent);
-            for(float z=-l+2;z<l;z+=4){
+            if(cinema)for(int j=0;j<13;j++){
+                float z=-l+1.2f+2*j;
+                Block((w-.22f)*s,z,0,.22f,.83f,h-.5f,C(0x652131));
+                Block((w-.37f)*s,z,1.3f,.065f,.39f,.18f,light);
+            }
+            else for(float z=-l+2;z<l;z+=4){
                 Block((w-.18f)*s,z,1.51f,.11f,3.4f,h-2.6f,church?C(0x306098):pane);
                 for(int k=-1;k<=1;k++)Block((w-.26f)*s,z+k,1.5f,.08f,.057f,h-2.5f,metal);
             }
@@ -146,7 +163,7 @@ public sealed partial class Chennai {
         }
         for(float z=-l+1;z<l;z+=3){
             Block(0,z,h-.41f,2*w,.19f,.42f,airport?accent:metal);
-            for(float x=-w+2;x<w;x+=4)Block(x,z,h-.47f,2.67f,.16f,.07f,light);
+            if(!cinema)for(float x=-w+2;x<w;x+=4)Block(x,z,h-.47f,2.67f,.16f,.07f,light);
         }
         if(airport||church||temple){
             for(float z=-l+2;z<l;z+=airport?.55f:4){
@@ -173,7 +190,7 @@ public sealed partial class Chennai {
         for(float x=left+.12f;x<w-3;x+=1)Block(x,3.06f,3.06f,.055f,.055f,1.03f,metal);
         Block((left+w-3)/2,3.06f,4.04f,w-3-left,.09f,.09f,metal);
         for(float x=left+1.6f;x<w-1;x+=3)Bench(x,l-1,3.06f);
-        BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
+        if(!cinema)BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
         if(rail||metro){
             // Ribbed platform piers, ticket windows and illuminated route band.
             for(int j=-1;j<=1;j++){
@@ -229,13 +246,47 @@ public sealed partial class Chennai {
             }
             for(int i=0;i<3;i++)for(int s=-1;s<=1;s+=2)Bench(s*7,-15+i*2,0);
             BoardAt(0,-8,4.15f,10,"Departures     /     Check-in     /     Gates   >");
+        }else if(cinema){
+            Block(0,2.98f,1.69f,13.6f,.24f,6.32f,C(0x161623));
+            Block(0,2.82f,1.93f,13.09f,.15f,5.86f,C(0xdce6f3,4));
+            BoardAt(0,2.69f,4.68f,8.1f,e.title+"    /    Screen 01");
+            for(int side=-1;side<=1;side+=2){
+                for(int row=0;row<6;row++){
+                    float z=-9.4f+row*1.65f;
+                    for(int col=0;col<6;col++){
+                        float x=side*(1.48f+col*.92f);
+                        Block(x,z,.09f,.83f,.78f,.36f,accent,true);
+                        Block(x,z,.45f,.73f,.67f,.13f,C(0xa62139));
+                        Block(x,z-.34f,.46f,.74f,.19f,.81f,C(0x851932));
+                        Block(x+side*.404f,z,.51f,.089f,.63f,.21f,iron);
+                    }
+                    Block(side*.78f,z,.014f,.04f,.87f,.01f,light);
+                }
+            }
+        }else if(e.use==Space.Dining){
+            Block(-1,1.54f,0,10,.9f,1.02f,oak,true);
+            Block(-1,1.54f,1.02f,10.2f,1.02f,.1f,tile);
+            BoardAt(-1,2.7f,2.18f,8,e.title);
+            for(int side=-1;side<=1;side+=2)for(int i=0;i<4;i++){
+                float x=side*4.1f,z=-10.9f+i*2.97f;
+                Block(x,z,0,1.87f,.84f,.73f,oak,true);
+                Block(x,z,.73f,1.96f,.93f,.06f,tile);
+                Block(x,z,.79f,.18f,.18f,.29f,metal);
+                for(int s=-1;s<=1;s+=2){
+                    Block(x,z+s*.91f,0,1.76f,.49f,.45f,accent,true);
+                    Block(x,z+s*1.1f,.45f,1.76f,.11f,.54f,oak);
+                    Block(x+s*.53f,z,.79f,.34f,.34f,.027f,light);
+                }
+                Block(x,z,3.5f,.04f,.04f,h-3.5f,iron);
+                Block(x,z,3.22f,.51f,.51f,.28f,light);
+            }
         }else if(e.use==Space.Shop || e.use==Space.Library){
             int count=small?10:16;
             for(float x=-w+2;x<w-3-count*.135f;x+=small?3:5)Shelves(x,2.45f,count);
             Block(-1.75f,-.67f,0,2.86f,.8f,1.04f,oak,true);
             Block(-1.75f,-.67f,1.04f,2.94f,.88f,.08f,tile);
             if(small){
-                Sign(V(-.54f,.34f,2.69f),E*1.26f,Chennai.boards[e.trade%6]);
+                BoardAt(-.54f,.34f,2.69f,3.3f,e.title);
                 furniture.Add(new Rect(-3.58f,-.57f,4.12f,1.29f));
             }
             else for(int j=0;j<3;j++){
@@ -249,7 +300,7 @@ public sealed partial class Chennai {
                 Block(8.35f*side,-6,3.49f,.13f,15.45f,.1f,light);
                 for(int j=0;j<3;j++){
                     int trade=(e.trade+j+(side>0?3:0))%6;
-                    Sign(V(side*8.71f,-11+5*j,3.11f),-N*(side*1.95f),Chennai.boards[trade],.39f);
+                    if(Tenant(side,j)==null)Sign(V(side*8.71f,-11+5*j,3.11f),-N*(side*1.95f),Chennai.boards[trade],.39f);
                 }
             }
             for(int i=0;i<3;i++){
@@ -291,6 +342,8 @@ public sealed partial class Chennai {
             for(int i=0;i<6;i++)Visitor(root,-11+i*4,-3.29f,i*5-13);
             Visitor(root,-3.44f,-11,14);Visitor(root,5.1f,-12,179);
             Visitor(root,2.78f,5.5f,103,3.06f);
+        }else if(e.use==Space.Dining){
+            Visitor(root,-2,2.42f,180);Visitor(root,2,2.42f,180);
         }else if(e.use==Space.Library){
             Visitor(root,-3.89f,-4.16f,13);Visitor(root,4.2f,-7.14f,-12);
         }
@@ -298,13 +351,23 @@ public sealed partial class Chennai {
             Model(metro?"Train":"Suburban",V(-7.93f,j*20.55f,InteriorY-.91f),0,root);
         if(e.use==Space.Arcade)for(int side=-1;side<=1;side+=2){
             for(int j=0;j<3;j++){
-                int trade=(e.trade+j+(side>0?3:0))%6;
+                var shop=Tenant(side,j);
+                int trade=shop==null?(e.trade+j+(side>0?3:0))%6:Trade(shop);
                 Model("Shop"+trade,V(side*8.85f,-11+5*j,InteriorY),side*90,root);
+                if(shop!=null){
+                    var board=Board(root,V(side*8.65f,-11+5*j,3.11f),side*90,4.6f,.81f,Color.white);
+                    board.text=shop.name;
+                    AddLogo(board,shop.logo);
+                }
             }
             Visitor(root,side*6.97f,-8+side*2,side*81);
         }
         if(e.use==Space.Shop)Model("Shop"+e.trade,V(-1.52f,.47f,InteriorY),0,root).localScale=new(.73f,1,1);
-        foreach(var sign in boards)Board(root,sign.p,0,sign.w,.7f,new Color(1,.87f,.54f)).text=sign.text;
+        foreach(var sign in boards){
+            var board=Board(root,sign.p,0,sign.w,.7f,new Color(1,.87f,.54f));
+            board.text=sign.text;
+            if(sign.text.StartsWith(e.title))AddLogo(board,e.place?.logo,true);
+        }
         Cursor.lockState=review?CursorLockMode.None:CursorLockMode.Locked;
         IndoorView();
     }
