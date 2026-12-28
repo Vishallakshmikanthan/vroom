@@ -1,6 +1,10 @@
 # Chennai driving and street study
 
-The Windows player from this pass is in `VroomUnity/Builds/ChennaiCoast/Chennai.exe`. Keep its data and runtime folders beside it. The [local comparison viewer](../.local/coast/index.html) includes 53 pairs and links to the captures and CSVs. The player and study data live in ignored local directories.
+The Windows player from this pass is in `VroomUnity/Builds/ChennaiCoast/Chennai.exe`. Keep its data and runtime folders beside it. The local comparison viewer at `.local/coast/index.html` includes 53 pairs and links to the captures and CSVs. The player and study data live in ignored local directories.
+
+| Lighthouse approach before the driving pass | Same camera after the driving pass |
+| --- | --- |
+| ![Baseline view](driving/before.png) | ![Updated view](driving/after.png) |
 
 ## Controls
 
@@ -45,7 +49,7 @@ Unity 6000.3.29f1, Direct3D 12, GeForce RTX 5070 Laptop GPU, Core Ultra 7 255HX,
 
 Unity's GPU timing and process working-set fields returned zero. The GPU estimate uses per-process Windows 3D engine counters over 12 settle frames and 64 samples per view. The memory figures cover Unity allocations. VRAM usage and whole-process peak memory were not measured. Standard costs about 78 MiB more and adds 14.7% to the median triangle count. Lite had the lowest GPU time and 95th percentile in this run.
 
-The separate [before](../.local/coast/reference/trace.csv) and [after](../.local/coast/verified/trace.csv) streaming runs followed two scripted 480 m traces from Pallavaram and Besant Nagar, 2,400 frames per build. Median wall time went from 4.37 to 4.46 ms, p95 stayed at 7.55 ms and maximum wall time went from 16.49 to 16.13 ms. The largest measured Stream call rose from 8.42 to 8.50 ms. The radar alone averaged 0.47 ms per paint over 90 rotating passes on a long route in the release player.
+The separate before at `.local/coast/reference/trace.csv` and after at `.local/coast/verified/trace.csv` streaming runs followed two scripted 480 m traces from Pallavaram and Besant Nagar, 2,400 frames per build. Median wall time went from 4.37 to 4.46 ms, p95 stayed at 7.55 ms and maximum wall time went from 16.49 to 16.13 ms. The largest measured Stream call rose from 8.42 to 8.50 ms. The radar alone averaged 0.47 ms per paint over 90 rotating passes on a long route in the release player.
 
 ## Validation
 
@@ -61,6 +65,6 @@ Run the Windows player with one of the following switches followed by a fresh ab
 
 All six release suites completed without check failures in the selected runs. One concurrent background run missed the virtual two-finger input. Focused standalone runs passed on both tiers. Real touch hardware, mobile builds, subjective horn loudness, and exhaustive road-by-road clearance remain unverified. A few views still have sparse or repetitive buildings and vegetation. Cosmetic tiles fade or switch detail by distance. The shader approximates local contact and reflections without ray tracing.
 
-The [focused road log](../.local/coast/soloRoadTest/game.log) records 1.5, 15 and 39 m/s approaches to a stationary traffic vehicle. The fastest impact left the player at 18.06 m/s, the traffic vehicle at 23 m/s and its initial yaw rate at 57.31 degrees per second. A 46 m/s approach to a 10 cm test barrier stopped forward travel after 1.68 m and produced a 6.05 m/s rebound and 46 sparks. These are controlled cases. High-speed oblique contacts, rotating while already touching a wall and dense multi-car pileups still warrant playtesting.
+The focused road log at `.local/coast/soloRoadTest/game.log` records 1.5, 15 and 39 m/s approaches to a stationary traffic vehicle. The fastest impact left the player at 18.06 m/s, the traffic vehicle at 23 m/s and its initial yaw rate at 57.31 degrees per second. A 46 m/s approach to a 10 cm test barrier stopped forward travel after 1.68 m and produced a 6.05 m/s rebound and 46 sparks. These are controlled cases. High-speed oblique contacts, rotating while already touching a wall and dense multi-car pileups still warrant playtesting.
 
 To collect the fixed views, build **Vroom → Build Chennai profiling player** and run `python tools/chennai/profile_city.py VroomUnity/Builds/Study/Chennai.exe output-folder`. Append `--lite` to test the lower tier. The local comparison can be regenerated with `python tools/chennai/compare_drive.py .local/coast` while the paired captures are present.
