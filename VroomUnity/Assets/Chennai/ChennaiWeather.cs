@@ -11,7 +11,7 @@ public sealed partial class Chennai {
 
     void SetupWeather(){
         previousWeather=Shader.GetGlobalVector(WeatherId);
-        Shader.SetGlobalVector(WeatherId,Vector4.zero);
+        Shader.SetGlobalVector(WeatherId,new Vector4(0,0,0,1));
         SetupRain();
     }
 
@@ -89,7 +89,7 @@ public sealed partial class Chennai {
         rain=MoveTowards(rain,target,seconds*.33f);
         wetness=Clamp01(wetness+seconds*(rain*.115f-(1-rain)*.018f));
         if(oldCloud==cloud && oldRain==rain && oldWetness==wetness)return;
-        Shader.SetGlobalVector(WeatherId,new Vector4(rain,wetness,cloud,0));
+        Shader.SetGlobalVector(WeatherId,new Vector4(rain,wetness,cloud,1));
         if(oldCloud!=cloud && !cycling)ApplyLighting();
     }
 }

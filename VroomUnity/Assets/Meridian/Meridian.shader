@@ -3,6 +3,7 @@ Properties {
 _Asphalt("Asphalt",2D)="white"{}
 _AsphaltSurface("AsphaltSurface",2D)="white"{}
 _Stone("Stone",2D)="white"{}
+_ShoreProfile("Shoreline",2D)="black"{}
 _ChennaiCover("Land cover",2D)="black"{}
 _ChennaiClarity("City haze adjustment",Range(0,1))=0
 _StoneSurface("StoneSurface",2D)="white"{}
@@ -13,6 +14,7 @@ _Ridge("Ridge",2D)="white"{}
 _Broadleaf("Street canopy",2D)="white"{}
 _Fir("Fir",2D)="white"{}
 _Daylight("Daylight",2D)="white"{}
+ [HideInInspector] _CarState("Vehicle lights",Vector)=(0,0,0,0)
  _Paint("Lacquer",Color)=(0.65,0.012,0.018,1)
 _BaseMap("Default",2D)="white"{} _BaseColor("Base",Color)=(1,1,1,1)
 _Cull("Cull",Float)=0 _Cutoff("Cutoff",Float)=0 }
@@ -30,14 +32,16 @@ SubShader {
   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
   CBUFFER_START(UnityPerMaterial)
-  float4 _Paint;
+  float4 _Paint,_CarState;
   float _ChennaiClarity;
+  float4 _ShoreRange;
   float4 _ChennaiWake, _ChennaiHeading;
   CBUFFER_END
   sampler2D _Asphalt;
   sampler2D _AsphaltSurface;
   sampler2D _Stone;
   sampler2D _ChennaiCover;
+  TEXTURE2D(_ShoreProfile);
   sampler2D _StoneSurface;
   sampler2D _Meadow;
   sampler2D _Paving;
@@ -50,9 +54,10 @@ SubShader {
   samplerCUBE _RoadProbe;
   float _Brake;
   float _Evening;
-  float4 _ChennaiWeather; // rain, surface water, cloud cover
+  float4 _ChennaiWeather; // rain, surface water, cloud cover, Chennai active
   float4 _Walker;
-  float4 _Contact[13];
+  float4 _Contact[13],_ChennaiDriver,_ChennaiLamps[8];
+  float _BeamLimit;
   struct Attributes {float3 p:POSITION;float3 n:NORMAL;float4 c:COLOR;};
   struct Data {float4 h:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float4 c:TEXCOORD2;};
   Data vert(Attributes v){
@@ -60,7 +65,7 @@ SubShader {
    o.p=TransformObjectToWorld(v.p);
    o.h=TransformWorldToHClip(o.p);
    o.n=TransformObjectToWorldNormal(v.n);
-   o.c=float4((abs(v.c.a*255-13)<.25||abs(v.c.a*255-19)<.25||abs(v.c.a*255-22)<.25||abs(v.c.a*255-26)<.25)?v.c.rgb:pow(abs(v.c.rgb),2.2),v.c.a*255);
+   o.c=float4((abs(v.c.a*255-13)<.25||abs(v.c.a*255-19)<.25||abs(v.c.a*255-22)<.25||abs(v.c.a*255-26)<.25||abs(v.c.a*255-35)<.25)?v.c.rgb:pow(abs(v.c.rgb),2.2),v.c.a*255);
    return o;
   }
   float hash(float2 p) {
@@ -81,6 +86,7 @@ SubShader {
     float3 city=float3(.067,.088,.115)*(.59+step(.15,lattice.x)*step(.12,lattice.y)*.9);
     return lerp(city,sky,smoothstep(roof-.036,roof+.036,ray.y))*lerp(float3(1,1,1),float3(.095,.128,.26),_Evening);
   }
+  #include "ChennaiSurface.hlsl"
   half4 frag(Data i,FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC):SV_Target{
    float3 p=i.p;
    float3 N=normalize(i.n)*IS_FRONT_VFACE(face,1.,-1.);
@@ -111,6 +117,7 @@ SubShader {
    Light sun=GetMainLight(TransformWorldToShadowCoord(p));
    float vis=sun.shadowAttenuation;
    float gloss=0;
+   float rough=0;
    float shine=50;
    float3 R=reflect(-V,N);
    float f=pow(1-saturate(dot(N,V)),4);
@@ -148,45 +155,88 @@ SubShader {
    if(kind==25){
       float breaker=frac(i.c.r*1.86+_Time.y*.17+.23*noise(p.xz*.37)+.032*sin(p.z*4));
       float foam=1-smoothstep(.045,.39,breaker);
-      clip(foam*.67+noise(p.xz*2.62)*.71-.75);
-      base=float3(.82,.9,.86);
+      float lace=noise(p.xz*2.62)*.64+noise(p.xz*6.3+_Time.y*.37)*.36;
+      clip(foam*.52+lace-.87);
+      base=float3(.71,.81,.81)*(.63+.36*lace);
    }
    if(kind==21||kind==30){
       // Render openings in facade space, including oblique streets.
       float along=dot(p.xz,float2(N.z,-N.x));
-      float2 uv=float2(along*.31,p.y/3.35);
+      // Stable per-paint proportions and pier spacing, independent of LOD.
+      float family=hash(round(base.rg*255.));
+      float2 uv=float2(along*lerp(.235,.37,family)+family,p.y/3.35);
       float2 pane=abs(frac(uv)-float2(.5,.53));
       float2 id=floor(uv);
       float w=hash(id);
-      float recess=step(pane.x,.319)*step(pane.y,.323)*step(.095,w);
-      if(kind==30)recess*=smoothstep(115.,139.,dist);
-      float frame=step(.281,max(pane.x,pane.y)) + step(pane.x,.014);
+      float2 halfPane=float2(.25+.108*family,.249+.063*step(.47,family));
+      float2 edge=halfPane-pane;
+      float aa=clamp(max(fwidth(uv.x),fwidth(uv.y))*.58,.004,.11);
+      float rim=min(edge.x,edge.y);
+      float recess=smoothstep(-aa,aa,rim)*step(.095,w);
+      if(kind==30)recess*=smoothstep(102.,123.,dist);
+      float bar=abs(pane.x-.106*step(.64,family));
+      float frame=1.-smoothstep(.017-aa,.017+aa,min(bar,rim*.68));
       float shade=smoothstep(.02,.085,1-frac(uv.y));
       float2 plaster=float2(along,p.y);
       float3 render=tex2D(_Stone,plaster*.22).rgb;
+      float2 relief=tex2D(_StoneSurface,plaster*.22).xy-.5;
+      N=normalize(N+float3(N.z*relief.x,relief.y,-N.x*relief.x)*.3*(1.-recess));
+      rough=lerp(.86,.39,recess);
       base*=(.76+.23*shade)*(.51+1.33*render);
       base*=.88+.15*noise(plaster*float2(4.,.34));
-      base*=.66+.34*smoothstep(0.,1.2,p.y);
+      float stain=noise(plaster*float2(1.64,.19));
+      float damp=(1-smoothstep(.06,.45+stain,p.y))*(.37+.22*_ChennaiWeather.y);
+      base*=1-damp;
+      float hood=1.-smoothstep(.0,.09,abs(frac(uv.y)-(.53+halfPane.y)));
+      base*=1-.23*hood*step(pane.x,halfPane.x+.045);
+      base*=1-.13*_ChennaiWeather.y*(1-stain);
       float3 window=float3(.042,.066,.074)*(.5+w);
-      float blinds=step(.73,w)*step(.48,frac(uv.y))*(.17+.09*sin(p.y*43));
+      float blinds=step(.73,w)*step(.48,frac(uv.y))*(.17+.09*sin(p.y*43)*(1.-smoothstep(9.,31.,dist)));
+      window*=.65+.35*smoothstep(.02,.12,rim);
       base=lerp(base,lerp(window+blinds,float3(.085,.081,.067),saturate(frame)),recess);
       extra=recess*saturate(1-frame)*(reflection(R,p)*(.19+.42*f)*(.47+.53*vis)+
-          float3(.92,.52,.23)*step(.64,w)*_Evening);
+          lerp(float3(.98,.56,.26),float3(.6,.79,.84),step(.87,w))*step(.64,w)*_Evening*(.48+.36*frac(uv.y)+blinds));
+   }
+   if(kind==36){
+      float3 local=TransformWorldToObject(p);
+      float3 origin=TransformObjectToWorld(float3(0,0,0));
+      float seed=hash(floor(origin.xz*1.5)+floor(origin.y*.4)+step(.0,local.x));
+      float shade=smoothstep(.87,1.26,local.y)*(1.-smoothstep(2.32,2.59,local.y));
+      float curtain=smoothstep(.21,.27,abs(frac(local.x*.47+.5)-.5));
+      float folds=.67+.27*cos(local.x*36.);
+      float3 glow=lerp(float3(1.,.59,.29),float3(.62,.81,.87),step(.73,seed));
+      extra=reflection(R,p)*(.14+.38*f)*(.47+.53*vis);
+      extra+=glow*_Evening*step(.49,seed)*(.24+.46*shade)*lerp(1.,folds*.53,curtain);
+      base*=.46+.36*shade;
+      gloss=.25;shine=96;
+
    }
    if(kind==22){
       base=tex2D(_BaseMap,float2(i.c.x,1-(round(i.c.z*255)+i.c.y)/12.)).rgb;
       extra=base*(.23+.74*_Evening);
    }
    if(kind==23){
-      base*=.74+.26*noise(p.xz*87)+.17*noise(p.xz*3.);
-      N=normalize(N+float3(.11*noise(p.xz*37),0,.13*noise(p.xz*32)));
+      float u=saturate((p.z-_ShoreRange.x)*_ShoreRange.y);
+      float shore=SAMPLE_TEXTURE2D_LOD(_ShoreProfile,sampler_LinearClamp,float2(u,.5),0).r;
+      float drift=noise(p.xz*.22);
+      float wash=(1-smoothstep(1.,15.,abs(p.x-shore)+4*drift+sin(_Time.y+p.z*.3)))*step(5000.,shore);
+      float micro=1.-smoothstep(3.,29.,dist);
+      float folds=noise(p.xz*float2(1.3,2.9));
+      float ridge=sin(dot(p.xz,float2(9.,15.))+drift*11.+folds*4.)*micro*folds;
+      float2 grain=tex2D(_StoneSurface,p.xz*.48).xy-.5;
+      float moisture=max(wash,.55*_ChennaiWeather.y);
+      base*=.57+.22*drift+.18*noise(p.xz*1.4)+.025*ridge+.21*grain.x+.05*(folds-.5);
+      base*=1.-.46*moisture;
+      N=normalize(N+float3(grain.x*.28+ridge*.052,0,grain.y*.28));
+      rough=.94-.56*moisture;
+      extra=reflection(R,p)*wash*(.026+.25*f);
    }
    if(kind==20){
       base=_Paint.rgb*(.93+.085*noise(p.xz*105+p.y*41));
       gloss=.14;shine=18;
    }
    if(kind==1){
-    float2 uv=float2(abs(N.x)>.7?p.z:p.x,p.y-1.51)/float2(1.82,3.5);
+    float2 uv=float2(dot(p.xz,float2(N.z,-N.x)),p.y-1.51)/float2(1.82,3.5);
     float2 frame=abs(frac(uv)-.5);
     float2 id=floor(uv);
     float h=hash(id),fl=hash(float2(floor(id.x*.19),id.y));
@@ -197,7 +247,7 @@ SubShader {
     float ceiling=step(.914,room.y)*step(.18,room.x)*step(room.x,.75);
     float3 tint=base;
     float3 glow=float3(.96,.6,.27);
-    float lit=step(.81,fl*.4+h*.6);
+    float lit=step(.87,fl*.4+h*.6);
     base*=lerp(.18,.155+.32*h+.54*blinds,glass);
     extra=reflection(R,p)*glass*(.18+.44*f)*(.39+.61*vis)*lerp(float3(1,1,1),tint,.38);
     extra+=glow*(.14+ceiling*.95)*lit*glass;
@@ -225,10 +275,19 @@ SubShader {
       base*=.55+.44*tear+.41*noise(p.xz*3);
       extra=base*.31;
    }
+   if(kind>=31 && kind<=35)ChennaiPavement(kind,p,N,base,i.c.xy,rough);
    if(kind==2||kind==26){
      float2 uv=p.xz*.149;
      float3 tar=tex2D(_Asphalt,uv).rgb;
      float2 bump=tex2D(_AsphaltSurface,uv).rg-.5;
+     if(kind==26){
+        // Rotate both the second sample and its tangent basis.
+        float2 uv2=float2(-uv.y,uv.x)*1.71;
+        float blend=.16+.53*noise(p.xz*.105);
+        tar=lerp(tar,tex2D(_Asphalt,uv2).rgb,blend);
+        float2 detail=tex2D(_AsphaltSurface,uv2).rg-.5;
+        bump=lerp(bump,float2(detail.y,-detail.x),blend);
+     }
      float patches=noise(p.xz*.48);
      float fine=noise(p.xz*5.4);
      float lateral=min(abs(frac(p.x*.01+.5)-.5),abs(frac(p.z*.01+.5)-.5))*100;
@@ -244,6 +303,12 @@ SubShader {
      float wet=_ChennaiWeather.y;
      float pool=smoothstep(.9,1.53,film*.75+wet);
      film=lerp(film,wet*(.26+.74*pool),_ChennaiClarity);
+     if(kind==26){
+        float basin=noise(p.xz*.51)+.34*noise(p.xz*1.9)+.18*noise(p.xz*7.8);
+        float edge=abs(i.c.r-.5)*2;
+        film=wet*(.075+.925*smoothstep(.98,1.15,basin+.19*edge-.38*(1-wet)));
+        rough=.91-.21*patches-.13*wet-.39*film;
+     }
      float2 slope=bump*float2(.067,.074)*(1-.64*film*wet);
      if(_ChennaiWeather.x>.001 && dist<24){
         float2 cell=p.xz*1.8;
@@ -252,7 +317,8 @@ SubShader {
         float ring=1-smoothstep(.012,.065,abs(length(center)-phase*.42));
         slope+=center*ring*(1-phase)*.36*_ChennaiWeather.x*(1-smoothstep(12.,24.,dist));
      }
-     float3 wetRay=reflect(-V,normalize(float3(slope.x,1,slope.y)));
+     float3 waterNormal=normalize(float3(slope.x,1,slope.y));
+     float3 wetRay=reflect(-V,waterNormal);
      float3 reflected=texCUBElod(_RoadProbe,float4(wetRay,1.85+fine*1.18-1.5*film*wet)).rgb;
      // Keep the headlights readable even while a time-sliced probe still contains daylight.
      float peak=max(reflected.r,max(reflected.g,reflected.b));
@@ -265,12 +331,21 @@ SubShader {
         float2 delta=p.xz-a.xy;
         float2 q=abs(float2(dot(delta,a.zw),dot(delta,float2(a.w,-a.z))));
         float d=length(max(0.,q-float2(1.68,.73)));
-        if(_Evening>.002){
+        if(_Evening>.002 || (n==0 && _ChennaiDriver.x>.5)){
            float forward=dot(delta,a.zw);
            float spread=q.y/(1.5+.23*q.x);
            float beam=smoothstep(1.,3.8,forward)*exp(-q.x*.079)*saturate(1.12-spread*spread);
            float tail=smoothstep(1.6,2.3,-forward)*exp(-q.x*.77)*saturate(1-q.y*.62);
-           extra+=_Evening*((.18+film*(.46-.28*wet))*beam*float3(.81,.9,1)+float3(1,.026,.004)*tail);
+           float lamps=_Evening;
+           float brake=0;
+           if(n==0&&_ChennaiDriver.w>.5){
+              lamps=_ChennaiDriver.x*(.33+.67*_Evening)*(1-smoothstep(.6,1.8,abs(p.y-_ChennaiDriver.z)));
+              float lobe=(q.y-.71)/(.58+.15*q.x);
+              beam*=(.62+.82*exp(-lobe*lobe))*(1.-smoothstep(_BeamLimit-.4,_BeamLimit+1.,forward));
+              brake=_ChennaiDriver.y;
+           }
+           extra+=(.27+film*(.34-.19*wet))*beam*float3(.88,.93,1)*lamps+
+              float3(1,.026,.004)*tail*(.32*_Evening+.63*brake);
         }
         occlusion=min(occlusion,.21+.79*smoothstep(.01,.89,d));
      }
@@ -283,14 +358,24 @@ SubShader {
        float track=1.-smoothstep(.035,.37,rut+.08*(fine-.5));
        float dust=1.-smoothstep(.02,1.18,sideDist+.21*(fine-.5));
        float grain=lerp(noise(p.xz*44.),.48,smoothstep(5.,18.,dist));
-       base+=float3(.046,.049,.054)*(.81+.21*patches+.22*grain);
+       float repair=step(.72,hash(floor(p.xz*.31)))*smoothstep(.38,.49,patches+.12*fine);
+       base=(.024+tar*.52)*float3(.96,.98,1.03)*(.79+.21*patches+.22*grain);
+       // Faded repair seams and aggregate cavities at the same scale as the normal.
+       float edgeNoise=noise(p.xz*1.25)+.062*grain+.058*fine;
+       float split=(1-smoothstep(.002,.013+fwidth(edgeNoise),abs(edgeNoise-.58)));
+       float damage=split*smoothstep(.46,.79,patches)*(1-smoothstep(7.,23.,dist));
+       float cavity=saturate(dot(bump,bump)*3.8);
+       base*=occlusion*(1-.24*repair-.42*damage)*(1.-.32*cavity);
+       base*=.89+.23*noise(p.xz*.12);
+       rough+=.13*damage+.075*cavity;
+       rough=clamp(rough-.09*repair-.065*track,.2,.96);
+       N=normalize(lerp(N,waterNormal,film));
        base*=1.-.18*track;
-       base+=float3(.065,.046,.029)*dust*(.19+grain+.42*fine);
+       base+=float3(.054,.041,.028)*dust*(.19+grain+.42*fine)*(1-.78*wet);
        gloss+=.09*track;
        extra+=float3(.041,.045,.053)*f*film*(1.-dust);
        base*=1-.43*wet;
-       gloss+=.35*film*occlusion;
-       shine+=65*wet;
+       base*=1-.18*film;
      }
    }
    if(kind==13||kind==19){
@@ -303,6 +388,12 @@ SubShader {
      }
      N=float3(0.,1.,0.);
      extra=.055*base;
+     if(kind==19){
+        float canopy=smoothstep(.2,.86,i.c.y);
+        N=normalize(float3((i.c.x-.5)*.7,1.,(i.c.y-.5)*.61));
+        base*=lerp(.55,1.09,canopy)*(1-.19*_ChennaiWeather.y);
+        extra+=base*float3(.38,.49,.15)*canopy*pow(saturate(dot(-V,sun.direction)),3.)*vis;
+     }
    }
    if(kind==12||kind==18){
      float3 turf=tex2D(_Meadow,p.xz*.11).rgb;
@@ -321,16 +412,43 @@ SubShader {
      float crosswake=abs(dot(q,_ChennaiHeading.yx*float2(-1,1)));
      float wake=exp(-abs(crosswake-1.05-max(0,astern)*.39)*3.7)*smoothstep(-2.,0.,astern)*(1-smoothstep(1.,14.,astern));
      float ring=abs(length(q)-2.25-.27*sin(4*t));
-     float foam=saturate(wake+exp(-ring*4.))*_ChennaiWake.z;
+     float foam=saturate(wake+exp(-ring*4.))*_ChennaiWake.z*(.39+.89*noise(p.xz*4.2-t*.44));
      N=normalize(float3(swell*.085+.043*sin(p.x*4+t),1.,(ripple-.5)*.33+foam*.24));
+     // Two advection directions. Attenuate subpixel capillaries at distance.
+     float2 wind=float2(dot(p.xz,float2(.84,.54)),dot(p.xz,float2(-.54,.84)));
+     float2 chop=float2(noise(wind*float2(4.3,1.8)-t*.88+swell*.33),
+                        noise(wind*float2(2.1,6.7)+t*.69+ripple*.72))-.5;
+     float detail=(1-smoothstep(12.,72.,dist))*(.31+.17*_ChennaiWeather.x);
+     N=normalize(N+float3(chop.x,0,chop.y)*detail);
+     float shoreX=SAMPLE_TEXTURE2D_LOD(_ShoreProfile,sampler_LinearClamp,float2(saturate((p.z-_ShoreRange.x)*_ShoreRange.y),.5),0).r;
+     float offshore=p.x-shoreX;
+     float shoal=step(5000.,shoreX)*(1-smoothstep(1.,22.,abs(offshore)));
+     float surf=abs(frac(offshore*.156+t*.23+noise(p.xz*.21)*.34)-.5);
+     foam+=shoal*(1-smoothstep(.015,.12,surf))*smoothstep(.24,.77,ripple+.2*chop.x);
+     base=lerp(base,float3(.064,.235,.245),.59*shoal);
      float3 ray=reflect(-V,N);
      float fresnel=pow(1-saturate(dot(V,N)),4.);
      base*=.64+.23*noise(p.xz*.027)+.26*ripple;
-     extra=lerp(reflection(ray,p),texCUBElod(_RoadProbe,float4(ray,2)).rgb,.37*_ChennaiClarity)*(.21+.66*fresnel);
-     extra+=foam*(.45+.7*ripple);
-     gloss=1.9;shine=128;
+     float3 reflectedSky=tex2Dlod(_Daylight,float4(sphere(float3(ray.x,abs(ray.y),ray.z)),0,2.1)).rgb;
+     float3 seaLight=reflectedSky*lerp(float3(.8,.89,.96),float3(.055,.093,.19),_Evening);
+     float3 environment=lerp(reflection(ray,p),seaLight,_ChennaiClarity);
+     float3 shoreline=texCUBElod(_RoadProbe,float4(ray,2.5)).rgb;
+     extra=lerp(environment,shoreline,.26*_ChennaiClarity*(1.-.77*_Evening))*(.15+.56*fresnel);
+     float glint=pow(saturate(dot(ray,sun.direction)),290.);
+     extra+=sun.color*glint*1.6*vis;
+     extra+=foam*(.37+.66*ripple)*(1-.72*_Evening);
+     gloss=.85;shine=148;
    }
-   if(kind==4)extra=base*(2.35+_Evening*5);
+   if(kind==4){
+      extra=base*(2.35+_Evening*5);
+      if(_CarState.x>.5&&TransformWorldToObject(p).z>1.5){
+         extra=base*(_CarState.y*4.6+.022);
+         base*=.19+.68*_CarState.y;
+      }else if(_CarState.w>.5&&TransformWorldToObject(p).z>1.5){
+         extra=base*(.21+_Evening*3.);
+         base*=.45;
+      }
+   }
    if(kind==5||kind==10||kind==6||kind==11){
      if(kind==5)base=_Paint.rgb;
      shine=kind==6?170:105;
@@ -344,10 +462,39 @@ SubShader {
         extra+=clearcoat*float3(.133,.144,.165)*(.4+f)*(.34+vis*.66);
         extra+=base*(.14+.15*saturate(R.y));
         gloss=.98;shine=190;
+        if(_ChennaiWeather.w>.5){
+           float cover=_ChennaiWeather.z;
+           extra=extra*(1-.36*cover)+seen*(.02+.068*_ChennaiWeather.y);
+           base*=.72+.28*smoothstep(.07,.62,p.y);
+           gloss=.83-.23*cover;
+           shine=152.-61.*cover;
+        }
+     }
+     if(kind==6&&_CarState.w>.5){
+        // A tinted cabin viewed through the glazing. Project seats in car
+        // space so headrests move relative to the pillars as the eye orbits.
+        float3 local=TransformWorldToObject(p);
+        float3 sight=TransformWorldToObjectDir(-V);
+        float cabin=0;
+        for(int row=0;row<2;row++){
+           float3 d=local-float3(0,1.105,-.12-row*.73);
+           float3 samplePos=d+sight*clamp(-dot(d,sight),0.,2.);
+           float3 q=abs(float3(abs(samplePos.x)-.395,samplePos.y,samplePos.z));
+           float head=length(max(q-float3(.094,.048,.041),0.));
+           float back=length(max(float3(q.x,abs(samplePos.y+.294),q.z)-float3(.154,.12,.04),0.));
+           cabin=max(cabin,1.-smoothstep(.034,.057,min(head,back)));
+        }
+        float wire=step(local.z,-.69)*step(.93,frac(local.y*24))*(1.-smoothstep(2.,5.,dist));
+        base=lerp(float3(.015,.026,.03),float3(.009,.012,.014),cabin);
+        extra=extra*(.84+.15*f)+wire*.022;
+        extra+=float3(.005,.009,.012)*(1-cabin)*(1-_Evening);
      }
      if(kind==11)extra+=seen*.31;
    }
-   if(kind==7)extra=base*(.85+_Brake*3.5);
+   if(kind==7){
+      extra=base*(.85+_Brake*3.5);
+      if(_CarState.x>.5)extra=base*(.17+.67*_CarState.y+3.4*_CarState.z)+float3(.19,.045,.014)*_CarState.z;
+   }
    if(kind==8||kind==9)extra=base*(.38+step(0,sin(_Time.y*13+kind*3.14159))*6);
    float3 ambient=lerp(float3(.15,.115,.11),float3(.41,.512,.63),N.y*.5+.5);
    float ndl=saturate(dot(N,sun.direction));
@@ -356,7 +503,9 @@ SubShader {
    ambient*=lerp(float3(1,1,1),float3(.19,.26,.44),_Evening);
    // Keep unlit Chennai streets and the shadowed sides of landmarks readable.
    ambient+=float3(.105,.105,.125)*(_ChennaiClarity*_Evening);
-   float3 result=base*ambient+sun.color*vis*(base*ndl*.82+spec*gloss)+extra;
+   float3 direct=base*ndl*.82+spec*gloss;
+   if(rough>0)direct=RoadBRDF(base,N,V,sun.direction,rough);
+   float3 result=base*ambient+sun.color*vis*direct+extra;
    // Enclosed Chennai rooms have overhead lights independent of street time.
    if(_ChennaiClarity>.5 && p.y>1400){
       float2 q=frac(p.xz/float2(4,3))-.5;
@@ -366,7 +515,29 @@ SubShader {
       result=base*float3(1.08,1.,.89)*bounce*(N.y>.9 ? 1. : edge)+extra;
    }
    float night=_Evening;
-   if(night>.01&&p.y<10&&abs(p.x)<324&&p.z<530&&p.z>-320){
+   if(_ChennaiDriver.w>.5&&_ChennaiDriver.x>.5&&kind!=26&&kind!=2&&dist<52){
+       float4 car=_Contact[0];
+       float2 delta=p.xz-car.xy;
+       float ahead=dot(delta,car.zw);
+       float lateral=abs(dot(delta,float2(car.w,-car.z)));
+       float spread=(lateral-.68)/(.71+.22*max(0.,ahead));
+       float dy=p.y-_ChennaiDriver.z;
+       float cutoff=(1.-smoothstep(1.05,1.8,dy))*smoothstep(-.9,-.1,dy);
+       float shape=saturate(1.-spread*spread)*smoothstep(2.28,3.1,ahead)*(1.-smoothstep(_BeamLimit,_BeamLimit+1.,ahead));
+       float exposure=saturate(.34+.59*N.y-.68*dot(N.xz,car.zw));
+       result+=float3(.91,.94,1)*(.3+.7*night)*shape*cutoff*exposure*(.074+1.12*base)*exp(-.075*max(ahead,0.));
+   }
+   if(night>.01&&_ChennaiDriver.w>.5&&p.y<9&&dist<62){
+      float pool=0.;
+      [unroll] for(int m=0;m<8;m++){
+          float4 lamp=_ChennaiLamps[m];
+          float3 lightDir= float3(lamp.x,lamp.z,lamp.y)-p;
+          float fall=saturate(1.-dot(lightDir.xz,lightDir.xz)/154.);
+          pool+=lamp.w*fall*fall*saturate(.18+.82*dot(N,SafeNormalize(lightDir)));
+      }
+      result+=float3(1,.69,.39)*night*pool*(base*2.16+.035)*(1-smoothstep(43.,62.,dist));
+   }
+   if(night>.01&&_ChennaiDriver.w<.5&&p.y<10&&abs(p.x)<324&&p.z<530&&p.z>-320){
       float2 q=abs(frac(p.xz*.01)-.5)*100;
       float2 lamps=float2(abs(q.x-40.7),abs(q.y-round(q.y/24)*24));
       if(p.z<0)lamps=float2(abs(abs(p.x)-7.68),abs(frac((p.z+300)/36+.5)-.5)*36);
@@ -403,7 +574,13 @@ SubShader {
    if(_ChennaiWeather.z>0 && p.y<1400){
       float3 mist=lerp(float3(.4,.47,.53),float3(.045,.065,.103),night);
       haze=lerp(haze,mist,_ChennaiWeather.z);
-      fog=lerp(fog,1-exp(-max(0.,dist-8)*.0065),_ChennaiWeather.x);
+      fog=lerp(fog,1-exp(-max(0.,dist-8)*.0048),_ChennaiWeather.x);
+   }
+   if(_ChennaiWeather.w>.5 && p.y<1400){
+      // Preserve linear midtones and roll off only the brightest outdoor highlights.
+      float peak=max(result.r,max(result.g,result.b));
+      float over=max(0.,peak-.71);
+      result*=(peak-over+over/(1.+over/.29))/max(.0001,peak);
    }
    result=lerp(result,haze,fog);
    return half4(result,1);
