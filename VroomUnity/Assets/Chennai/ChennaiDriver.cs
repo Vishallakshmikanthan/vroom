@@ -23,7 +23,8 @@ public sealed partial class Chennai {
         }
         Vector3 along=Forward(yaw),right=Vector3.Cross(U,along);
         for(int j=0;j<12;j++){
-            float offset=(j/2+1)*(j%2==0?7.8f:-7.8f);
+            float spacing=7.8f+.58f*(LotSeed(player)%8);
+            float offset=(j/2+1)*(j%2==0?spacing:-spacing);
             var p=player+along*offset+right*(j%2==0?3.92f:-3.92f);
             if(p.y>1||Physics.CheckBox(p+U, V(1.1f,2.56f,.95f),Quaternion.Euler(0,yaw,0))||AtSea(p))continue;
             if(Vector3.Distance(p,spots[0].Pin)<32&&j%2!=0)continue;
@@ -31,7 +32,8 @@ public sealed partial class Chennai {
             var body=Instantiate(sedan);body.SetPositionAndRotation(p+U*.035f,Quaternion.Euler(0,yaw,0));
             body.gameObject.SetActive(true);
             var paint=new MaterialPropertyBlock();
-            paint.SetColor("_Paint",new[]{new Color(.73f,.74f,.76f),new Color(.1f,.17f,.25f),new Color(.42f,.38f,.32f)}[j%3]);
+            paint.SetColor("_Paint",C(carColours[LotSeed(p)%carColours.Length]));
+            paint.SetVector("_CarState",new Vector4(0,0,0,2));
             body.GetComponent<Renderer>().SetPropertyBlock(paint);
             parked.Add(body);
             if(parked.FindAll(t=>!owned.Contains(t)).Count>=2)break;

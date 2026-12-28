@@ -150,7 +150,7 @@ public sealed partial class Chennai : MonoBehaviour {
     void OnDestroy(){
         foreach(var mesh in residentOutfits.Values)Destroy(mesh);
         if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
-        Destroy(radar);RestoreWeather();
+        Destroy(gtBody);Destroy(radar);RestoreWeather();
         RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
         source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();
@@ -175,6 +175,7 @@ public sealed partial class Chennai : MonoBehaviour {
     }
     readonly List<Fleet> traffic=new();
     void SetupTraffic(){
+        Coachwork();FitSedan();
         RailSetup();
         for(int i=0;i<104;i++){
             var body=NewVehicle(motorPool[i%motorPool.Length]);

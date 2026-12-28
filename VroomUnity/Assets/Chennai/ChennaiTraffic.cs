@@ -8,11 +8,22 @@ public sealed partial class Chennai {
     Vector3 spawnCenter=Vector3.positiveInfinity;
     static readonly string[] motorPool={"Hatch","Auto","SUV","Taxi","Sedan","Auto","Compact","Sedan","Estate","Auto","Scooter","Scooter","Scooter"};
     static readonly int[] carColours={0xe4e1d5,0xaab3b6,0xf8f4ef,0x28323c,0x833529,0x4a656d,0x38538d,0xd4c6af};
+    void FitSedan(){
+        // Keep the driveable rig and its four independently steerable wheels.
+        sedan.GetComponent<MeshFilter>().sharedMesh=models["Saloon"];
+        sedan.GetComponent<Renderer>().sharedMaterial=cityMaterial;
+        foreach(Transform wheel in sedan){
+            var p=wheel.localPosition;
+            wheel.localPosition=new Vector3(Mathf.Sign(p.x)*.803f,.335f,Mathf.Sign(p.z)*1.43f);
+            wheel.localScale=new Vector3(.77f,.946f,.946f);
+        }
+    }
     Transform NewVehicle(string model){
         var t=model=="Sedan"?Instantiate(sedan):Model(model,default,0);
         t.gameObject.SetActive(false);
         var paint=new MaterialPropertyBlock();
         paint.SetColor("_Paint",C(model=="Taxi"?0xf3eee2:carColours[drivers.Next(carColours.Length)]));
+        if(model!="Scooter"&&model!="Auto")paint.SetVector("_CarState",new Vector4(0,0,0,2));
         t.GetComponent<Renderer>().SetPropertyBlock(paint);
         return t;
     }
