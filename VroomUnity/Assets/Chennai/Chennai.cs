@@ -150,7 +150,7 @@ public sealed partial class Chennai : MonoBehaviour {
     void OnDestroy(){
         foreach(var mesh in residentOutfits.Values)Destroy(mesh);
         if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
-        RestoreWeather();
+        Destroy(radar);RestoreWeather();
         RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
         source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();

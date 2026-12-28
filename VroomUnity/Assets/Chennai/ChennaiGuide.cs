@@ -303,9 +303,8 @@ public sealed partial class Chennai {
                 Text(44,139,340,13,"X   End directions",paper);
             }
             if(!tour)LocationHUD(routing?h-366:25);
-            Panel(new Rect(26,h-215,205,190),dark);
-            DrawMap(new Rect(31,h-210,195,144),UV(player),1400,false);
-            Text(40,h-60,180,19,mode==Mode.Drive?RoundToInt(Abs(velocity)*3.6f)+"  km/h":"  "+mode.ToString().ToUpper(),paper,true);
+            Compass(h);
+            Text(40,h-35,180,19,mode==Mode.Drive?RoundToInt(Abs(velocity)*3.6f)+"  km/h":mode.ToString().ToUpper(),paper,true);
             string keys=tour?"Left / Right   Change stop     T   Stop tour     F   Drive     M   Search":mode==Mode.Fly?"WASD   Move     Q / E   Height     Shift   Fast     F   Return to car":mode==Mode.Drive?"WASD   Drive     Space   Brake     F   Walk     C   Fly":"WASD   Walk     Shift   Run     F   Enter nearby car     C   Fly";
             if(helpTime>0){Panel(new Rect(w-640,h-98,616,36),dark);Text(w-625,h-95,595,17,keys,paper);}
             LightingHUD(w,h);
