@@ -39,13 +39,26 @@ public sealed partial class Chennai : MonoBehaviour {
     AudioSource motor;
     static string FileAt(string name)=>Path.Combine(Application.streamingAssetsPath,"Chennai",name);
     void LoadModels(){
-        using var r=new BinaryReader(new GZipStream(File.OpenRead(FileAt("Models.gz")),CompressionMode.Decompress));
+        using(var file=File.OpenRead(FileAt("Models.gz")))ReadModels(file);
+        // The bundled character pack shares the city's mesh format.
+        var pack=Resources.Load<TextAsset>("Customs");
+        if(pack){
+            using(var data=new MemoryStream(pack.bytes))ReadModels(data,"Actor_HeadLocal");
+            Resources.UnloadAsset(pack);
+        }
+    }
+    void ReadModels(System.IO.Stream file,string only=null){
+        using var r=new BinaryReader(new GZipStream(file,CompressionMode.Decompress));
         string Str()=>Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
         Vector3 Vec()=>new(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
         int count=r.ReadInt32();
         for(int i=0;i<count;i++){
             Str();string name=Str();Vec();
             int n=r.ReadInt32();
+            if(only!=null && name!=only){
+                r.ReadBytes(n*28);r.ReadBytes(r.ReadInt32()*4);
+                continue;
+            }
             var p=new Vector3[n];var normals=new Vector3[n];var c=new Color32[n];
             for(int j=0;j<n;j++)p[j]=Vec();
             for(int j=0;j<n;j++)normals[j]=Vec();
@@ -53,6 +66,7 @@ public sealed partial class Chennai : MonoBehaviour {
             int[] idx=new int[r.ReadInt32()];
             Buffer.BlockCopy(r.ReadBytes(idx.Length*4),0,idx,0,idx.Length*4);
             models[name]=new Mesh{name=name,indexFormat=IndexFormat.UInt32,vertices=p,normals=normals,colors32=c,triangles=idx};
+            if(only!=null)break;
         }
     }
     Transform Model(string id,Vector3 p,float yaw,Transform parent=null){
@@ -121,6 +135,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
     void OnDestroy(){
+        foreach(var mesh in residentOutfits.Values)Destroy(mesh);
+        if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
         RestoreWeather();
         RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;

@@ -170,7 +170,10 @@ public sealed partial class Chennai {
         float closest=13*13;nearPerson=-1;
         for(int i=0;i<crowd.Count;i++){
             var person=crowd[i];var st=people[i];
-            if(i==passenger){person.root.gameObject.SetActive(false);continue;}
+            if(i==passenger || i>=residentLimit){
+                person.root.gameObject.SetActive(false);
+                st.ready=false;continue;
+            }
             if(!st.ready || (st.pos-player).sqrMagnitude>175*175){
                 st.ready=false;person.root.gameObject.SetActive(false);
                 if(footpaths.Count==0)continue;

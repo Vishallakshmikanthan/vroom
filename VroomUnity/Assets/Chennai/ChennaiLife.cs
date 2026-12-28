@@ -8,11 +8,20 @@ public sealed partial class Chennai {
     readonly List<Drive.Walker> crowd=new();
     readonly List<Fleet> buses=new();
     readonly List<Vector3[]> footpaths=new();
+    readonly Dictionary<(Mesh,int),Mesh> residentOutfits=new();
     void Populate(){
-        string[] coats={"ba4331","faf3cf","326480","15655c","805b80","926538","495362","efad5c"};
+        string[] coats={"ba4331","faf3cf","326480","15655c","805b80","926538","495362","efad5c","426273","e6ddbe","a64e74","518965","9b583a","359c99","685673","d58732","ece7dc"};
         for(int i=0;i<40;i++){
             var rig=Instantiate(walker);
-            var person=new Drive.Walker(rig,coats[i%coats.Length],.87f+.025f*(i%7)){phase=i*2.36f};
+            foreach(var piece in rig.GetComponentsInChildren<MeshFilter>(true)){
+                var mesh=piece.sharedMesh;
+                if(piece.name=="Actor_Head" && i%5<2 && models.TryGetValue("Actor_HeadLocal",out var alternate))
+                    mesh=alternate;
+                if(mesh && mesh.isReadable)
+                    piece.sharedMesh=Drive.Outfit(mesh,(i*7+i/3)%4,piece.name,residentOutfits);
+            }
+            var person=new Drive.Walker(rig,coats[i%coats.Length],.86f+.024f*(i%8)){phase=i*2.36f};
+            rig.localScale=Vector3.Scale(rig.localScale,V(.88f+.063f*(i%5),.91f+.054f*(i%4),1));
             crowd.Add(person);people.Add(new Resident());
         }
         using var f=new BinaryReader(File.OpenRead(FileAt("Bus.bin")));
@@ -54,15 +63,19 @@ public sealed partial class Chennai {
     }
     void WalkingRoutes(){
         footpaths.Clear();
+        int landmarkPaths=0;
         for(int j=0;j<6;j++){
             var s=spots[j];
             if((s.Pin-player).sqrMagnitude>180*180)continue;
             float length=j switch {0=>48,1=>14,2=>23,3=>35,4=>8,_=>9};
             float front=j switch {0=>16,1=>10,2=>7,3=>22,4=>32,_=>10};
             for(int k=0;k<6;k++){
-                var p=s.Pin-Forward(s.yaw)*(front+k*.59f);
-                var dir=Forward(s.yaw+90)*length;
-                footpaths.Add(new[]{p-dir,p+dir});
+                var depth=Forward(s.yaw);
+                var p=s.Pin-depth*(front+k*(j==2?1.86f:1.06f));
+                if(j==2)p.y=-.056f;
+                var dir=Forward(s.yaw+90)*(length*(.71f+.07f*k))+depth*(k%3-1)*1.25f;
+                if(k%2==1)dir=-dir;
+                footpaths.Add(new[]{p-dir,p+dir});landmarkPaths++;
             }
         }
         foreach(var pair in lanes)if((pair.Key-Key(player)).sqrMagnitude<=2){
@@ -74,7 +87,10 @@ public sealed partial class Chennai {
                 footpaths.Add(new[]{path[i-1]+displacement,path[i]+displacement});
             }
         }
+        // Short landmark promenades should not host the entire city pool.
+        residentLimit=landmarkPaths>0?Min(crowd.Count,12+2*(footpaths.Count-landmarkPaths)):crowd.Count;
     }
+    int residentLimit;
     int crowdTick;
     void AnimateCity(float dt){
         BusStep(dt);

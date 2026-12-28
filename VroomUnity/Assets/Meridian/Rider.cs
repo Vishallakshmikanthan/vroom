@@ -93,7 +93,8 @@ public sealed partial class Drive {
     readonly Dictionary<(Mesh,int),Mesh> outfits=new();
     // Keep the winged jacket exclusive to the player. Share the alternate meshes
     // between pedestrians instead of allocating a complete new mesh per walker.
-    Mesh Outfit(Mesh source,int style,string part){
+    Mesh Outfit(Mesh source,int style,string part)=>Outfit(source,style,part,outfits);
+    internal static Mesh Outfit(Mesh source,int style,string part,Dictionary<(Mesh,int),Mesh> outfits){
         if(outfits.TryGetValue((source,style),out var previous))return previous;
         var mesh=Instantiate(source);var colors=mesh.colors32;
         Color32[] skin={new(132,73,48,0),new(209,141,95,0),new(239,179,132,0),new(169,98,53,0)};
