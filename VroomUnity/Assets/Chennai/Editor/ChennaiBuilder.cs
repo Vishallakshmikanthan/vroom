@@ -38,7 +38,8 @@ public static class ChennaiBuilder {
     [MenuItem("Vroom/Build Chennai for Windows")]
     public static void Build(){
         if(!System.IO.File.Exists(Scene))Create();
-        var report=BuildPipeline.BuildPlayer(new[]{Scene},"Builds/ChennaiMetro/Chennai.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+        var output=Environment.GetEnvironmentVariable("CHENNAI_BUILD_PATH")??"Builds/ChennaiMetro/Chennai.exe";
+        var report=BuildPipeline.BuildPlayer(new[]{Scene},output,BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(report.summary.result!=BuildResult.Succeeded)throw new Exception(report.summary.result.ToString());
         Debug.Log("CHENNAI BUILD OK");
     }
