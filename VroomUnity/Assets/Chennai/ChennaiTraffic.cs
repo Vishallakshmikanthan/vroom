@@ -122,7 +122,11 @@ public sealed partial class Chennai {
             var tangent=LanePosition(v,Min(v.metres+.32f,v.loop))-LanePosition(v,Max(0,v.metres-.32f));
             var rotation=Quaternion.RotateTowards(v.body.rotation,Quaternion.LookRotation(tangent),dt*141);
             if(v.stun>0){
-                v.drift=Vector3.ClampMagnitude(v.drift+v.shove*dt,2.3f);
+                var drift=Vector3.ClampMagnitude(v.drift+v.shove*dt,3.1f);
+                var shift=drift-v.drift;
+                if(shift.sqrMagnitude>.00001f&&Physics.SphereCast(p+U,Dimensions(v).x*.92f,shift.normalized,out _,shift.magnitude+.07f)){
+                    v.shove=default;v.spin*=.5f;
+                }else v.drift=drift;
                 rotation=v.body.rotation*Quaternion.Euler(0,v.spin*dt,0);
             }else v.drift=Vector3.MoveTowards(v.drift,Vector3.zero,dt*1.1f);
             v.spin*=Exp(-3*dt);v.shove*=Exp(-3.2f*dt);

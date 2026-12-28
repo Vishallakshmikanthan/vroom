@@ -53,10 +53,11 @@ public sealed partial class Chennai {
     }
     void Impulse(Fleet v,Vector3 force){
         var dir=Flat(v.body.forward).normalized;
-        v.running=Max(0,v.running+Vector3.Dot(dir,force));
+        float oldSpeed=v.running;
+        v.running=Clamp(oldSpeed+Vector3.Dot(dir,force),0,23);
         v.pause=Max(v.pause,.8f);
         if(v.route!=null)return;
-        v.shove=Vector3.ClampMagnitude(v.shove+force-dir*Max(0,Vector3.Dot(force,dir)),7);
+        v.shove=Vector3.ClampMagnitude(v.shove+force-dir*(v.running-oldSpeed),9);
         v.spin=Clamp(v.spin+Vector3.Dot(force,v.body.right)*12,-85,85);
         v.stun=Clamp(force.magnitude*.22f,.31f,2.35f);
     }
@@ -75,12 +76,15 @@ public sealed partial class Chennai {
         float closing=Vector3.Dot(Flow(v)-PlayerMotion,normal);
         if(closing>0){
             float inv=1/1450f+1/Mass(v);
-            float impulse=1.17f*closing/inv;
+            float impulse=(closing>3?1.17f:1.02f)*closing/inv;
+            var contact=player-normal*(.97f+1.15f*Abs(Vector3.Dot(normal,f)))+U*.53f;
+            ImpactFX(contact,normal,closing);
             var post=PlayerMotion+normal*(impulse/1450f);
             velocity=Clamp(Vector3.Dot(post,f),-12,54);
             carSlide=Vector3.ClampMagnitude(post-f*velocity,10);
             crashYaw=Clamp(Vector3.Cross(Flat(pos-player),normal).y*closing*1.5f,-108,108);
             Impulse(v,-normal*(impulse/Mass(v)));
+            if(v.route==null)v.spin=Clamp(v.spin+Vector3.Cross(Flat(contact-pos),-normal).y*closing*3,-126,126);
             if(closing>2)Incident("Collision   /   Check the road");
         }
         if(next==player && !Physics.Raycast(player+U,normal,depth+.91f))
@@ -110,17 +114,21 @@ public sealed partial class Chennai {
                 if(Vector3.Dot(next-player,n)>=0)continue;
                 float hit=-Vector3.Dot(PlayerMotion,n);
                 if(hit>1){
+                    ImpactFX(Vector3.Lerp(player,t.position,.5f)+U*.49f,n,hit);
                     var offset=-n*Min(1.7f,hit*.13f);
                     if(!Physics.SphereCast(t.position+U,.91f,-n,out _,offset.magnitude+1)&&!AtSea(t.position+offset))t.position+=offset;
                     Incident("Parked vehicle collision");
                 }
-                velocity*=-.12f;carSlide=default;return true;
+                var rebound=PlayerMotion+n*(Max(0,hit)*1.09f);
+                velocity=Vector3.Dot(rebound,Forward(yaw))*.94f;
+                carSlide=Vector3.ClampMagnitude(rebound-Forward(yaw)*velocity,7);
+                return true;
             }
         }
         return false;
     }
     void RiderImpacts(float dt){
-        impactTimer-=dt;
+        impactTimer-=dt;fxDelay-=dt;
         if(mode!=Mode.Fly)avatar.downTime=Max(0,avatar.downTime-dt);
         if(passenger>=0 && mode==Mode.Drive && Abs(velocity)<1 && (player-spots[drop].Road).sqrMagnitude<26*26)EndFare(true);
     }

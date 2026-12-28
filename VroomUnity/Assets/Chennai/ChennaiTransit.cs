@@ -160,9 +160,9 @@ public sealed partial class Chennai {
         var b=nearestBus;var r=b.route;
         var point=cam.WorldToViewportPoint(b.body.position+U*2);
         if(point.z<0 || point.x<0 || point.x>1 || point.y<0 || point.y>1)return;
-        Panel(new Rect(w-384,26,358,91),dark);
-        Text(w-368,31,326,18,"MTC   "+r.number+"    /    "+r.destination,new Color(1,.78f,.39f));
-        Text(w-368,61,325,16,"Near    "+CurrentArea(b),paper);
-        Text(w-368,86,325,15,"Next    "+NextArea(b),mint);
+        Panel(new Rect(w-384,105,358,91),dark);
+        Text(w-368,110,326,18,"MTC   "+r.number+"    /    "+r.destination,new Color(1,.78f,.39f));
+        Text(w-368,140,325,16,"Near    "+CurrentArea(b),paper);
+        Text(w-368,165,325,15,"Next    "+NextArea(b),mint);
     }
 }

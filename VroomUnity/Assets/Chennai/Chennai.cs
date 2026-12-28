@@ -80,9 +80,7 @@ public sealed partial class Chennai : MonoBehaviour {
         go.AddComponent<MeshFilter>().sharedMesh=models[id];go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
         return go.transform;
     }
-    bool lowDetail;
     void Start(){
-        lowDetail=Array.IndexOf(Environment.GetCommandLineArgs(),"-chennaiLite")>=0;
         SetupLighting();
         SetupWeather();
         Application.targetFrameRate=90;Application.runInBackground=true;
@@ -131,7 +129,7 @@ public sealed partial class Chennai : MonoBehaviour {
         foreach(var t in car.GetComponentsInChildren<Transform>())t.gameObject.layer=2;
         motor=gameObject.AddComponent<AudioSource>();motor.clip=Resources.Load<AudioClip>("motor");
         motor.loop=true;motor.volume=.12f;motor.Play();
-        SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
+        SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
         int weather=Array.IndexOf(args,"-chennaiWeather");
@@ -150,7 +148,7 @@ public sealed partial class Chennai : MonoBehaviour {
     void OnDestroy(){
         foreach(var mesh in residentOutfits.Values)Destroy(mesh);
         if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
-        Destroy(gtBody);Destroy(radar);RestoreWeather();
+        Destroy(gtBody);Destroy(coneMesh);ReleaseCockpit();RestoreWeather();
         RestoreLighting();
         if(activePipeline)activePipeline.shadowDistance=originalShadowRange;
         source?.Dispose();verge?.Dispose();districts?.Dispose();water?.Dispose();
@@ -183,7 +181,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }
     }
     void Transit(float dt){
-        AnimateCity(dt);
+        ConesStep(dt);AnimateCity(dt);
         foreach(var line in railService)line.Step(dt);
         RiderImpacts(dt);
         MotorTraffic(dt);
@@ -197,7 +195,7 @@ public sealed partial class Chennai : MonoBehaviour {
     readonly Vector4[] contacts=new Vector4[13];
     static Vector3 Forward(float angle)=>Quaternion.Euler(0,angle,0)*N;
     void Arrive(int i,bool direct=false){
-        noticeUntil=0;nearestBus=null;avatar.downTime=0;carSlide=Vector3.zero;crashYaw=0;selection=-1;EndFare(false);
+        ResetDynamics();noticeUntil=0;nearestBus=null;avatar.downTime=0;carSlide=Vector3.zero;crashYaw=0;selection=-1;EndFare(false);
         routing=false;hint="";tour=false;target=i;var s=spots[i];player=s.Road;velocity=orbit=steer=0;pitch=10;
         yaw=s.angle;mode=Mode.Drive;map=false;helpTime=8;
         player.y=DeckHeight(player,Forward(yaw),true);
@@ -217,7 +215,7 @@ public sealed partial class Chennai : MonoBehaviour {
     }
     void SetCursor(){Cursor.lockState=map||mode==Mode.Drive||review||tour?CursorLockMode.None:CursorLockMode.Locked;}
     void ReturnCar(){
-        mode=Mode.Drive;player=car.position;player.y+=submersion-.035f;yaw=car.eulerAngles.y;
+        ResetDynamics();mode=Mode.Drive;player=car.position;player.y+=submersion-.035f;yaw=car.eulerAngles.y;
         pitch=10;orbit=velocity=steer=0;Stream(player,true);ReadStreetName();enteredAt=Time.time;SetCursor();
     }
     void Move(Vector3 delta){
@@ -233,21 +231,19 @@ public sealed partial class Chennai : MonoBehaviour {
         if(mode!=Mode.Fly){
             Vector3 next=player+delta;
             if(ObstacleImpact(next))return;
+            if(mode==Mode.Drive)ScatterProps(next);
             if(mode==Mode.Walk&&Touches(car,next,.25f))return;
-            float m=mode==Mode.Walk?.25f:.81f;
-            foreach(var t in parked)if(Touches(t,next,m)&& (next-t.position).sqrMagnitude<(player-t.position).sqrMagnitude){velocity=0;return;}
+            if(mode==Mode.Walk)foreach(var t in parked)if(Touches(t,next,.25f)&& (next-t.position).sqrMagnitude<(player-t.position).sqrMagnitude){velocity=0;return;}
         }
         if(mode==Mode.Walk && Depth(player+delta)>.54f)return;
-        if(mode!=Mode.Fly && Physics.SphereCast(player+U*.91f,mode==Mode.Walk?.31f:.83f,delta.normalized,out var hit,delta.magnitude+(mode==Mode.Drive?1.24f:.04f))){
-            if(mode==Mode.Drive && Abs(velocity)>2){
-                var normal=Flat(hit.normal).normalized;
-                var rebound=PlayerMotion-normal*1.14f*Min(0,Vector3.Dot(PlayerMotion,normal));
-                velocity=Vector3.Dot(rebound,Forward(yaw))*.7f;
-                carSlide=Vector3.ClampMagnitude(rebound-Forward(yaw)*velocity,4);
-                Incident("Impact   /   Vehicle stopped");
-            }else{velocity=0;carSlide=default;}
-            return;
-        }
+        if(mode==Mode.Drive){
+            var axis=Forward(yaw)*1.31f;
+            var centre=player+U*1.02f;
+            if(Physics.CapsuleCast(centre-axis,centre+axis,.9f,delta.normalized,out var hit,delta.magnitude+.016f)){
+                Barrier(hit.point,hit.normal);
+                return;
+            }
+        }else if(mode==Mode.Walk&&Physics.SphereCast(player+U*.91f,.31f,delta.normalized,out _,delta.magnitude+.04f))return;
         if(mode!=Mode.Fly){
             float h=DeckHeight(player+delta,delta,false,true);
             if(player.y>1 && h==0){velocity*=.24f;carSlide=default;return;}
@@ -258,50 +254,56 @@ public sealed partial class Chennai : MonoBehaviour {
     void Update(){
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
-        if(kb==null)return;
+        ReadPads(mouse);
+        SoundHorn(!hidden&&Down(Horn)||kb?.bKey.isPressed==true,Time.unscaledDeltaTime);
+        if(kb==null&&Touchscreen.current==null)return;
         AdvanceWeather(Time.deltaTime);
         AdvanceLighting(Time.deltaTime);
-        if(room){InteriorInput(kb,mouse);return;}
-        if(!map && mode==Mode.Walk && kb.eKey.wasPressedThisFrame){
+        if(room){if(kb!=null)InteriorInput(kb,mouse);return;}
+        if(!map && mode==Mode.Walk && (kb?.eKey.wasPressedThisFrame==true)){
             if(NearbyEntrance(out var entry))OpenInterior(entry);
             else Notify("Move closer to a doorway");
             return;
         }
         if(map){
-            if(kb.escapeKey.wasPressedThisFrame){
+            if((kb?.escapeKey.wasPressedThisFrame==true)){
                 if(selection>=0)selection=-1;
                 else{map=false;SetCursor();}
-            }else if(kb.enterKey.wasPressedThisFrame){
+            }else if((kb?.enterKey.wasPressedThisFrame==true)){
                 if(selection>=0)ChooseTrip(true);else if(found.Count>0)selection=found[0];
             }
             return;
         }
-        if(kb.tKey.wasPressedThisFrame){
+        if((kb?.tKey.wasPressedThisFrame==true)){
             if(!tour){Arrive(0);tour=true;shotTime=0;}
             else tour=false;
             SetCursor();
         }
-        if(tour && (kb.rightArrowKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame)){
-            int step=kb.rightArrowKey.wasPressedThisFrame?1:-1;
+        if(tour && ((kb?.rightArrowKey.wasPressedThisFrame==true) || (kb?.leftArrowKey.wasPressedThisFrame==true))){
+            int step=(kb?.rightArrowKey.wasPressedThisFrame==true)?1:-1;
             Arrive(tourStops[(tourStops.IndexOf(target)+step+tourStops.Count)%tourStops.Count]);
             tour=true;shotTime=0;SetCursor();
         }
-        if(tour && (kb.wKey.isPressed||kb.aKey.isPressed||kb.sKey.isPressed||kb.dKey.isPressed||kb.fKey.wasPressedThisFrame||
-            kb.eKey.isPressed||kb.qKey.isPressed||kb.cKey.wasPressedThisFrame||kb.mKey.wasPressedThisFrame||kb.escapeKey.wasPressedThisFrame||
+        if(tour && (Tap(Door)||(kb?.wKey.isPressed==true)||(kb?.aKey.isPressed==true)||(kb?.sKey.isPressed==true)||(kb?.dKey.isPressed==true)||(kb?.fKey.wasPressedThisFrame==true)||
+            (kb?.eKey.isPressed==true)||(kb?.qKey.isPressed==true)||(kb?.cKey.wasPressedThisFrame==true)||(kb?.mKey.wasPressedThisFrame==true)||(kb?.escapeKey.wasPressedThisFrame==true)||
             (mouse!=null&&mouse.leftButton.wasPressedThisFrame))){tour=false;SetCursor();}
-        if(kb.mKey.wasPressedThisFrame||kb.escapeKey.wasPressedThisFrame){OpenGuide();return;}
-        if(kb.hKey.wasPressedThisFrame)hidden=!hidden;
-        if(kb.jKey.wasPressedThisFrame)ChangeWeather();
-        if(kb.lKey.wasPressedThisFrame)SwitchLight();
-        else if(kb.kKey.wasPressedThisFrame)cycling=!cycling;
-        if(kb.rKey.wasPressedThisFrame){
+        if((kb?.mKey.wasPressedThisFrame==true)||(kb?.escapeKey.wasPressedThisFrame==true)){OpenGuide();return;}
+        if((kb?.hKey.wasPressedThisFrame==true))hidden=!hidden;
+        if((kb?.jKey.wasPressedThisFrame==true))ChangeWeather();
+        if((kb?.lKey.wasPressedThisFrame==true))SwitchLight();
+        else if((kb?.kKey.wasPressedThisFrame==true))cycling=!cycling;
+        if((kb?.rKey.wasPressedThisFrame==true)){
             if(mode==Mode.Drive && (waterDepth>.05f||stranded)){RecoverVehicle();return;}
             if(routing)Directions(target);else Arrive(target);
         }
-        if(kb.xKey.wasPressedThisFrame){routing=false;EndFare(false);}
-        if(kb.gKey.wasPressedThisFrame)OfferRide();
+        if((kb?.xKey.wasPressedThisFrame==true)){routing=false;EndFare(false);}
+        if((kb?.gKey.wasPressedThisFrame==true))OfferRide();
+        if(mode==Mode.Drive&&(Tap(LightPad)||kb?.vKey.wasPressedThisFrame==true)){
+            if(kb?.leftShiftKey.isPressed==true)manualLights=false;
+            else ToggleLights();
+        }
         if(!stranded && waterDepth<.48f)VehicleInput(kb,Min(.066f,Time.deltaTime));
-        if(kb.cKey.wasPressedThisFrame && !stranded && waterDepth<.48f){
+        if((kb?.cKey.wasPressedThisFrame==true) && !stranded && waterDepth<.48f){
             if(mode==Mode.Fly)ReturnCar();
             else{player=cam.transform.position;mode=Mode.Fly;pitch=8;velocity=0;SetCursor();}
         }
@@ -313,23 +315,27 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         helpTime-=dt;
         var mouseDelta=mouse==null?Vector2.zero:mouse.delta.ReadValue()*.115f;
-        float f=(kb.wKey.isPressed||kb.upArrowKey.isPressed?1:0)-(kb.sKey.isPressed||kb.downArrowKey.isPressed?1:0);
-        float side=(kb.dKey.isPressed||kb.rightArrowKey.isPressed?1:0)-(kb.aKey.isPressed||kb.leftArrowKey.isPressed?1:0);
+        float f=((kb?.wKey.isPressed==true)||(kb?.upArrowKey.isPressed==true)?1:0)-((kb?.sKey.isPressed==true)||(kb?.downArrowKey.isPressed==true)?1:0);
+        float side=((kb?.dKey.isPressed==true)||(kb?.rightArrowKey.isPressed==true)?1:0)-((kb?.aKey.isPressed==true)||(kb?.leftArrowKey.isPressed==true)?1:0);
+        f=Clamp(f+(Down(Gas)?1:0)-(Down(Back)?1:0),-1,1);
+        side=Clamp(side+(Down(Right)?1:0)-(Down(Left)?1:0),-1,1);
         if(mode==Mode.Drive){
+            float prior=velocity;
+            braking=(kb?.spaceKey.isPressed==true)||Down(Stop)||f*velocity<0;
             if(mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
             steer=MoveTowards(steer,side,dt*4.6f);
             velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:10),-12,54);
             WetDrive(dt);
-            velocity=MoveTowards(velocity,0,dt*(kb.spaceKey.isPressed?26:(f==0?2:.45f)+velocity*velocity*.0025f));
-            yaw+=Mathf.Sign(velocity)*steer*Min(Abs(velocity)*11,105-Abs(velocity)*.67f)*dt;
+            velocity=MoveTowards(velocity,0,dt*((kb?.spaceKey.isPressed==true)||Down(Stop)?26:(f==0?2:.45f)+velocity*velocity*.0025f));
+            DriveGrip(dt,prior);
             yaw+=crashYaw*dt;crashYaw*=Exp(-4*dt);
             Move((Forward(yaw)*velocity+carSlide)*dt);carSlide*=Exp(-3.5f*dt);
-            roll+=velocity*dt*155;
+            roll=Repeat(roll+velocity*dt*(car.name=="ApexGT"?161:171),360);
         }else{
             yaw+=mouseDelta.x;pitch=Clamp(pitch-mouseDelta.y,-84,84);
-            float height=mode==Mode.Fly?(kb.eKey.isPressed?1:0)-(kb.qKey.isPressed?1:0):0;
+            float height=mode==Mode.Fly?((kb?.eKey.isPressed==true)?1:0)-((kb?.qKey.isPressed==true)?1:0):0;
             var dir=Quaternion.Euler(0,yaw,0)*V(side,f,height);
-            float pace=mode==Mode.Fly?(kb.leftShiftKey.isPressed?100:14):(kb.leftShiftKey.isPressed?6:2.45f);
+            float pace=mode==Mode.Fly?((kb?.leftShiftKey.isPressed==true)?100:14):((kb?.leftShiftKey.isPressed==true)?6:2.45f);
             var before=player;
             Move(Vector3.ClampMagnitude(dir,1)*dt*pace);
             if(mode==Mode.Walk){
@@ -355,7 +361,13 @@ public sealed partial class Chennai : MonoBehaviour {
             float grade=DeckHeight(player+heading,heading)-DeckHeight(player-heading,heading);
             float nose=Min(1.45f,submersion)*.19f;
             car.SetPositionAndRotation(player+U*(.035f-submersion),Quaternion.LookRotation(heading+U*(Clamp(grade*.5f,-.075f,.075f)-nose)));
-            foreach(Transform wheel in car)wheel.localRotation=Quaternion.Euler(0,wheel.localPosition.z>0?steer*26:0,0)*Quaternion.Euler(roll,0,0);
+            car.rotation*=Quaternion.Euler(springPitch,0,springRoll);
+            foreach(Transform wheel in car){
+                var p=wheel.localPosition;
+                p.y=(car.name=="ApexGT"?.354f:.335f)+Clamp((p.z*springPitch-p.x*springRoll)*Deg2Rad,-.033f,.033f);
+                wheel.localPosition=p;
+                wheel.localRotation=Quaternion.Euler(-springPitch,p.z>0?steer*26:0,-springRoll)*Quaternion.Euler(roll,0,0);
+            }
             Vector3 pivot=player+U*1.36f;
             Vector3 dir=-Forward(yaw+orbit)*7.1f+U*1.6f;
             if(Physics.SphereCast(pivot,.25f,dir.normalized,out var hit,dir.magnitude))dir=dir.normalized*Max(.4f,hit.distance-.14f);
@@ -363,11 +375,17 @@ public sealed partial class Chennai : MonoBehaviour {
             cam.transform.rotation=Quaternion.Euler(9,yaw+orbit,0);
         }else if(mode==Mode.Walk)WalkingView();
         else cam.transform.SetPositionAndRotation(player,Quaternion.Euler(pitch,yaw,0));
+        VehicleLights();LightStreets();
         motor.pitch=.77f+Abs(velocity)*.044f;motor.volume=mode==Mode.Drive?.13f:0;
         probe.transform.position=car.position+U*1.6f;
         if(probe.texture)Shader.SetGlobalTexture("_RoadProbe",probe.texture);
         contacts[0]=new(car.position.x,car.position.z,car.forward.x,car.forward.z);
         int count=1;
+        foreach(var t in parked){
+            if(count>2)break;
+            if((t.position-player).sqrMagnitude>50*50)continue;
+            contacts[count++]=new(t.position.x,t.position.z,t.forward.x,t.forward.z);
+        }
         foreach(var v in traffic){
             if(count==contacts.Length)break;
             if(!v.active || (v.body.position-player).sqrMagnitude>82*82 || v.body.name=="Scooter")continue;

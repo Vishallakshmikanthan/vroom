@@ -81,7 +81,7 @@ public sealed partial class Chennai {
         cityMaterial.SetVector("_ChennaiHeading",new Vector4(dir.x,dir.z,Mathf.Sign(velocity),speed));
     }
     void RecoverVehicle(){
-        player=lastDry;yaw=dryYaw;velocity=steer=crashYaw=orbit=0;carSlide=default;
+        ResetDynamics();player=lastDry;yaw=dryYaw;velocity=steer=crashYaw=orbit=0;carSlide=default;
         ResetWater();Stream(player,true);Physics.SyncTransforms();SafeArrival();CameraPose();
         Notify("Vehicle recovered on dry ground");
     }

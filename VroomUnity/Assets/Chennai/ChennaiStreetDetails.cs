@@ -49,7 +49,7 @@ public sealed partial class Chennai {
             nearest=range;selected=batch;selectedKey=key;parent=live[key];
         }
         if(selected==null)return;
-        selected.built=true;
+        selected.built=true;lastCones=Vector3.positiveInfinity;
         BeginBatch();
         foreach(var (l,r,height,seed) in selected.galleries)DrawVerandah(l,r,height,seed);
         if(!lowDetail)foreach(var t in selected.terraces)Terrace(t.a,t.b,t.height,t.seed);

@@ -110,7 +110,7 @@ public sealed partial class Chennai {
         if(rainRenderer)rainRenderer.enabled=rain>.001f && !room && !map;
         if(room)return;
         UpdateStreetDetails();
-        if(review){LightStreets();}
+        if(review){VehicleLights();LightStreets();}
         int used=0;
         var eye=cam.transform.position;var forward=cam.transform.forward;
         var origin=Key(eye);
