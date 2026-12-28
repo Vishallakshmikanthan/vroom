@@ -78,6 +78,16 @@ public sealed partial class Chennai {
                 footpaths.Add(new[]{p-dir,p+dir});landmarkPaths++;
             }
         }
+        foreach(int id in new[]{gandhi,labour}){
+            var s=spots[id];
+            if((s.Pin-player).sqrMagnitude>130*130)continue;
+            var axis=Forward(s.yaw);var along=Vector3.Cross(U,axis);
+            for(int i=0;i<3;i++){
+                var mid=s.Pin+axis*((id==gandhi?4.3f:5.2f)+.78f*i);
+                var span=along*(i==1?-8:7);
+                footpaths.Add(new[]{mid-span,mid+span});landmarkPaths++;
+            }
+        }
         foreach(var pair in lanes)if((pair.Key-Key(player)).sqrMagnitude<=2){
             foreach(var path in pair.Value)for(int i=1;i<path.Length;i++){
                 Vector3 d=path[i]-path[i-1];

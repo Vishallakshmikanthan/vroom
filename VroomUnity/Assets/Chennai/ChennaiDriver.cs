@@ -26,7 +26,7 @@ public sealed partial class Chennai {
             float spacing=7.8f+.58f*(LotSeed(player)%8);
             float offset=(j/2+1)*(j%2==0?spacing:-spacing);
             var p=player+along*offset+right*(j%2==0?3.92f:-3.92f);
-            if(p.y>1||Physics.CheckBox(p+U, V(1.1f,2.56f,.95f),Quaternion.Euler(0,yaw,0))||AtSea(p))continue;
+            if(p.y>1||OnPromenade(p)||Physics.CheckBox(p+U, V(1.1f,2.56f,.95f),Quaternion.Euler(0,yaw,0))||AtSea(p))continue;
             if(Vector3.Distance(p,spots[0].Pin)<32&&j%2!=0)continue;
             if(parked.Exists(t=>(t.position-p).sqrMagnitude<35))continue;
             var body=Instantiate(sedan);body.SetPositionAndRotation(p+U*.035f,Quaternion.Euler(0,yaw,0));

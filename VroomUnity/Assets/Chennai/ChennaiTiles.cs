@@ -66,6 +66,9 @@ public sealed partial class Chennai {
     }
     bool ClearView(Vector3 point){
         if(OnPromenade(point)||ObscuresVenue(point))return true;
+        // Keep the near side of the Independence Pillar orbit clear of generated tree crowns.
+        var offset=point-spots[pillar].Pin;
+        if(offset.sqrMagnitude<29*29 && offset.x>0 && Abs(offset.z)<5+offset.x*.69f)return true;
         if(stationForecourts.TryGetValue(Cell(point),out var entries))
             foreach(var entrance in entries)if((point-entrance).sqrMagnitude<49)return true;
         for(int i=0;i<6;i++){

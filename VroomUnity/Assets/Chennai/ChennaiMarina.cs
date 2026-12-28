@@ -43,12 +43,16 @@ public sealed partial class Chennai {
         lod.SetLODs(new[]{new LOD(lowDetail?.027f:.014f,new Renderer[]{root.GetComponent<Renderer>()})});
         lod.RecalculateBounds();
         models[s.model].UploadMeshData(true);
+        Promenade(s,root);
     }
     void MarinaView(Place s,float seconds){
         float phase=SmoothStep(0,1,seconds*.1f);
         if(s.model=="Napier"){BridgeView(s,phase);return;}
-        var axis=Forward(s.yaw+Lerp(-28,34,phase));
-        player=s.Pin-axis*(s.distance*(1-.21f*phase))+U*(1.72f+phase*s.aim*1.18f);
+        bool column=s.model=="Independence";
+        float sweep=column?Lerp(-32,-7,phase):Lerp(-32,s.model=="Gandhi"?16:32,phase);
+        var axis=Forward(s.yaw+sweep);
+        float height=column?Lerp(2,15,Sin(phase*PI*.5f)):1.72f+phase*s.aim*1.18f;
+        player=s.Pin-axis*(s.distance*(1-(column?.093f:.21f)*phase))+U*height;
         var look=Quaternion.LookRotation(s.Pin+U*s.aim-player).eulerAngles;
         yaw=look.y;pitch=DeltaAngle(0,look.x);
     }
@@ -65,10 +69,10 @@ public sealed partial class Chennai {
             var p=s.Pin-Forward(angle)*(id==pillar?9.2f:id==labour?6.4f:5.05f);
             if(AtSea(p)||Depth(p)>.1f||Physics.CheckCapsule(p+U*.39f,p+U*1.52f,.36f)||
                 Touches(car,p,.4f)||parked.Exists(t=>Touches(t,p,.4f)))continue;
-            player=p;mode=Mode.Walk;walkYaw=yaw=angle;
+            player=p;player.y=PromenadeHeight(p);mode=Mode.Walk;walkYaw=yaw=angle;
             pitch=-Atan2(s.aim-1.43f,Vector3.Distance(s.Pin,p)+4)*Rad2Deg;
             pitch=Max(-19,pitch);
-            pace=hold=0;candidate=null;SetCursor();ReadStreetName();CameraPose();
+            pace=hold=0;candidate=null;Notify(s.name);SetCursor();ReadStreetName();CameraPose();
             return;
         }
         Notify("Promenade blocked. Parked at the nearest road.");

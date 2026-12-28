@@ -255,6 +255,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }else if(mode==Mode.Walk&&Physics.SphereCast(player+U*.91f,.31f,delta.normalized,out _,delta.magnitude+.04f))return;
         if(mode!=Mode.Fly){
             float h=DeckHeight(player+delta,delta,false,true);
+            if(h==0)h=PromenadeHeight(player+delta);
             if(player.y>1 && h==0){velocity*=.24f;carSlide=default;return;}
             player.y=h;
         }
