@@ -197,17 +197,24 @@ SubShader {
       extra=recess*saturate(1-frame)*(reflection(R,p)*(.19+.42*f)*(.47+.53*vis)+
           lerp(float3(.98,.56,.26),float3(.6,.79,.84),step(.87,w))*step(.64,w)*_Evening*(.48+.36*frac(uv.y)+blinds));
    }
+   if(kind==39){
+      float3 local=TransformWorldToObject(p);
+      float2 cut=local.xy+local.zx*float2(.72,.35);
+      base*=.73+.19*noise(cut*11.)+.15*noise(cut*73.);
+      extra=base*(.135+_Evening*.35)*(.8+.2*N.y);
+      gloss=.075;shine=28;
+   }
    if(kind==38)extra=base*_Evening*1.86;
    if(kind==37){
       // Oxidation in the cast bronze and a warmer glint on exposed edges.
       float3 local=TransformWorldToObject(p);
-      float2 surface=local.xy+local.zy*float2(.63,.41);
+      float2 surface=local.xy+local.zx*float2(.63,.41);
       float age=noise(surface*3.9)*.67+noise(surface*23.)*.33;
       float oxide=smoothstep(.49,.87,age+.07*N.y);
       float grain=noise(surface*97.);
-      base=lerp(base,float3(.19,.31,.26),oxide*.77)*(.71+.22*age+.19*grain);
+      base=lerp(base,float3(.12,.19,.16),oxide*.47)*(.71+.22*age+.19*grain);
       gloss=.18+.22*grain;shine=26.+age*44.;
-      extra=reflection(R,p)*(.052+.26*f)+base*(.09+_Evening*(.53+.31*saturate(-N.y)));
+      extra=reflection(R,p)*(.052+.26*f)+base*(.18+_Evening*(.31+.61*saturate(dot(N,float3(-.44,-.72,.5)))));
    }
    if(kind==36){
       float3 local=TransformWorldToObject(p);

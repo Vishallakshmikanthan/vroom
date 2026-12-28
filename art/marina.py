@@ -15,9 +15,9 @@ bronze='73624c:37'
 edge='917a55:37'
 cloth='84745a:37'
 dark='413d31:37'
-stone='564f4a:17'
-granite='84796a:17'
-lip='c2ac89:17'
+stone='968778:39'
+granite='b6a491:39'
+lip='d2be9e:39'
 gold='edc882:0'
 
 def frame(at,scale=1,angle=0):
@@ -180,7 +180,7 @@ def base(labour):
 def gandhi():
     h=base(False)
     frame((0,0,h),2.23,.39)
-    ell((0,0,.022),(.44,.65,.043),dark,n=24)
+    ell((0,0,.022),(.49,.73,.047),dark,n=24)
     start=len(parts)
     leg((-.092,.02,.9),(-.115,-.227,.515),(-.12,-.34,.134))
     leg((.097,.08,.9),(.107,.135,.484),(.12,.43,.144))
@@ -204,7 +204,7 @@ def gandhi():
               (.162,.024,1.38-j*.018),(-.147,.026,1.36-j*.019),(-.175,-.054,1.422)],.026,cloth)
     profile([(.206,-.175,.6,.086,.079),(.216,-.168,.826,.072,.082),(.203,-.156,1.044,.071,.079),
              (.189,-.096,1.25,.092,.124),(.186,-.086,1.438,.075,.102)],cloth,.12,44)
-    line((-.36,-.581,.045),(-.306,-.416,1.489),.016,edge,.012)
+    line((-.36,-.581,.005),(-.306,-.416,1.489),.016,edge,.012)
     for j in range(4):
         line((-.355,-.477,1.105+j*.018),(-.293,-.481,1.11+j*.018),.011,bronze)
     for x,y,z in [(-.12,-.34,.057),(.12,.43,.067)]:
@@ -256,12 +256,72 @@ def labour():
             a=work@(grip+V((0,.39,.077)))
             b=V((1.97,y*.68,z+.369))
             frame((0,0,0))
-            line(a,b,.05,edge,.039)
+            hand=work@grip
+            line(a,hand,.05,edge)
+            line(hand,b,.05,edge,.039)
+            for side in (-1,1):line(hand,work@(grip+V((side*.136,.096*side,.024*side))),.033,edge)
         else:
             line(grip+V((-.208,-.114,-.04)),grip+V((.201,.152,.044)),.035,edge)
             line(grip,(0,-1.62,.111),.035,edge)
         origin=work@Matrix.Translation(shoulder+V((0,-.141,.017)))@Matrix.Rotation(lean*.62,4,'X')
         face()
+
+
+def pillar():
+    # Approximate 59-foot overall height, with a 13-foot lotus, lion and wheel crown.
+    frame((0,0,0))
+    gilt='da9d48:37'
+    shaft='dcd1b8:39'
+    def course(z,h,r,t,c):
+        profile([(0,0,z,r,r),(0,0,z+h,t,t)],c,n=48,smooth=False)
+    for z,h,r,t,c in [(-.14,.33,3.1,3.1,granite),(.19,.21,2.79,2.79,lip),(.4,.16,2.48,2.48,stone),
+                      (.56,.23,2.17,2,granite),(2.18,.19,1.75,1.75,lip),(2.37,.19,1.57,1.37,stone),
+                      (2.56,.28,1.24,1.04,gilt),(2.84,10.55,.883,.624,shaft),
+                      (13.39,.28,.74,.83,gilt),(13.67,.36,.8,1.15,stone),(14.03,.45,.66,1.12,gilt),
+                      (14.48,.18,1.12,1.12,gilt),(14.66,.11,1.15,1.15,edge)]:
+        course(z,h,r,t,c)
+    box(0,0,.79,2.84,2.84,1.39,stone)
+    for i in range(4):
+        frame((0,0,0),1,i*pi/2)
+        box(0,-1.434,.98,2.43,.057,1.03,edge)
+        box(0,-1.477,1.015,2.36,.037,.96,'1e2928:0')
+        letters('75',-1.517,1.63,.56)
+        letters('INDEPENDENCE',-1.51,1.211,1.75)
+    frame((0,0,0))
+    for z in (2.88,3.03,12.96,13.14,13.32):
+        r=.908-.0245*(z-2.84)
+        course(z,.071,r,r,gilt)
+    for i in range(24):
+        a=tau*i/24
+        line((.878*cos(a),.878*sin(a),3.093),(.632*cos(a),.632*sin(a),12.961),.027,lip)
+        frame((0,0,0),1,a)
+        ell((0,-.84,14.25),(.145,.159,.438),gilt,(.88,0,0))
+        frame((0,0,0))
+    for i in range(4):
+        frame((0,0,0),1,i*pi/2)
+        # Seated lions facing the four cardinal directions.
+        profile([(0,-.409,14.77,.389,.37),(0,-.41,15.22,.328,.34),
+                 (0,-.496,15.53,.39,.345),(0,-.551,15.8,.281,.282)],gilt)
+        for s in (-1,1):
+            ell((.314*s,-.446,15.03),(.187,.279,.275),gilt)
+            line((.25*s,-.64,15.53),(.211*s,-.835,14.858),.135,gilt,.078)
+            ell((.211*s,-.874,14.84),(.119,.157,.078),gilt)
+            ell((.229*s,-.645,16.18),(.107,.078,.094),gilt)
+            ell((.116*s,-.932,16.035),(.045,.023,.022),dark,n=8)
+            ell((.083*s,-.957,15.895),(.103,.097,.078),gilt)
+        ell((0,-.663,15.97),(.309,.301,.319),gilt,n=18)
+        ell((0,-1.018,15.966),(.072,.061,.043),dark)
+        for k in range(14):
+            t=k*tau/14
+            ell((.323*cos(t),-.608,15.927+.326*sin(t)),(.1,.205,.13),gilt,(0,-t,0),n=8)
+    frame((0,0,0))
+    line((0,0,15.81),(0,0,16.58),.143,gilt)
+    def wheel(t):return (.783*cos(t),0,17.16+.783*sin(t))
+    for j in range(48):
+        a=tau*j/48
+        line(wheel(a),wheel(a+tau/48),.049,gilt)
+        if j%2==0:line((0,0,17.16),wheel(a),.021,gilt)
+    line((0,-.096,17.16),(0,.096,17.16),.129,gilt,n=24)
 
 def export(f,name):
     verts=[];normals=[];colors=[];indices=[]
@@ -297,6 +357,7 @@ def export(f,name):
 
 target=Path(__file__).resolve().parents[1]/'VroomUnity/Assets/StreamingAssets/Chennai/Marina.gz'
 with gzip.GzipFile(str(target),'wb',mtime=0) as f:
-    f.write(struct.pack('<i',2))
+    f.write(struct.pack('<i',3))
     gandhi();export(f,'Gandhi')
     labour();export(f,'Labour')
+    pillar();export(f,'Independence')
