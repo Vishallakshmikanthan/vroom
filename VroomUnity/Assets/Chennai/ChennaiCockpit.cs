@@ -36,7 +36,6 @@ public sealed partial class Chennai {
         controls=new MaterialPropertyBlock();
         horn=gameObject.AddComponent<AudioSource>();horn.clip=CarSound(false);horn.loop=true;horn.volume=0;
         impactAudio=gameObject.AddComponent<AudioSource>();impactAudio.clip=CarSound(true);
-        lowDetail=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-chennaiLite")>=0;
         if(lowDetail)probe.resolution=64;
         SetupSpray();
     }

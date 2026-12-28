@@ -1,0 +1,60 @@
+using System;
+using System.IO;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+public sealed partial class Chennai {
+    const string MarinaTrail="Marina walk";
+    int gandhi,labour;
+    static bool OutdoorStop(Place s)=>s.model is "Gandhi" or "Labour";
+    void MarinaWalk(){
+        using(var file=File.OpenRead(FileAt("Marina.gz")))ReadModels(file);
+        // Upgrade the original OSM pins without disturbing their route IDs or road access.
+        int Sculpture(string source,string model,float angle,float distance,float focus,string caption){
+            int id=Array.FindIndex(spots,p=>p.source==source);
+            if(id<0)throw new InvalidDataException("Missing Marina pin "+source);
+            var s=spots[id];
+            s.model=model;s.yaw=angle;s.distance=distance;s.aim=focus;
+            s.area=MarinaTrail;s.street=caption;
+            return id;
+        }
+        gandhi=Sculpture("n310981680","Gandhi",74,10,3.82f,"1959    /    Gandhi strides forward with his walking staff.");
+        labour=Sculpture("n310981471","Labour",76,11,2.1f,"1959    /    Four labourers work together to move a boulder.");
+    }
+    bool OnPromenade(Vector3 p){
+        return (p-spots[gandhi].Pin).sqrMagnitude<8*8 || (p-spots[labour].Pin).sqrMagnitude<10*10;
+    }
+    void InstallMarinaStop(Place s,Transform root){
+        bool wide=s.model=="Labour";
+        // A smooth pedestal collision boundary avoids cooking hands, faces and cast lettering.
+        var block=root.gameObject.AddComponent<BoxCollider>();
+        block.size=wide?new Vector3(8.25f,1.88f,4.25f):new Vector3(2.72f,3.67f,2.77f);
+        block.center=U*block.size.y*.5f;
+        var lod=root.gameObject.AddComponent<LODGroup>();
+        lod.SetLODs(new[]{new LOD(lowDetail?.027f:.014f,new Renderer[]{root.GetComponent<Renderer>()})});
+        lod.RecalculateBounds();
+        models[s.model].UploadMeshData(true);
+    }
+    void MarinaView(Place s,float seconds){
+        float phase=SmoothStep(0,1,seconds*.1f);
+        var axis=Forward(s.yaw+Lerp(-28,34,phase));
+        player=s.Pin-axis*(s.distance*(1-.21f*phase))+U*(1.72f+phase*s.aim*1.18f);
+        var look=Quaternion.LookRotation(s.Pin+U*s.aim-player).eulerAngles;
+        yaw=look.y;pitch=DeltaAngle(0,look.x);
+    }
+    void WalkToStop(int id){
+        Arrive(id,true);
+        var s=spots[id];
+        for(int j=0;j<12;j++){
+            float angle=s.yaw+(j%2==0?1:-1)*((j+1)/2)*22;
+            var p=s.Pin-Forward(angle)*(s.model=="Labour"?6.4f:5.05f);
+            if(AtSea(p)||Depth(p)>.1f||Physics.CheckCapsule(p+U*.39f,p+U*1.52f,.36f)||
+                Touches(car,p,.4f)||parked.Exists(t=>Touches(t,p,.4f)))continue;
+            player=p;mode=Mode.Walk;walkYaw=yaw=angle;
+            pitch=-Atan2(s.aim-1.43f,Vector3.Distance(s.Pin,p)+4)*Rad2Deg;
+            pace=hold=0;candidate=null;SetCursor();ReadStreetName();CameraPose();
+            return;
+        }
+        Notify("Promenade blocked. Parked at the nearest road.");
+    }
+}

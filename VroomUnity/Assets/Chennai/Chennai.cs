@@ -81,6 +81,7 @@ public sealed partial class Chennai : MonoBehaviour {
         return go.transform;
     }
     void Start(){
+        lowDetail=Array.IndexOf(Environment.GetCommandLineArgs(),"-chennaiLite")>=0;
         SetupLighting();
         SetupWeather();
         Application.targetFrameRate=90;Application.runInBackground=true;
@@ -107,13 +108,15 @@ public sealed partial class Chennai : MonoBehaviour {
         ReadLogos();
         ReadRoadSigns();
         PondyBazaar();
+        MarinaWalk();
         for(int i=0;i<spots.Length;i++){
             var s=spots[i];
             if(string.IsNullOrEmpty(s.model))continue;
             tourStops.Add(i);
             var model=Model(s.model,s.Pin,s.yaw);
             LandmarkSign(s,model);
-            model.gameObject.AddComponent<MeshCollider>().sharedMesh=models[s.model];
+            if(OutdoorStop(s))InstallMarinaStop(s,model);
+            else model.gameObject.AddComponent<MeshCollider>().sharedMesh=models[s.model];
         }
         ground=new GameObject("Ground").transform;
         var mesh=new Mesh();

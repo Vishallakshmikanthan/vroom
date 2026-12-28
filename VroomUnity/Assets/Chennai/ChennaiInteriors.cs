@@ -32,6 +32,7 @@ public sealed partial class Chennai {
             entry=new Entry(p.Pin,p.name,Space.Airport,t.number);return true;
         }
         if(string.IsNullOrEmpty(p.model) && id!=10 && id!=11)return false;
+        if(OutdoorStop(p))return false;
         if(p.model is "Victory" or "Schmidt" or "Obelisk" or "MGR" or "Anna" or "Amma" or "Kalaignar")return false;
         Space use=p.model switch {
             ""=>Space.Arcade,

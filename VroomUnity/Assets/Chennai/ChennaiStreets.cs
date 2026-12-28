@@ -92,6 +92,7 @@ public sealed partial class Chennai {
     float shotTime;
     void LandmarkView(int i,float time){
         var s=spots[i];
+        if(OutdoorStop(s)){MarinaView(s,time);return;}
         float distance=i switch{0=>83,1=>68,2=>18,3=>77,4=>85,_=>53};
         float height=i switch{0=>11,1=>12,2=>3,3=>13,4=>25,_=>17};
         float side=i switch{0=>36,1=>28,2=>6,3=>-18,4=>22,_=>5};

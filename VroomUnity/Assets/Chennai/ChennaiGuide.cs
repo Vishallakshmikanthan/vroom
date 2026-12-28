@@ -50,6 +50,9 @@ public sealed partial class Chennai {
         if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),entrance==dest?"View street":"View mall")){
             StreetView(selection);GUIUtility.ExitGUI();
         }
+        if(OutdoorStop(dest)&&GUI.Button(new Rect(x+210,y+260,179,32),"Explore on foot")){
+            WalkToStop(selection);GUIUtility.ExitGUI();
+        }
         if(PlaceEntry(selection,out var entry)){
             if(GUI.Button(new Rect(x+210,y+260,179,32),"Explore inside")){
                 Arrive(selection,true);OpenInterior(entry);GUIUtility.ExitGUI();
@@ -207,7 +210,7 @@ public sealed partial class Chennai {
         if(query.Length>0 || zoom>=8){
             float best=64;
             foreach(int id in found){
-                if(id<firstDestination&&query.Length==0&&spots[id].span<=0)continue;
+                if(id<firstDestination&&query.Length==0&&spots[id].span<=0&&!OutdoorStop(spots[id]))continue;
                 var pt=pixel(spots[id].Pin);
                 if(!area.Contains(pt))continue;
                 var p=spots[id];
@@ -315,6 +318,9 @@ public sealed partial class Chennai {
         const float x=68;
         Text(x,38,470,17,"VROOM     /     CITY GUIDE",mint);
         Text(x,66,490,52,"CHENNAI",paper,true);
+        if(GUI.Button(new Rect(x+318,83,161,36),"Marina walk")){
+            query=MarinaTrail;Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
+        }
         GUI.SetNextControlName("search");
         var input=GUI.TextField(new Rect(x,142,480,43),query,new GUIStyle(GUI.skin.textField){font=label,fontSize=22,alignment=TextAnchor.MiddleLeft});
         GUI.FocusControl("search");
