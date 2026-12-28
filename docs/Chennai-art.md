@@ -28,6 +28,6 @@ The George Town twin temples are an estimate. The [street and entrance descripti
 
 ## Model kit
 
-`art/chennai.py` builds the landmark scene. `art/streetkit.py` creates mesh modules for six shop trades with two layouts each, twelve window and balcony assemblies and five vehicles. The program exports them alongside the landmarks in Models.gz. The Unity runtime draws nearby modules in the perspective of each facade. The earlier Frontages.png sheet is unused. Shop sign lettering and general surface materials still use textures. These are illustrative exteriors with shallow shop displays. The models do not reproduce individual properties or store inventories.
+`art/chennai.py` builds the landmark scene. `art/streetkit.py` creates mesh modules for six shop trades with two layouts each, twelve window and balcony assemblies and eight street vehicles including the sedan body. The MTC bus is built in `art/chennai.py`. The program exports them alongside the landmarks in Models.gz. The Unity runtime draws nearby modules in the perspective of each facade. The earlier Frontages.png sheet is unused. Shop sign lettering and general surface materials still use textures. These are illustrative exteriors with shallow shop displays. The models do not reproduce individual properties or store inventories.
 
 `art/mapicons.py` renders the landmark models from an elevated angle against transparency. The guide places them beside their map pins and provides direct routing.

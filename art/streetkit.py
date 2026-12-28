@@ -130,92 +130,165 @@ def build_components():
             for j in range(8):
                 a=tau*j/8
                 rod((s*(x+.038),y,r),(s*(x+.038),y+r*.563*cos(a),r+r*.563*sin(a)),.019,chrome,6)
-    # Wheel cutouts and shoulders are sampled along the length, independent of the glasshouse.
+    # The saloon takes the steerable wheels from the Unity rig. Other cars are
+    # single meshes with their own tyres and alloys for dense ambient traffic.
     for model,L,w,h,tail,screen,axle,r in [
-            ('Hatch',1.91,.853,1.52,-1.49,.93,1.24,.303),
-            ('Taxi',2.19,.88,1.51,-1.17,1.02,1.39,.318),
-            ('SUV',2.248,.944,1.786,-1.842,.97,1.46,.358),
-            ('Estate',2.19,.894,1.655,-1.76,1.06,1.39,.325),
-            ('Compact',1.72,.79,1.56,-1.31,.89,1.09,.285)]:
+            ('Hatch',1.91,.853,1.48,-1.64,1.13,1.24,.303),
+            ('Taxi',2.19,.88,1.49,-1.54,1.15,1.39,.318),
+            ('SUV',2.248,.944,1.74,-1.96,1.07,1.46,.358),
+            ('Estate',2.19,.894,1.56,-1.96,1.19,1.39,.325),
+            ('Compact',1.72,.79,1.53,-1.48,1.09,1.09,.285),
+            ('Saloon',2.236,.929,1.418,-1.79,1.22,1.43,.335)]:
         body='ffce66:5'
-        sill=1.052 if model=='SUV' else .946
-        arch_radius=r+.044
+        suv=model=='SUV'
+        sport=model=='Saloon'
+        small=model=='Compact'
+        boot=model in ('Saloon','Taxi')
+        sill=1.063 if suv else .908 if sport else .96
+        arch_radius=r+.042
+        def tube(points,radius,material):
+            for a,b in zip(points,points[1:]):rod(a,b,radius,material,7)
         def section(y):
-            tip=max(0,(abs(y)-L+.37)/.37)
-            flared=math.exp(-((abs(y)-axle)/.345)**2)
-            width=w-.143*tip**2+.036*flared
+            tip=max(0,(abs(y)-L+.43)/.43)
+            flared=math.exp(-((abs(y)-axle)/.39)**2)
+            width=w-.172*tip**2+.036*flared
             bonnet=max(0,(y-screen)/(L-screen))
-            z=sill-.046-.21*bonnet**2-.095*tip**2+.039*flared
+            z=sill-.058-(.09 if suv else .156)*bonnet**2-.064*tip**2+.05*flared
             t=abs(y)-axle
-            low=r+math.sqrt(max(0,arch_radius**2-t*t)) if abs(t)<=arch_radius+.00001 else .193+.057*tip
-            return [(x,y,k) for x,k in [(width-.036,low),(width,low+.038),(width+.006,low*.38+z*.62),(width-.015,z),(width-.112,z+.057),(0,z+.093)]]
-        positions=[-L,-L+.07,-L+.18,L-.18,L-.07,L,0,screen,-.45]
+            low=r+math.sqrt(max(0,arch_radius**2-t*t)) if abs(t)<=arch_radius+.00001 else (.234 if suv else .16)+.052*tip
+            # Tucked rocker, convex door, sharp shoulder and two raised bonnet creases.
+            return [(x,y,k) for x,k in [(width-.052,low),(width-.008,low+.029),
+                    (width+.005,low*.7+z*.3),(width-.009,low*.21+z*.79),
+                    (width+.006,z-.028),(width-.017,z),(width-.088,z+.052),
+                    (.75*width,z+.083),(.61*width,z+.069),(0,z+.1)]]
+        positions=[-L,-L+.07,-L+.18,-L+.3,L-.3,L-.18,L-.07,L,0,screen,-.45,tail,.52,-.8]
         for sign in (-1,1):
             cy=sign*axle
             positions.extend(cy+arch_radius*cos(i*pi/16) for i in range(17))
             positions.extend((cy-arch_radius-.04,cy+arch_radius+.04))
-            wheels(w+.003,cy,r)
-        positions.sort()
+            if model!='Saloon':wheels(w+.003,cy,r)
+        positions=sorted(set(positions))
         for sign in (-1,1):
             def side(y):return [(x*sign,v,z) for x,v,z in section(y)]
             for a,b in zip(positions,positions[1:]):
                 p,q=side(a),side(b)
-                for i in range(5):
+                for i in range(len(p)-1):
                     row=[p[i],q[i],q[i+1],p[i+1]]
-                    face(row if sign>0 else row[::-1],(ink if model=='SUV' else body) if i==0 else body)
+                    face(row if sign>0 else row[::-1],ink if suv and i==0 else body)
                 if abs(abs((a+b)/2)-axle)<arch_radius+.04:
-                    rod(p[1],q[1],.022,black if model in ('SUV','Estate') else body,6)
+                    rod(p[1],q[1],.026 if suv else .015,black if suv else body,6)
                     face([p[0],q[0],(sign*(w-.22),b,q[0][2]),(sign*(w-.22),a,p[0][2])],black)
             cap=section(sign*L)
             ring=cap+[(-x,y,z) for x,y,z in cap[-2::-1]]
             face(ring if sign<0 else ring[::-1],body)
-        box(0,0,.192,2*w-.43,2*L-.08,.267,ink)
+        box(0,0,.186,2*w-.43,2*L-.1,.26,ink)
+        # Tumblehome and roof crown. All window trims follow the same cross
+        # sections as the glazing so the pillars stay flush on sloping ends.
         def profile(z,front,back,width):
             pts=[]
             for i,j,theta in [(1,1,0),(-1,1,pi/2),(-1,-1,pi),(1,-1,pi*1.5)]:
-                for k in range(5):
-                    a=theta+k*pi/8
-                    pts.append((i*(width-.241)+.241*cos(a),(front-.31 if j==1 else back+.31)+.31*sin(a),z))
+                for k in range(7):
+                    a=theta+k*pi/12
+                    pts.append((i*(width-.292)+.292*cos(a),(front-.37 if j==1 else back+.37)+.37*sin(a),z))
             return pts
-        prev=None
-        for z,f,b,t,c in [(sill-.058,screen+.063,tail-.236,w-.026,body),
-                            (sill+.012,screen,tail-.211,w-.048,body),
-                            (h-.148,.269,tail+.062,w-.157,glass),
-                            (h-.081,.196,tail+.099,w-.19,body),
-                            (h-.023,.044,tail+.18,w-.243,body),
-                            (h,-.128,tail+.347,w-.345,body)]:
-            layer=profile(z,f,b,t)
-            if prev:loft(prev,layer,c,False)
-            prev=layer
-        face(prev,body)
+        retreat=.73 if sport else .54 if boot else .19 if suv else .28
+        crown=.35 if suv else .16 if sport else .233
+        layers=[(sill-.067,screen+.06,tail-.075,w-.018,body),
+                (sill+.012,screen,tail,w-.044,body),
+                (sill+.043,screen-.035,tail+.023,w-.05,black),
+                (h-.213,crown+.144,tail+retreat*.79,w-.133,glass),
+                (h-.131,crown,tail+retreat,w-.171,glass),
+                (h-.103,crown-.039,tail+retreat+.026,w-.19,black),
+                (h-.054,crown-.145,tail+retreat+.113,w-.23,body),
+                (h-.015,crown-.305,tail+retreat+.249,w-.316,body)]
+        rings=[profile(*layer[:4]) for layer in layers]
+        for a,b,layer in zip(rings,rings[1:],layers[1:]):loft(a,b,layer[4],False)
+        face(rings[-1],body)
         for s in (-1,1):
-            for y1,y2 in [(screen-.24,.065),(-.367,-.396),(tail+.012,tail+.265)]:
-                rod((s*(w-.039),y1,sill),(s*(w-.163),y2,h-.107),.055,body if y1>0 else ink,7)
-            for y in (-.21,tail+.39):box(s*w,y,sill-.17,.044,.196,.039,chrome)
-            rod((s*w,.614,sill+.033),(s*(w+.157),.535,sill+.092),.043,ink,7)
-            box(s*(w+.133),.539,sill+.061,.186,.145,.112,body,.81)
-            box(s*(w+.133),.469,sill+.075,.149,.014,.075,chrome)
+            for i in (1,2,3,4):
+                a,b=rings[i:i+2]
+                # Side pillars are swept patches over the rounded glass corners.
+                for j in ([0,1,25,26] if s==1 else [11,12,14,15]):
+                    def outer(p):return (p[0]+s*.008,p[1],p[2])
+                    face([outer(a[j]),outer(a[(j+1)%28]),outer(b[(j+1)%28]),outer(b[j])],body)
+            for y,slant in [(-.23,-.089)]+([(tail+.62,.114)] if suv or model=='Estate' else []):
+                tube([(s*(width+.003),y+slant*(k-1)/4,z) for k,(z,_,_,width,_) in enumerate(layers) if 1<=k<=5],.042,black)
+            tube([(s*(w-.041),tail+.36,sill+.01),(s*(w-.041),screen-.36,sill+.01)],.015,chrome)
+            for y in (-.206,max(tail+.51,-axle+.35)):
+                rod((s*(w+.016),y,sill-.155),(s*(w+.017),y+.174,sill-.16),.019,chrome)
+            for y in (-.216,axle-r-.116):
+                tube([(s*(w+.008),y,.25),(s*(w+.013),y,.49),(s*w,y+.028,sill-.154),(s*(w+.006),y+.028,sill-.085)],.005,iron)
+            rod((s*(w-.044),.686,sill+.051),(s*(w+.14),.59,sill+.101),.032,ink,7)
+            rod((s*(w+.054),.597,sill+.11),(s*(w+.209),.597,sill+.113),.078,body,12,.059)
+            rod((s*(w+.127),.568,sill+.113),(s*(w+.127),.518,sill+.113),.056,chrome,12)
+            rod((s*(w-.017),-axle+r+.085,.224),(s*(w-.017),axle-r-.085,.224),.043,ink if suv else body,7)
+            if suv or model=='Estate':
+                tube([(s*.55,tail+.29,h-.092),(s*.55,tail+.49,h+.039),(s*.55,-.076,h+.039),(s*.55,.112,h-.076)],.029,chrome)
+            if not boot:
+                rod((s*(w-.236),tail+retreat+.058,h-.082),(0,tail+retreat-.104,h-.052),.048,black)
+            # Wrap the lamp pods around each front wing and rear quarter.
             for j in (-1,1):
-                light=lamp if j==1 else 'd52022:7'
-                a=(s*.356,j*(L+.013),.538)
-                b=(s*(w-.169),j*(L+.013),.557)
-                c=(s*(w-.023),j*(L-.219),.689)
-                for start,end in [(a,b),(b,c)]:
-                    rod(start,end,.079,ink,8)
-                    rod(Vector(start)+Vector((s*.018,j*.047,.026)),Vector(end)+Vector((s*.018,j*.047,.026)),.048,light,8)
-                rod(b,c,.016,'f69222:4',7)
-            rod((s*(w-.021),-axle+r+.1,.255),(s*(w-.021),axle-r-.1,.255),.043,ink,7)
-            if model in ('SUV','Estate'):rod((s*.59,tail+.24,h),(s*.59,.028,h),.036,chrome)
-            if model in ('Hatch','Compact','Estate'):
-                rod((s*(w-.114),-L+.076,.609),(s*(w-.164),tail+.064,h-.205),.054,'b71e20:7')
+                light=lamp if j>0 else 'd52022:7'
+                z=sill-(.323 if j>0 else .19)
+                edge=w-.178
+                if small and j>0:
+                    for radius,offset,col in [(.128,.005,ink),(.104,.043,chrome),(.078,.057,lamp)]:
+                        rod((s*.459,L,z-.042),(s*.459,L+offset,z-.042),radius,col,20)
+                    continue
+                inner=.426 if suv else .336 if j>0 else .299
+                a=(s*inner,j*(L+.021),z-.037)
+                b=(s*edge,j*(L+.018),z)
+                c=(s*(w-.013),j*(L-.229),z+.081)
+                tube([a,b,c],.076 if suv else .066,black)
+                tube([(x+s*.023,y+j*.071,k+.026) for x,y,k in [a,b,c]],.019 if sport else .026,light)
+                if j>0:
+                    for x in (inner+.073,inner+.176):
+                        rod((s*x,L+.067,z-.035),(s*x,L+.111,z-.035),.038,lamp,12)
+                else:
+                    tube([a,(a[0],a[1]-.061,a[2]-.044),(b[0],b[1]-.061,b[2]-.034)],.019,light)
+                    if model in ('Hatch','Estate'):
+                        tube([c,(s*(w-.133),tail+.012,sill+.108),(s*(w-.191),tail+retreat,h-.191)],.045,light)
+            # Corner air scoops with inset fog lamps, and a rolled exhaust tip.
+            if not small:
+                box(s*(w-.317),L+.061,.304,.173,.04,.156,black,.78)
+                rod((s*(w-.317),L+.08,.366),(s*(w-.317),L+.092,.366),.041,chrome,12)
+            if s==1 or sport:
+                rod((s*.53,-L+.1,.229),(s*.53,-L-.074,.229),.062,chrome,14)
+                rod((s*.53,-L-.075,.229),(s*.53,-L-.078,.229),.049,black,14)
+        # Lower valance, intake and trimmed grille differ by body style.
         for j in (-1,1):
-            box(0,j*(L+.007),.27,1.25,.049,.096,black,.84)
-            box(0,j*(L+.042),.365,.473,.037,.126,'ffc536' if model=='Taxi' else ivory)
-        for i in range(4):box(0,L+.012,.496+.045*i,.69-i*.034,.026,.033,ink)
-        box(0,-L-.014,.627,.76,.037,.029,chrome)
-        box(0,tail+.082,h-.12,.413,.074,.048,'cc1818:7')
+            # Bumper corners sweep back into the wheel arches. A narrow
+            # shoulder above the rear valance carries two flush reflectors.
+            def bumper(z,extent,reach):
+                return [(extent*math.copysign(abs(cos(a))**.49,cos(a)),
+                         j*(L-.234)+reach*math.copysign(abs(sin(a))**.57,sin(a)),z)
+                        for a in [tau*k/32 for k in range(32)]]
+            rings=[bumper(z,w-trim,reach) for z,trim,reach in [
+                (.169,.176,.217),(.217,.091,.28),(.281,.058,.305),
+                (.345,.046,.319),(.409 if j>0 else .468,.07,.289),(.424 if j>0 else .488,.12,.234)]]
+            for index,(a,b) in enumerate(zip(rings,rings[1:])):
+                loft(a,b,black if index<(2 if suv or j<0 else 1) else body,False)
+            if j<0:
+                for s in (-1,1):
+                    rod((s*.49,-L-.059,.392),(s*(w-.214),-L-.009,.392),.021,'a21619:7')
+            y=L+(.112 if j>0 else .061)
+            z=.306 if j>0 else .521
+            box(0,j*(y-.031),z-.013,.52,.063,.143,ink)
+            box(0,j*y,z,.484,.016,.117,'ffc536' if model=='Taxi' else ivory)
+            for k in range(8):box((k-3.5)*.052,j*(y+.012),z+.027,.017,.009,.057,iron)
+        width=.847 if suv else .514 if small else .685
+        box(0,L+.013,.422,width,.042,sill-.71,black,1.04 if sport else .91)
+        if suv:
+            for j in range(-4,5):box(j*.083,L+.041,.456,.022,.022,.259,steel)
+        else:
+            for i in range(3):box(0,L+.041,.463+.058*i,width-.056-.011*i,.024,.014,steel)
+        for j,z in [(1,sill-.395),(-1,sill-.205)]:
+            rod((0,j*(L+.048),z),(0,j*(L+.087),z),.061,chrome,16)
+            rod((0,j*(L+.087),z),(0,j*(L+.091),z),.039,ink,16)
+        if sport or suv:box(0,-L-.041,sill-.17,1.15,.021,.017,'a91824:7')
+        box(0,tail+retreat-.095,h-.134,.397,.042,.032,'cc1818:7')
         if model=='Taxi':
-            box(0,-.18,h,.38,.21,.147,'ffbf22',.82)
+            box(0,-.18,h-.02,.399,.211,.147,'ffbf22',.74)
             for s in (-1,1):box(s*(w+.016),0,.705,.011,2.28,.047,'dea325')
         finish(model)
     # Rounded canvas auto with open sides, seats, meter, chrome rails and fenders.
@@ -226,9 +299,12 @@ def build_components():
                     ([(1.574,.76,-.078,1.28),(1.778,.723,-.083,1.229),(1.88,.651,-.091,1.117),(1.925,.44,-.12,.91)],black),
                     ([(.578,.619,.833,.462),(.997,.676,.781,.505),(1.122,.647,.795,.452)],yellow)]:
         for a,b in zip(layers,layers[1:]):loft(oval(*a),oval(*b),c)
-    box(0,-1.047,.6,1.362,.229,.616,yellow)
-    box(0,-1.056,1.207,1.313,.147,.555,black)
-    box(0,-1.143,1.277,.947,.031,.322,glass)
+    # Rolled tail and fabric rear curtain taper into the canopy.
+    for a,b,c in [((.51,.702,-1,.214),(.853,.743,-1,.239),yellow),
+                  ((.853,.743,-1,.239),(1.142,.729,-1,.216),yellow),
+                  ((1.142,.729,-1,.216),(1.72,.663,-1,.204),black)]:
+        loft(oval(*a),oval(*b),c,False)
+    box(0,-1.224,1.277,.947,.035,.322,glass)
     box(0,-.72,.61,1.12,.41,.191,slate)
     box(0,-.909,.755,1.13,.126,.418,slate)
     box(0,.237,.611,.526,.389,.26,ink)
@@ -241,15 +317,26 @@ def build_components():
         box(s*.849,1.027,1.324,.093,.067,.162,ink)
         box(s*.68,-.116,.432,.127,1.48,.068,steel)
         rod((s*.579,1.182,.938),(s*.59,1.218,.938),.059,'ed7b19:4',12)
+    # Curved front fender, sprung fork, rear wheel guards and bright trim.
+    for y,r,x,width in [(1.025,.269,0,.121),(-.729,.262,-.664,.136),(-.729,.262,.664,.136)]:
+        for i in range(14):
+            def arch_pt(j,s):
+                a=.13*pi+.74*pi*j/14
+                return (x+width*s,y+(r+.047)*cos(a),r+(r+.047)*sin(a))
+            face([arch_pt(i,1),arch_pt(i+1,1),arch_pt(i+1,-1),arch_pt(i,-1)],yellow)
+            for s in (-1,1):
+                rod(arch_pt(i,s),arch_pt(i+1,s),.013,chrome,6)
+        if x==0:
+            for s in (-1,1):rod((s*.107,y,r),(s*.107,.936,.754),.027,steel,8)
     wheels(.753,-.729,.262)
     wheels(.094,1.025,.269)
     rod((0,1.245,.86),(0,1.33,.86),.142,chrome,16)
     rod((0,1.32,.86),(0,1.36,.86),.108,lamp,16)
-    for j in range(5):box(0,-1.194,.68+.062*j,.531,.038,.021,ink)
+    for j in range(5):box(0,-1.244,.68+.062*j,.531,.038,.021,ink)
     for s in (-1,1):
         box(s*.538,-1.187,.694,.108,.067,.22,'b5110a:7')
         box(s*.538,-1.196,.91,.108,.039,.069,'ff9e30:4')
-    box(0,-1.198,.54,.307,.03,.103,'ffc73b')
+    box(0,-1.246,.54,.307,.03,.103,'ffc73b')
     # Khaki-clad driver, hands reaching the handlebar.
     box(0,.281,.857,.41,.248,.474,'a37e4d',.84)
     lathe(0,.269,1.27,[(0,.078),(.086,.124),(.219,.108)],'874a31')

@@ -63,6 +63,20 @@ def finish(name):
         m.diffuse_color=(*[(int(key[i:i+2],16)/255)**2.2 for i in (0,2,4)],1)
         m['surface']=int(kind or 17);mesh.materials.append(m)
     mesh.polygons.foreach_set('material_index',[materials.index(k) for k in C])
+    if name in ('Hatch','Compact','Taxi','SUV','Estate','Saloon','Auto','Scooter','Bus'):
+        # Share normals across curved panels, leaving trim and creases sharp.
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.0001)
+        bm.normal_update()
+        for f in bm.faces:f.smooth=True
+        for e in bm.edges:
+            e.smooth=(e.is_manifold and e.link_faces[0].material_index==e.link_faces[1].material_index
+                      and e.calc_face_angle(pi)<.64)
+        bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
     o=bpy.data.objects.new(name,mesh);scene.collection.objects.link(o)
     o.location.x=((len(scene.objects)-1)%12)*215
     o.location.y=((len(scene.objects)-1)//12)*215
@@ -281,10 +295,34 @@ for family in ("Bus","Train","Suburban"):
     L=20 if train else 10.8;Y=L/2
     paint=('854874:10' if family=='Suburban' else '2874b7:10') if train else '962336:10'
     box(0,0,.39,2.46,L-.4,.55,black)
-    box(0,0,.77,2.76,L,1.02,'dedcd6:10' if train else paint)
-    box(0,0,1.78,2.77,L,1.38,glass)
-    box(0,0,3.16,2.77,L,.33,paint,.96)
-    box(0,0,3.49,2.68,L-.1,.16,white,.95)
+    if train:
+        box(0,0,.77,2.76,L,1.02,'dedcd6:10' if train else paint)
+        box(0,0,1.78,2.77,L,1.38,glass)
+        box(0,0,3.16,2.77,L,.33,paint,.96)
+        box(0,0,3.49,2.68,L-.1,.16,white,.95)
+    else:
+        # Rounded coach corners and a rolled roof above the destination display.
+        def coach(z,w,d):
+            points=[]
+            for i in range(4):
+                for j in range(6):
+                    a=pi*(i/2+j/10)
+                    points.append((math.copysign(w-.23,cos((i+.5)*pi/2))+.23*cos(a),
+                                   math.copysign(d-.21,sin((i+.5)*pi/2))+.21*sin(a),z))
+            return points
+        prev=None
+        for z,w,d,c in [(.62,1.29,Y-.08,paint),(.81,1.375,Y,paint),(1.79,1.38,Y,paint),
+                        (3.15,1.378,Y,glass),(3.32,1.36,Y-.02,paint),(3.46,1.32,Y-.05,paint),
+                        (3.57,1.216,Y-.139,white),(3.63,1.07,Y-.24,white)]:
+            ring=coach(z,w,d)
+            if prev:loft(prev,ring,c,False)
+            prev=ring
+        face(prev,white)
+        for side in (-1,1):
+            for y in (-Y+2.32,Y-2.32):
+                for i in range(16):
+                    def edge(j):return (side*1.413,y+.59*cos(j*pi/16),.53+.59*sin(j*pi/16))
+                    rod(edge(i),edge(i+1),.041,black,6)
     if train:box(0,0,3.65,1.95,10,.31,steel)
     for s in (-1,1):
         box(0,s*Y,1.02,2.72,.04,.16,cream)
