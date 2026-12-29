@@ -63,7 +63,7 @@ def finish(name):
         m.diffuse_color=(*[(int(key[i:i+2],16)/255)**2.2 for i in (0,2,4)],1)
         m['surface']=int(kind or 17);mesh.materials.append(m)
     mesh.polygons.foreach_set('material_index',[materials.index(k) for k in C])
-    if name in ('Hatch','Compact','Taxi','SUV','Estate','Saloon','Auto','Scooter','Bus'):
+    if name in ('Hatch','Compact','Taxi','SUV','Estate','Saloon','Auto','Scooter','Bus','ApexGT','AlloyL','AlloyR'):
         # Share normals across curved panels, leaving trim and creases sharp.
         import bmesh
         bm=bmesh.new()
