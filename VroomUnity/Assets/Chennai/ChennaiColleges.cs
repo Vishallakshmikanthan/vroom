@@ -88,9 +88,14 @@ public sealed partial class Chennai {
         Add("Presidency",Presidency,20754266,V(8864,6504),-78.5f,112,47,13,15,92,11,"chepauk marina chisholm","Q3276757","r14377740");
         Add("Loyola",Loyola,1524249,V(3769.5f,6771.35f),178.3f,19,42,12,12,78,23,"christ the king church nungambakkam","Q6694542","w24375417","n4421925894");
         Add("MCC",MadrasChristian,44914368,V(-8456,-8723),-176.4f,119,28,-11,13,75,6,"mcc tambaram","w28260605");
+        Add("GuindyCourt",GuindyCourt,0,V(3847,1231),-172.3f,42,70,-3,8,54,15,
+            "anna university ceg college of engineering guindy","n5846492985","r2451721","w24831558");
         var sist=Add("Sathyabama",Sathyabama,49999836,V(2376.9f,-14053.8f),-78.6f,76,30,-10,11,66,10,
                      "sist sathyabama university omr","w1067160183");
         sist.gate=Add("SathyabamaGate",SathyabamaGate,0,V(2818,-14059.4f),-84.3f,46,8,-6,5,33,6,"");
+        // The library is built around several courts. Retain its mapped wings.
+        Add("MadrasUniversity",ChepaukTower,0,V(9056,7459),-79.3f,23,35,-4,12,63,20,
+            "madras university clock tower library chepauk","w23895842","n4318026597");
         foreach(var v in data.views){
             if(!string.IsNullOrEmpty(v.name))additionalColleges.Add(new Place{
                 source=v.source,name=v.name,group="College",model="",x=v.x,z=v.z});
