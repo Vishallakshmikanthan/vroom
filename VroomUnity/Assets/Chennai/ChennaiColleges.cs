@@ -85,6 +85,9 @@ public sealed partial class Chennai {
             foreach(string id in ids)collegeViews.Add(id,site);
             return site;
         }
+        Add("Presidency",Presidency,20754266,V(8864,6504),-78.5f,112,47,13,15,92,11,"chepauk marina chisholm","Q3276757","r14377740");
+        Add("Loyola",Loyola,1524249,V(3769.5f,6771.35f),178.3f,19,42,12,12,78,23,"christ the king church nungambakkam","Q6694542","w24375417","n4421925894");
+        Add("MCC",MadrasChristian,44914368,V(-8456,-8723),-176.4f,119,28,-11,13,75,6,"mcc tambaram","w28260605");
         var sist=Add("Sathyabama",Sathyabama,49999836,V(2376.9f,-14053.8f),-78.6f,76,30,-10,11,66,10,
                      "sist sathyabama university omr","w1067160183");
         sist.gate=Add("SathyabamaGate",SathyabamaGate,0,V(2818,-14059.4f),-84.3f,46,8,-6,5,33,6,"");
