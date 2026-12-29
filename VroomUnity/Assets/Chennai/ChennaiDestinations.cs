@@ -82,10 +82,30 @@ public sealed partial class Chennai {
         bool mall=p.group=="Mall",large=mall||p.group is "Apartment" or "Industry";
         float distance=p.record==0?7:Clamp(p.span*(large?1.08f:.75f),7,mall?27:17);
         float focus=p.group=="Fuel"?3.45f:p.record==0?1.85f:mall?7.3f:large?4.6f:Min(3.8f,2.4f+p.span*.11f);
+        bool showroom=retailSites.TryGetValue(p.record,out var site)&&site.store==p;
+        if(showroom){
+            focus=site.height*.49f;
+            distance=Max(site.height*1.11f,site.half*1.21f,12);
+        }
         var aim=mid+U*focus;
         var eye=mid+n*distance+Vector3.Cross(U,n)*distance*.14f+U*(large?3.1f:2.2f);
+        if(showroom){
+            // Cross the T. Nagar viaduct above deck level. Stand in the
+            // forecourt at VR and Nexus so the neighbouring towers stay clear.
+            var (depth,across,rise)=p.source switch {
+                "w1127416926"=>(26f,-1f,15.5f),
+                "n4688947790"=>(17f,1f,11.5f),
+                "n10296863774"=>(24f,1f,11.6f),
+                "w1127413858"=>(29f,2f,14.3f),
+                "w634144271"=>(41f,11f,5.9f),
+                "w355637768"=>(30f,-5f,6f),
+                "w635188365"=>(46f,-11f,13f),
+                _=>(distance,-distance*.14f,Max(2.3f,focus*.54f))
+            };
+            eye=mid+n*depth+Vector3.Cross(n,U)*across+U*rise;
+        }
         Stream(eye,true);Physics.SyncTransforms();
-        var start=mid+n*(p.record==0?1.16f:.95f)+U*2.2f;
+        var start=mid+n*(p.record==0?1.16f:.95f)+U*(showroom?eye.y:2.2f);
         if(Physics.Linecast(start,eye,out var hit))
             eye=Vector3.MoveTowards(hit.point,start,.48f);
         var angles=Quaternion.LookRotation(aim-eye).eulerAngles;
