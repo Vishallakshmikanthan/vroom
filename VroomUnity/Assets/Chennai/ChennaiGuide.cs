@@ -47,17 +47,28 @@ public sealed partial class Chennai {
             }
         }
         var entrance=Entrance(dest);
-        if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),entrance==dest?"View street":"View mall")){
+        bool campus=collegeViews.TryGetValue(dest.source,out var site);
+        if(campus){
+            if(GUI.Button(new Rect(x+29,y+260,165,32),dest.group=="Bus stop"?"View circle":site.overview?"View area":"View campus")){
+                VisitCollege(selection,site);GUIUtility.ExitGUI();
+            }
+            if(site.gate!=null&&GUI.Button(new Rect(x+210,y+260,126,32),site.gate.overview?"Aerial view":"Main gate")){
+                VisitCollege(selection,site.gate);GUIUtility.ExitGUI();
+            }
+            if(dest.group!="Bus stop"&&!site.overview&&GUI.Button(new Rect(x+345,y+260,128,32),"Walk here")){
+                WalkCollege(selection,site);GUIUtility.ExitGUI();
+            }
+        }else if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),entrance==dest?"View street":"View mall")){
             StreetView(selection);GUIUtility.ExitGUI();
         }
         if(OutdoorStop(dest)&&GUI.Button(new Rect(x+210,y+260,179,32),"Explore on foot")){
             WalkToStop(selection);GUIUtility.ExitGUI();
         }
-        if(PlaceEntry(selection,out var entry)){
-            if(GUI.Button(new Rect(x+210,y+260,179,32),"Explore inside")){
+        if((!campus||site.gate==null)&&PlaceEntry(selection,out var entry)){
+            if(GUI.Button(new Rect(x+210,y+260,campus?126:179,32),"Explore inside")){
                 Arrive(selection,true);OpenInterior(entry);GUIUtility.ExitGUI();
             }
-        }else if(dest.span<=0&&string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
+        }else if(!campus&&dest.span<=0&&string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
         if(GUI.Button(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
     }
     void DropPin(Vector3 p){
@@ -99,6 +110,7 @@ public sealed partial class Chennai {
                 "Mall"=>" shopping malls", "Cinema" or "Theatre"=>" movies theatres cinemas",
                 "Restaurant" or "Cafe & food"=>" food restaurants", "Shop"=>" shops",_=>""
             };
+            if(collegeViews.TryGetValue(p.source,out var college))terms+=" campus "+college.terms;
             searchText[i]=NormalizeQuery(p.name+" "+p.Description+" "+p.street+terms+(p.logo=="a2b"?" A2B Adyar Ananda Bhavan":""));
         }
         Search();

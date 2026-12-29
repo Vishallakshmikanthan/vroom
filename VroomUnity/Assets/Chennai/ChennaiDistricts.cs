@@ -48,6 +48,7 @@ public sealed partial class Chennai {
                 Tri(offset+a,offset+c,offset+b);
             }
             if(site!=null){RetailBuilding(site,count);continue;}
+            if(TeachingBlock(record,count,height))continue;
             float longest=0;
             int front=0;
             for(int j=0;j<count;j++){

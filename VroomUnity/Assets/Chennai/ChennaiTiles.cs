@@ -65,7 +65,7 @@ public sealed partial class Chennai {
         colors[j+2]=new(255,5,(byte)row,22);colors[j+3]=new(255,251,(byte)row,22);
     }
     bool ClearView(Vector3 point){
-        if(OnPromenade(point)||ObscuresVenue(point))return true;
+        if(OnPromenade(point)||ObscuresVenue(point)||ObscuresCollege(point))return true;
         // Keep the near side of the Independence Pillar orbit clear of generated tree crowns.
         var offset=point-spots[pillar].Pin;
         if(offset.sqrMagnitude<29*29 && offset.x>0 && Abs(offset.z)<5+offset.x*.69f)return true;
@@ -211,6 +211,7 @@ public sealed partial class Chennai {
             Box(start+width*.96f*sign-U*.27f+normal*.2f,dir*.024f,normal*.29f,.049f,metal);
     }
     void Structure(int kind,float height,int count,int record){
+        if(TeachingBlock(record,count,height))return;
         if(campusUse.TryGetValue(record,out var use)){
             for(int j=0;j<count;j++){
                 var a0=poly[j];var b0=poly[(j+1)%count];
@@ -561,6 +562,7 @@ public sealed partial class Chennai {
 
         }
         DrawGrounds(key);
+        DrawColleges(key);
         DrawDecks(key);
         Verges(key);
         DrawDistrict(key);DrawRoadSigns(key);DrawStops(key);

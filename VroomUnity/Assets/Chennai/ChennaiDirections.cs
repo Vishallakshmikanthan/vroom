@@ -73,6 +73,11 @@ public sealed partial class Chennai {
             }
             return id;
         }
+        public float Departure(int v){
+            if(first[v]==first[v+1])return 0;
+            var d=node[neighbour[first[v]]]-node[v];
+            return Atan2(d.x,d.z)*Rad2Deg;
+        }
         public void Nearby(Vector3 origin,List<int> ids){
             ids.Clear();var center=Key(origin);
             for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++){

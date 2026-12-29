@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+public sealed partial class Chennai {
+    // All dimensions are metres. X runs across the principal elevation and
+    // positive Z runs into the site. Draw directly into the streamed tile.
+    sealed class CollegeFrame {
+        readonly Chennai city;
+        public readonly Vector3 origin,right,back;
+        public CollegeFrame(Chennai city,Vector3 origin,float yaw){
+            this.city=city;this.origin=origin;
+            back=Forward(yaw);right=Vector3.Cross(U,back);
+        }
+        public Vector3 P(float x,float y,float z)=>origin+right*x+U*y+back*z;
+        public void Box(float x,float y,float z,float width,float height,float depth,int rgb,int material=17,bool collides=false){
+            city.solid=collides;
+            city.Box(P(x,y,z),right*(width*.5f),back*(depth*.5f),height,C(rgb,material));
+            city.solid=false;
+        }
+        public void Face(Vector3 a,Vector3 b,Vector3 c,Vector3 d,int rgb,int material=17){
+            city.Quad(a,b,c,d,C(rgb,material));
+        }
+        public void Label(float x,float y,float z,float width,float height,string text,int ink,int background,string logo=null){
+            city.Fascia(P(x,y,z),-back,width,height,text,ink,background,true,logo);
+        }
+    }
+
+    [Serializable] sealed class CollegePlots {
+        public int worldBytes,districtBytes;
+        public Plot[] sites;
+        public View[] views;
+        [Serializable] public sealed class View {
+            public string name,source,site,kind;
+            public float x,z,yaw,width,depth,span,height;
+            public int record,edge;
+        }
+        [Serializable] public sealed class Plot {public string source;public int[] blocks;}
+    }
+    sealed class CollegeSite {
+        public CollegeFrame frame;
+        public Action<CollegeFrame> build;
+        public Vector3 eye,focus;
+        public string name,terms;
+        public float clearWidth,clearDepth;
+        public CollegeSite gate;
+        public bool overview,automatic;
+        public float approach;
+    }
+    readonly List<Place> additionalColleges=new();
+    readonly Dictionary<string,int> campusRecords=new();
+    readonly Dictionary<int,int> collegeFronts=new();
+    readonly Dictionary<string,CollegeSite> collegeViews=new();
+    readonly Dictionary<Vector2Int,List<CollegeSite>> campusTiles=new();
+    readonly Dictionary<int,string> teachingBlocks=new();
+    readonly Dictionary<Vector2Int,List<CollegeSite>> collegeSights=new();
+
+    void ReadColleges(){
+        var data=JsonUtility.FromJson<CollegePlots>(File.ReadAllText(FileAt("Colleges.json")));
+        if(data.worldBytes!=source.BaseStream.Length||data.districtBytes!=districts.BaseStream.Length)
+            throw new InvalidDataException("Run colleges.py for the current street tiles");
+        foreach(var site in data.sites)foreach(var record in site.blocks){
+            if(campusUse.TryGetValue(record,out var use)&&use!=Campus.College)continue;
+            teachingBlocks.Add(record,site.source);
+        }
+        CollegeSite Add(string name,Action<CollegeFrame> build,int record,Vector3 origin,float angle,
+                        float width,float depth,float side,float height,float distance,float aim,string terms,params string[] ids){
+            var f=new CollegeFrame(this,origin,angle);
+            var site=new CollegeSite{frame=f,build=build,name=name,eye=f.P(side,height,-distance),
+                focus=f.P(0,aim,0),terms=terms,clearWidth=width*.5f,clearDepth=depth*.5f};
+            var key=Key(origin);
+            if(!campusTiles.TryGetValue(key,out var list))campusTiles[key]=list=new();
+            list.Add(site);
+            for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+                var cell=key+new Vector2Int(i,j);
+                if(!collegeSights.TryGetValue(cell,out var sights))collegeSights[cell]=sights=new();
+                sights.Add(site);
+            }
+            if(record!=0){
+                if(!teachingBlocks.ContainsKey(record))throw new InvalidDataException("Check campus footprint for "+name);
+                replaced.Add(record);
+            }
+            foreach(string id in ids)collegeViews.Add(id,site);
+            return site;
+        }
+        foreach(var v in data.views){
+            if(!string.IsNullOrEmpty(v.name))additionalColleges.Add(new Place{
+                source=v.source,name=v.name,group="College",model="",x=v.x,z=v.z});
+            if(collegeViews.ContainsKey(v.source))continue;
+            if(v.kind=="landmark"&&v.site==v.source)continue;
+            var f=new CollegeFrame(this,V(v.x,v.z),v.yaw);
+            bool area=v.kind is "boundary" or "point";
+            float reach=area?Clamp(Max(v.width,v.depth)*.64f,40,310):Clamp(Max(16,v.span*.65f,v.height*1.4f),16,160);
+            float face=-v.depth*.5f;
+            var site=new CollegeSite{frame=f,name=v.source,automatic=true,overview=area,
+                terms=v.source switch {
+                    "w158851236"=>"crescent institute vandalur",
+                    "w30749075"=>"madras institute of technology mit chromepet",
+                    "w24261542"=>"queen mary's college qmc",
+                    "w23929908"=>"ramakrishna mission vivekananda college mylapore",
+                    "w28120384" or "r14030682"=>"imu",_=>""
+                },
+                clearDepth=v.depth*.5f,clearWidth=v.width*.5f,
+                eye=f.P(-reach*.14f,area?reach*1.25f:v.height*.8f+4,area?-reach:face-reach),
+                focus=f.P(0,area?2:v.height*.45f,area?0:face)};
+            if(v.kind=="landmark"){
+                var p=Array.Find(spots,s=>s.source==v.site);
+                site.eye=f.P(p.side,p.height,-p.distance);site.focus=f.P(0,p.aim,0);
+            }
+            collegeViews.Add(v.source,site);
+            campusRecords.Add(v.source,v.record);
+            if(v.record!=0)collegeFronts.TryAdd(v.record,v.edge);
+        }
+    }
+
+    // Bind once, before the directory registers shop signs. Retain indices and
+    // the road graph. Campus centroids can be hundreds of metres from a door.
+    void BindCollege(Place p){
+        if(!collegeViews.TryGetValue(p.source,out var site)||p.group=="Bus stop")return;
+        // Never retain an unrelated nearest-wall sign or a door on a
+        // replaced mesh. A boundary has no uniquely identified entrance.
+        if(site.overview||replaced.Contains(p.record)||
+           (campusRecords.TryGetValue(p.source,out int record)&&p.record!=record)){
+            p.record=0;p.span=0;
+        }
+        if(site.overview&&p.Road!=Vector3.zero)return;
+        var point=site.frame.origin;
+        p.x=point.x;p.z=point.z;
+        var access=site.frame.P(site.approach,0,-site.clearDepth-9);
+        int node=network.Nearest(access);
+        var road=network.node[node];
+        p.sx=road.x;p.sz=road.z;
+        p.angle=network.Departure(node);
+        if(p.record==0)p.span=0;
+    }
+    void DrawColleges(Vector2Int key){
+        if(!campusTiles.TryGetValue(key,out var sites))return;
+        foreach(var site in sites)site.build(site.frame);
+    }
+    bool ObscuresCollege(Vector3 point){
+        if(!collegeSights.TryGetValue(Key(point),out var sites))return false;
+        foreach(var site in sites){
+            var offset=point-site.frame.origin;
+            float x=Vector3.Dot(offset,site.frame.right),z=Vector3.Dot(offset,site.frame.back);
+            if(z>site.clearDepth+1)continue;
+            if(z>=-site.clearDepth&&Abs(x)<site.clearWidth+1)return true;
+            var eye=site.eye-site.frame.origin;
+            float near=-Vector3.Dot(eye,site.frame.back);
+            if(z>=-near-6&&z<0){
+                float t=Clamp01((-z-site.clearDepth)/Max(1,near-site.clearDepth));
+                if(Abs(x-t*Vector3.Dot(eye,site.frame.right))<Lerp(site.clearWidth+3,6,t))return true;
+            }
+        }
+        return false;
+    }
+    void VisitCollege(int id,CollegeSite site){
+        Arrive(id,true);
+        mode=Mode.Fly;player=site.eye;
+        Stream(player,true);Physics.SyncTransforms();
+        if(site.automatic&&!site.overview){
+            var point=site.focus-site.frame.back*1.6f;
+            for(int i=0;i<6&&Physics.Linecast(point,player);i++)
+                player=Vector3.Lerp(player,point,.23f)+U*Max(5,site.eye.y*.68f);
+        }
+        var look=Quaternion.LookRotation(site.focus-player).eulerAngles;
+        yaw=look.y;pitch=DeltaAngle(0,look.x);
+        SetCursor();ReadStreetName();CameraPose();
+    }
+    void WalkCollege(int id,CollegeSite site){
+        Arrive(id,true);
+        var f=site.frame;
+        for(int j=0;j<16;j++){
+            float side=j%2==0?j:-j;
+            var pos=f.P(side+site.approach,0,-site.clearDepth-7-j*.7f);
+            Stream(pos,true);Physics.SyncTransforms();
+            if(Depth(pos)>.1f||Physics.CheckCapsule(pos+U*.4f,pos+U*1.52f,.36f)||
+                Touches(car,pos,.42f)||parked.Exists(t=>Touches(t,pos,.42f)))continue;
+            var look=Quaternion.LookRotation(site.focus-pos-U*1.55f).eulerAngles;
+            player=pos;mode=Mode.Walk;walkYaw=yaw=look.y;pitch=Max(-25,DeltaAngle(0,look.x));
+            pace=hold=0;candidate=null;SetCursor();ReadStreetName();CameraPose();
+            return;
+        }
+        Notify("Forecourt blocked. Parked at the nearest road.");
+    }
+}

@@ -197,6 +197,20 @@ SubShader {
       extra=recess*saturate(1-frame)*(reflection(R,p)*(.19+.42*f)*(.47+.53*vis)+
           lerp(float3(.98,.56,.26),float3(.6,.79,.84),step(.87,w))*step(.64,w)*_Evening*(.48+.36*frac(uv.y)+blinds));
    }
+   // The teaching blocks share tile origins. Sample the storeys in world
+   // space so the upper galleries also have lit windows after sunset.
+   if(kind==40){
+      float across=dot(p.xz,float2(-N.z,N.x));
+      float seed=hash(float2(floor(across*.18),floor(p.y/3.6)));
+      float blinds=.73+.12*sin(across*28.)+.15*smoothstep(.2,.9,frac(p.y/3.6));
+      extra=reflection(R,p)*(.135+.41*f)*(.62+.38*vis);
+      extra+=float3(1.,.56,.21)*_Evening*blinds*step(.3,seed)*(.38+.54*seed);
+      gloss=.31;shine=100;
+   }
+   if(kind==41){
+      float spill=.14+.57*exp(-abs(p.y-1.4)*.29)+.38*exp(-abs(p.y-12.8)*.52);
+      extra=base*float3(1.,.55,.16)*_Evening*spill;
+   }
    if(kind==39){
       float3 local=TransformWorldToObject(p);
       float2 cut=local.xy+local.zx*float2(.72,.35);

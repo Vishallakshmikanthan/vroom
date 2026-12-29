@@ -43,9 +43,11 @@ public sealed partial class Chennai {
             // Keep the point inside the mapped polygon used for the wall and road search.
             spots[i]=p;
         }
-        Array.Resize(ref spots,spots.Length+data.places.Length);
+        Array.Resize(ref spots,spots.Length+data.places.Length+additionalColleges.Count);
         data.places.CopyTo(spots,firstDestination);
+        additionalColleges.CopyTo(spots,firstDestination+data.places.Length);
         foreach(var p in spots){
+            BindCollege(p);
             if(p.group=="Mall"&&p.record!=0)malls.Add(p.source,p);
             if(!string.IsNullOrEmpty(p.mall)){
                 namedShops.Add(p.source);

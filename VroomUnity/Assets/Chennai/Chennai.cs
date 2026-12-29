@@ -104,6 +104,7 @@ public sealed partial class Chennai : MonoBehaviour {
         spots=guide.places;
         ReadServices();
         ReadHubs();
+        ReadColleges();
         ReadDestinations();
         ReadLogos();
         ReadRoadSigns();
