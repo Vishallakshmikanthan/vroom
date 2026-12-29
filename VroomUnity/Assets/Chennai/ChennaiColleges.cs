@@ -90,6 +90,10 @@ public sealed partial class Chennai {
         Add("MCC",MadrasChristian,44914368,V(-8456,-8723),-176.4f,119,28,-11,13,75,6,"mcc tambaram","w28260605");
         Add("GuindyCourt",GuindyCourt,0,V(3847,1231),-172.3f,42,70,-3,8,54,15,
             "anna university ceg college of engineering guindy","n5846492985","r2451721","w24831558");
+        var iit=Add("IITMadras",IITAdministration,19454260,V(3571.5f,-1019),178.8f,55,16,-15,11,50,12,
+                    "iit iitm madras adyar","w24730814","w30029289","n13592766101");
+        iit.gate=Add("IITGate",IITGate,0,V(4620.9f,708),-163.4f,36,7,-3,4.2f,24,3.3f,"");
+        Add("Gajendra",Gajendra,0,V(3657.3f,-935.8f),-134,14,14,3,2.5f,14,2,"","n4384980791","n4384985391");
         var sist=Add("Sathyabama",Sathyabama,49999836,V(2376.9f,-14053.8f),-78.6f,76,30,-10,11,66,10,
                      "sist sathyabama university omr","w1067160183");
         sist.gate=Add("SathyabamaGate",SathyabamaGate,0,V(2818,-14059.4f),-84.3f,46,8,-6,5,33,6,"");
