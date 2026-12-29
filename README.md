@@ -1,5 +1,13 @@
 # Vroom · Chennai
 
+Press **M**, search for **Sairam** and select **Sri Sairam Engineering College**. Choose **View campus** for the entrance, **Aerial view** for the courtyards or **Walk here** for the front steps. The [campus guide](docs/Chennai-campuses.md) covers the four Sairam destinations and explains which Chennai locations have mapped buildings.
+
+![Sri Sairam Engineering College in the Chennai player](docs/campuses/Sairam.png)
+
+| [Apex GT and six other cars](docs/Chennai-vehicles.md) | [VR Chennai and 19 other shopping destinations](docs/Chennai-retail.md) |
+| --- | --- |
+| ![Apex GT at the Sairam entrance](docs/campuses/ApexGT-front.png) | ![VR Chennai frontage](docs/campuses/VR-Chennai.png) |
+
 Press **M** and choose [**Marina walk**](docs/Chennai-Marina.md) to visit the Gandhi Statue, Triumph of Labour, the 75th Independence Pillar and Napier Bridge. Select **Explore on foot** to walk around a monument or **Drive there** to follow the route from your car.
 
 ![Driving over the Cooum on Napier Bridge](docs/marina/Napier-north.png)
