@@ -100,6 +100,13 @@ public sealed partial class Chennai {
         // The library is built around several courts. Retain its mapped wings.
         Add("MadrasUniversity",ChepaukTower,0,V(9056,7459),-79.3f,23,35,-4,12,63,20,
             "madras university clock tower library chepauk","w23895842","n4318026597");
+        var sec=Add("Sairam",SairamEngineering,49202979,V(-15460,-4400),11.2f,172,16,-5,6.5f,44,6.7f,
+            "sri sai ram sec sairam engineering college west tambaram sai leo nagar","w740106806","r10230998","r10230999","w102655671");
+        replaced.Add(49202588);
+        sec.approach=-3.5f;
+        sec.focus=sec.frame.P(-3.5f,6.7f,-5);
+        sec.gate=new CollegeSite{frame=sec.frame,name="Sairam-aerial",focus=sec.frame.P(0,3,15),
+            eye=sec.frame.P(49,99,-91),overview=true};
         foreach(var v in data.views){
             if(!string.IsNullOrEmpty(v.name))additionalColleges.Add(new Place{
                 source=v.source,name=v.name,group="College",model="",x=v.x,z=v.z});
@@ -134,6 +141,7 @@ public sealed partial class Chennai {
     // the road graph. Campus centroids can be hundreds of metres from a door.
     void BindCollege(Place p){
         if(!collegeViews.TryGetValue(p.source,out var site)||p.group=="Bus stop")return;
+        if(p.source=="w102655671")p.name="Sri Sairam Institutions";
         // Never retain an unrelated nearest-wall sign or a door on a
         // replaced mesh. A boundary has no uniquely identified entrance.
         if(site.overview||replaced.Contains(p.record)||

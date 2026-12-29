@@ -103,6 +103,7 @@ public sealed partial class Chennai {
         for(int i=0;i<pinID;i++){
             var p=spots[i];
             // Retain legacy route IDs but show the entry with street access in search.
+            if(p.source is "r10230998" or "r10230999" or "w102655671")continue;
             if(p.source is "Q56064045" or "Q3493024" or "Q2844086" or "w393560243" or "w198258763" or "w1542982524")continue;
             string terms=p.group switch {
                 "Office" or "Commercial complex"=>" company companies business offices",
@@ -135,6 +136,10 @@ public sealed partial class Chennai {
             (string.IsNullOrEmpty(spots[i].mall)?found:tenantResults).Add(i);
         }
         found.AddRange(tenantResults);
+        int sec=found.FindIndex(i=>spots[i].source=="w740106806");
+        if(sec>0&&query.ToLowerInvariant().Replace(" ","").Contains("sairam")){
+            int id=found[sec];found.RemoveAt(sec);found.Insert(0,id);
+        }
     }
     void OpenGuide(){selection=-1;map=true;query="";Search();SetCursor();}
     static void Panel(Rect rect,Color c){

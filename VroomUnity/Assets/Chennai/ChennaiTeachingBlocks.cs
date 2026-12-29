@@ -27,6 +27,7 @@ public sealed partial class Chennai {
             "w23954873"=>(0xfffdf2,0x98a797,0x20594e),
             "w23929908"=>(0xf4c496,0xffe1b9,0x20537c),
             "r14030682" or "w28120384"=>(0xfffcf3,0x745343,0x2c3843),
+            "w102655671" or "w740106806" or "w740619001"=>(buff,honey,slate),
             _ when brick=>(0xb7513a,0xf0d8a8,0x243b42),
             _ when cloister=>(0xeac793,0x93422d,0x243b42),
             _ when concrete=>(0xd5d1c4,0x767b77,0x243b42),
