@@ -18,7 +18,9 @@ public sealed partial class Chennai {
         var f=Forward(yaw);var r=Forward(yaw+90);
         var landmark=spots[0].Road;
         for(int j=0;j<14;j++){Transit(.016f);CameraPose();yield return null;}
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
         var screen=InputSystem.AddDevice<Touchscreen>();
+        InputSystem.EnableDevice(screen);
         void SendPad(int finger,int index,UnityEngine.InputSystem.TouchPhase phase){
             float scale=Min(Screen.width/1280f,Screen.height/720f);
             var p=Pad(index,Screen.width/scale,Screen.height/scale).center*scale;

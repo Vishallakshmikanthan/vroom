@@ -135,6 +135,7 @@ public sealed partial class Chennai : MonoBehaviour {
         motor=gameObject.AddComponent<AudioSource>();motor.clip=Resources.Load<AudioClip>("motor");
         motor.loop=true;motor.volume=.12f;motor.Play();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
+        int living=Array.IndexOf(args,"-livingTest");
         bool legacyReview=Array.Exists(args,arg=>arg is "-chennaiTest" or "-chennaiRoadTest" or "-chennaiTrace"
             or "-chennaiStudy" or "-chennaiWeather" or "-chennaiLighting" or "-chennaiMarina" or "-chennaiLandmarks"
             or "-chennaiDistricts" or "-chennaiPlaces" or "-chennaiArchitecture" or "-chennaiStreets");
@@ -142,6 +143,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(!legacyReview)RegisterLane();
         SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();
         if(legacyReview){Arrive(0);tour=true;SetCursor();}
+        else if(living>=0 && living+1<args.Length)StartCoroutine(Survey(args[living+1]));
         else BeginStory(Path.Combine(Application.persistentDataPath,"ChennaiLiving.json"));
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
         int exercise=Array.IndexOf(args,"-chennaiRoadTest");
