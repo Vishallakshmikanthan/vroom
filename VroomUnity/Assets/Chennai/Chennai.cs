@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using LivingCity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
@@ -133,8 +134,15 @@ public sealed partial class Chennai : MonoBehaviour {
         foreach(var t in car.GetComponentsInChildren<Transform>())t.gameObject.layer=2;
         motor=gameObject.AddComponent<AudioSource>();motor.clip=Resources.Load<AudioClip>("motor");
         motor.loop=true;motor.volume=.12f;motor.Play();
-        SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
+        bool legacyReview=Array.Exists(args,arg=>arg is "-chennaiTest" or "-chennaiRoadTest" or "-chennaiTrace"
+            or "-chennaiStudy" or "-chennaiWeather" or "-chennaiLighting" or "-chennaiMarina" or "-chennaiLandmarks"
+            or "-chennaiDistricts" or "-chennaiPlaces" or "-chennaiArchitecture" or "-chennaiStreets");
+        exteriorNear=cam.nearClipPlane;
+        if(!legacyReview)RegisterLane();
+        SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();
+        if(legacyReview){Arrive(0);tour=true;SetCursor();}
+        else BeginStory(Path.Combine(Application.persistentDataPath,"ChennaiLiving.json"));
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
         int exercise=Array.IndexOf(args,"-chennaiRoadTest");
         if(exercise>=0&&exercise+1<args.Length)StartCoroutine(RoadTest(args[exercise+1]));
@@ -209,6 +217,7 @@ public sealed partial class Chennai : MonoBehaviour {
     readonly Vector4[] contacts=new Vector4[13];
     static Vector3 Forward(float angle)=>Quaternion.Euler(0,angle,0)*N;
     void Arrive(int i,bool direct=false){
+        InterruptTrial();
         ResetDynamics();noticeUntil=0;nearestBus=null;avatar.downTime=0;carSlide=Vector3.zero;crashYaw=0;selection=-1;EndFare(false);
         routing=false;hint="";tour=false;target=i;var s=spots[i];player=s.Road;velocity=orbit=steer=0;pitch=10;
         yaw=s.angle;mode=Mode.Drive;map=false;helpTime=8;
@@ -270,8 +279,9 @@ public sealed partial class Chennai : MonoBehaviour {
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         ReadPads(mouse);
-        SoundHorn(!hidden&&Down(Horn)||kb?.bKey.isPressed==true,Time.unscaledDeltaTime);
+        SoundHorn(sheet==Sheet.None&&(!hidden&&Down(Horn)||kb?.bKey.isPressed==true),Time.unscaledDeltaTime);
         if(kb==null&&Touchscreen.current==null)return;
+        if(story!=null&&!map&&StoryInput(kb,Time.deltaTime))return;
         AdvanceWeather(Time.deltaTime);
         AdvanceLighting(Time.deltaTime);
         if(room){if(kb!=null)InteriorInput(kb,mouse);return;}
@@ -319,6 +329,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         if(!stranded && waterDepth<.48f)VehicleInput(kb,Min(.066f,Time.deltaTime));
         if((kb?.cKey.wasPressedThisFrame==true) && !stranded && waterDepth<.48f){
+            InterruptTrial();
             if(mode==Mode.Fly)ReturnCar();
             else{player=cam.transform.position;mode=Mode.Fly;pitch=8;velocity=0;SetCursor();}
         }
@@ -339,7 +350,7 @@ public sealed partial class Chennai : MonoBehaviour {
             braking=(kb?.spaceKey.isPressed==true)||Down(Stop)||f*velocity<0;
             if(mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
             steer=MoveTowards(steer,side,dt*4.6f);
-            velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:10),-12,54);
+            velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:story?.Has(Benefit.Fuel)==true?11:10),-12,54);
             WetDrive(dt);
             velocity=MoveTowards(velocity,0,dt*((kb?.spaceKey.isPressed==true)||Down(Stop)?26:(f==0?2:.45f)+velocity*velocity*.0025f));
             DriveGrip(dt,prior);
@@ -350,7 +361,7 @@ public sealed partial class Chennai : MonoBehaviour {
             yaw+=mouseDelta.x;pitch=Clamp(pitch-mouseDelta.y,-84,84);
             float height=mode==Mode.Fly?((kb?.eKey.isPressed==true)?1:0)-((kb?.qKey.isPressed==true)?1:0):0;
             var dir=Quaternion.Euler(0,yaw,0)*V(side,f,height);
-            float pace=mode==Mode.Fly?((kb?.leftShiftKey.isPressed==true)?100:14):((kb?.leftShiftKey.isPressed==true)?6:2.45f);
+            float pace=mode==Mode.Fly?((kb?.leftShiftKey.isPressed==true)?100:14):((kb?.leftShiftKey.isPressed==true)?RunSpeed:2.45f);
             var before=player;
             Move(Vector3.ClampMagnitude(dir,1)*dt*pace);
             if(mode==Mode.Walk){
@@ -360,8 +371,12 @@ public sealed partial class Chennai : MonoBehaviour {
             if(mode==Mode.Fly)player.y=Clamp(player.y,1.6f,340);
         }
         Stream(player,false);Transit(dt);Progress();CameraPose();
+        UpdateFriend(dt);
     }
     void CameraPose(){
+        if(mode!=Mode.Drive||!driveFirst)RestoreBody();
+        cam.nearClipPlane=(mode==Mode.Walk&&walkFirst)||(mode==Mode.Drive&&driveFirst)?.075f:exteriorNear;
+        if(story!=null&&(tour||mode==Mode.Fly))friend.root.gameObject.SetActive(false);
         // Preserve sharp contact shadows while driving. Above the roofs the
         // nearest ground can be further away than the default shadow range.
         if(activePipeline){
@@ -383,11 +398,14 @@ public sealed partial class Chennai : MonoBehaviour {
                 wheel.localPosition=p;
                 wheel.localRotation=Quaternion.Euler(-springPitch,p.z>0?steer*26:0,-springRoll)*Quaternion.Euler(roll,0,0);
             }
-            Vector3 pivot=player+U*1.36f;
-            Vector3 dir=-Forward(yaw+orbit)*7.1f+U*1.6f;
-            if(Physics.SphereCast(pivot,.25f,dir.normalized,out var hit,dir.magnitude))dir=dir.normalized*Max(.4f,hit.distance-.14f);
-            cam.transform.position=pivot+dir;
-            cam.transform.rotation=Quaternion.Euler(9,yaw+orbit,0);
+            if(driveFirst)DriverView();
+            else{
+                Vector3 pivot=player+U*1.36f;
+                Vector3 dir=-Forward(yaw+orbit)*7.1f+U*1.6f;
+                if(Physics.SphereCast(pivot,.25f,dir.normalized,out var hit,dir.magnitude))dir=dir.normalized*Max(.4f,hit.distance-.14f);
+                cam.transform.position=pivot+dir;
+                cam.transform.rotation=Quaternion.Euler(9,yaw+orbit,0);
+            }
         }else if(mode==Mode.Walk)WalkingView();
         else cam.transform.SetPositionAndRotation(player,Quaternion.Euler(pitch,yaw,0));
         VehicleLights();LightStreets();
