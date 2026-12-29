@@ -100,6 +100,10 @@ public sealed partial class Chennai {
         // The library is built around several courts. Retain its mapped wings.
         Add("MadrasUniversity",ChepaukTower,0,V(9056,7459),-79.3f,23,35,-4,12,63,20,
             "madras university clock tower library chepauk","w23895842","n4318026597");
+        Add("StellaMaris",StellaMaris,892429,V(5825.4f,5199.8f),-130.5f,69,30,-6,10,53,6.9f,
+            "stella maris cathedral road main block","w23813849");
+        Add("Doveton",DovetonHouse,1156727,V(5339.36f,7749.4f),2,54,30,5,8,50,6.4f,
+            "wcc women's christian college doveton house nungambakkam","Q8030853","w28152150","n4421948894");
         var sec=Add("Sairam",SairamEngineering,49202979,V(-15460,-4400),11.2f,172,16,-5,6.5f,44,6.7f,
             "sri sai ram sec sairam engineering college west tambaram sai leo nagar","w740106806","r10230998","r10230999","w102655671");
         replaced.Add(49202588);
@@ -107,6 +111,13 @@ public sealed partial class Chennai {
         sec.focus=sec.frame.P(-3.5f,6.7f,-5);
         sec.gate=new CollegeSite{frame=sec.frame,name="Sairam-aerial",focus=sec.frame.P(0,3,15),
             eye=sec.frame.P(49,99,-91),overview=true};
+        Add("SairamInstitute",SairamInstitute,21930562,V(-15980.4f,-4348.1f),-95.53f,168,104,16,16,116,7,
+            "sit sai ram institute of technology west tambaram poonthandalam","w740146569");
+        var polytechnic=Add("SairamPolytechnic",SairamPolytechnic,34638445,V(-15195.5f,-4176.8f),96.6f,102,126,3,26,102,5,
+            "sai ram polytechnic west tambaram poonthandalam","w740619001");
+        polytechnic.focus=polytechnic.frame.P(0,3,46);
+        Add("SairamSiddha",SairamSiddha,33430025,V(-15306,-4614.6f),-90.8f,103,64,6,10,70,5,
+            "sai ram siddha medical research centre west tambaram poonthandalam","w740106807");
         foreach(var v in data.views){
             if(!string.IsNullOrEmpty(v.name))additionalColleges.Add(new Place{
                 source=v.source,name=v.name,group="College",model="",x=v.x,z=v.z});
