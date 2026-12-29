@@ -154,6 +154,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(areas>=0 && areas+1<args.Length)StartCoroutine(LandmarkReview(args[areas+1],true));
         int shops=Array.IndexOf(args,"-chennaiPlaces");
         if(shops>=0 && shops+1<args.Length)StartCoroutine(LandmarkReview(args[shops+1],places:true));
+        int architecture=Array.IndexOf(args,"-chennaiArchitecture");
+        if(architecture>=0&&architecture+1<args.Length)StartCoroutine(LandmarkReview(args[architecture+1],architecture:true));
         int streets=Array.IndexOf(args,"-chennaiStreets");
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
@@ -409,7 +411,7 @@ public sealed partial class Chennai : MonoBehaviour {
         Shader.SetGlobalVectorArray("_Contact",contacts);
     }
     // Render the same tour camera even when the player has no visible window.
-    IEnumerator LandmarkReview(string path,bool neighbourhoods=false,bool lighting=false,bool streets=false,bool weather=false,bool places=false,bool study=false,bool marina=false){
+    IEnumerator LandmarkReview(string path,bool neighbourhoods=false,bool lighting=false,bool streets=false,bool weather=false,bool places=false,bool study=false,bool marina=false,bool architecture=false){
         review=true;tour=false;hidden=true;SetCursor();Directory.CreateDirectory(path);
         var targetTexture=new RenderTexture(1280,720,24);
         var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
@@ -423,7 +425,9 @@ public sealed partial class Chennai : MonoBehaviour {
             File.WriteAllBytes(Path.Combine(path,name+".png"),image.EncodeToPNG());
             Debug.Log("CHENNAI view "+name);
         }
-        if(marina){
+        if(architecture){
+            yield return ReviewArchitecture(Capture);
+        }else if(marina){
             yield return ReviewMarina(Capture);
         }else if(study){
             yield return ReviewCity(path,Capture);
@@ -460,7 +464,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         cam.targetTexture=null;
         Destroy(image);Destroy(targetTexture);
-        Debug.Log(marina?"CHENNAI MARINA COMPLETE":study?"CHENNAI STUDY COMPLETE":weather?"CHENNAI WEATHER COMPLETE":lighting?"CHENNAI LIGHTING COMPLETE":places?"CHENNAI PLACES COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
+        Debug.Log(architecture?"CHENNAI ARCHITECTURE COMPLETE":marina?"CHENNAI MARINA COMPLETE":study?"CHENNAI STUDY COMPLETE":weather?"CHENNAI WEATHER COMPLETE":lighting?"CHENNAI LIGHTING COMPLETE":places?"CHENNAI PLACES COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
     IEnumerator Tour(string path){
         void Verify(bool ok,[System.Runtime.CompilerServices.CallerLineNumber]int line=0){if(!ok)Debug.LogError("CHENNAI check failed at "+line);}
