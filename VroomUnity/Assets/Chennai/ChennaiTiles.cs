@@ -532,7 +532,11 @@ public sealed partial class Chennai {
             if(kind<5){
                 int sample=Array.BinarySearch(heightRecords,record);
                 if(sample>=0)h=roofHeights[sample]*.1f;
-                exterior=f.ReadUInt16();Structure(kind,h,exterior,record);size--;
+                exterior=f.ReadUInt16();size--;
+                if(retailSites.TryGetValue(record,out var site)){
+                    h=site.height;
+                    RetailBuilding(site,exterior);
+                }else Structure(kind,h,exterior,record);
             }
             // Only courtyard roofs have inner boundary edges.
             var inner=exterior<n ? new HashSet<(int,int)>() : null;

@@ -53,7 +53,8 @@ public sealed partial class Chennai {
                 if(!tenants.Exists(t=>t.name==p.name))tenants.Add(p);
             }
             if(p.span<=0)continue;
-            if(p.record==0||!string.IsNullOrEmpty(p.style)||!string.IsNullOrEmpty(p.logo)||p.group is "Mall" or "Industry"){
+            bool showroom=RegisterRetail(p);
+            if(showroom||p.record==0||!string.IsNullOrEmpty(p.style)||!string.IsNullOrEmpty(p.logo)||p.group is "Mall" or "Industry"){
                 var cell=Cell(V(p.fx,p.fz));
                 int radius=p.group=="Mall"?2:1;
                 for(int i=-radius;i<=radius;i++)for(int j=-radius;j<=radius;j++){

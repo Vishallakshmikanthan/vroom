@@ -109,13 +109,12 @@ public sealed partial class Chennai {
     }
 
     void MallEntrance(Place p,Vector3 mid,Vector3 d,Vector3 n,float half,float height,int seed){
-        bool vr=p.source=="w634144271",ea=p.source=="w154030370";
-        bool phoenix=p.source=="r15321422",spencer=p.source=="w1128509238";
-        int colour=vr?0x9a613b:ea?0xeee7df:phoenix?0x9d1d29:spencer?0xb8ac98:palette[seed%palette.Length];
-        int back=spencer?0x27272a:phoenix?0xa5222c:vr||ea?0xffffff:paintwork[seed%paintwork.Length];
-        int ink=spencer?0xff5243:phoenix?0xffde9a:ea||vr?0x28252b:0xfff5de;
+        // Generic fallback for malls without a documented building profile.
+        int colour=palette[seed%palette.Length];
+        int back=paintwork[seed%paintwork.Length];
+        const int ink=0xfff5de;
         float roof=Min(28,height),lintel=Min(4.2f,roof*.42f);
-        int count=2*Clamp(RoundToInt(half/(ea?2.3f:spencer?3.5f:2.9f)),2,9);
+        int count=2*Clamp(RoundToInt(half/2.9f),2,9);
         float unit=half*2/count;
         var wing=d*half;
         var canopy=mid+U*lintel;
@@ -139,48 +138,17 @@ public sealed partial class Chennai {
                 Box(bay+n*.82f+U*.31f,d*.038f,n*.023f,lintel-.56f,warm);
             }
             var upper=bay+U*lintel;
-            if(vr){
-                // Recessed colour panels either side of the stepped gateway.
-                int[] colours={0x9d4531,0x168779,0xe1973e,0x4a618a,0x9e6138,0xe4c471};
-                float course=(roof-lintel)/8;
-                for(int k=0;k<8;k++){
-                    var cell=upper+n*.16f+U*(k*course);
-                    Box(cell,d*(unit*.465f),n*.085f,course*.92f,C(colours[(i*5+k*3+i*k)%6]));
-                    Box(cell+n*.105f+U*(course*.31f),d*(unit*.16f),n*.04f,course*.32f,C(0xd4b78a));
-                }
-            }else if(spencer){
-                int floors=Max(2,RoundToInt((roof-lintel)/3.24f));
-                float course=(roof-lintel)/floors;
-                for(int k=0;k<floors;k++){
-                    var row=upper+U*(k*course);
-                    Box(row+n*.16f,d*(unit*.47f),n*.08f,course*.65f,C(0x37545d,6));
-                    Box(row+n*.3f+U*(course*.67f),d*(unit*.5f),n*.19f,course*.26f,trim);
-                }
-            }else{
-                bool panes=phoenix?Abs(i+.5f-count*.5f)<2:ea?i%6<3:((seed+i)%4!=0);
-                if(panes)Box(upper+n*.16f,d*(unit*.48f),n*.06f,roof-lintel,pane);
-                else for(int k=0;k<6;k++)
-                    Box(upper+n*.15f+U*(k*(roof-lintel)/6),d*(unit*.49f),n*.045f,.075f,metal);
-                if(ea||!phoenix&&seed%2==0)
-                    Box(upper-d*(unit*.5f)+n*.33f,d*(ea?.13f:.071f),n*.31f,roof-lintel,trim);
-            }
+            if((seed+i)%4!=0)Box(upper+n*.16f,d*(unit*.48f),n*.06f,roof-lintel,pane);
+            else for(int k=0;k<6;k++)
+                Box(upper+n*.15f+U*(k*(roof-lintel)/6),d*(unit*.49f),n*.045f,.075f,metal);
+            if(seed%2==0)
+                Box(upper-d*(unit*.5f)+n*.33f,d*.071f,n*.31f,roof-lintel,trim);
         }
         Box(canopy-U*.24f,wing,n*1.04f,.24f,metal);
         Box(canopy-U*.14f+n*1.05f,wing,n*.06f,.08f,warm);
         Box(mid+U*roof,wing,n*.49f,.21f,trim);
-        if(vr){
-            float course=(roof-lintel)/8;
-            for(int k=0;k<8;k++){
-                var row=canopy+U*(k*course);
-                var span=wing*(.55f-k*.044f);
-                Box(row+n*.33f,span,n*.19f,course,C(0xc9965a));
-                Box(row+n*.45f,span*1.04f,n*.2f,.18f,C(0xf0d89b));
-                for(int j=-2;j<=2;j++)
-                    Box(row+span*(j*.39f)+n*.54f+U*(course*.28f),span*.105f,n*.1f,course*.51f,C(0x765034));
-            }
-        }
-        float signH=Min(roof-lintel-.15f,ea?3.55f:vr?2.74f:2.3f);
-        float signHalf=half*(ea?.32f:vr?.46f:phoenix?.64f:.57f);
+        float signH=Min(roof-lintel-.15f,2.3f);
+        float signHalf=half*.57f;
         var sign=canopy+n*.81f;
         Box(sign,d*signHalf,n*.15f,signH,C(back));
         Fascia(sign+n*.18f+U*(signH*.5f),n,signHalf*1.97f,signH*.96f,

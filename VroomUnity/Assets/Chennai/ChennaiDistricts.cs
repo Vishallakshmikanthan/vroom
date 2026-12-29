@@ -35,6 +35,7 @@ public sealed partial class Chennai {
             int count=f.ReadByte(),indices=f.ReadByte();
             poly.Clear();
             for(int i=0;i<count;i++)poly.Add(V(f.ReadSingle(),f.ReadSingle()));
+            if(retailSites.TryGetValue(record,out var site))height=site.height;
             var top=U*height;
             int colour=palette[Pick(palette.Length)];
             var face=C(colour,21);
@@ -46,6 +47,7 @@ public sealed partial class Chennai {
                 int a=f.ReadByte(),b=f.ReadByte(),c=f.ReadByte();
                 Tri(offset+a,offset+c,offset+b);
             }
+            if(site!=null){RetailBuilding(site,count);continue;}
             float longest=0;
             int front=0;
             for(int j=0;j<count;j++){
