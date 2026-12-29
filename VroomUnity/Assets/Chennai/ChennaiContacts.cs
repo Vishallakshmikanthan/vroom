@@ -229,6 +229,11 @@ public sealed partial class Chennai {
         if(passenger<0)return;
         if(delivered){
             earned+=price;Notify("Trip complete   /   Rs "+price+"     Total Rs "+earned);
+            if(story!=null){
+                int paid=story.Fare(price);
+                Notify("Trip complete   /   + Rs "+paid+"    Balance Rs "+story.cash);
+                SaveStory();
+            }
             routing=false;
         }
         var st=people[passenger];st.pos=player+Forward(yaw+90)*2.6f;st.a=st.pos;st.b=st.a+Forward(yaw)*14;

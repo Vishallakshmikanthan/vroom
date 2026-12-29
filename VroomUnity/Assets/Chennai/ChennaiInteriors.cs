@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LivingCity;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
@@ -19,6 +20,11 @@ public sealed partial class Chennai {
     List<Entry> localDoors;
     static readonly string[] trades={"Filter coffee","Tea stall","Fruit market","Pharmacy","Silks","Bakery"};
     bool PlaceEntry(int id,out Entry entry){
+        if(story!=null&&id>=laneStart&&id<Id(LaneSite.Marina)){
+            var site=(LaneSite)(id-laneStart);
+            entry=LaneDoor(site);
+            return site!=LaneSite.Neighbour&&(site!=LaneSite.Stand||story.HasKeys);
+        }
         var p=spots[id];entry=default;
         var entrance=Entrance(p);
         if(entrance.record!=0){
@@ -45,12 +51,14 @@ public sealed partial class Chennai {
         entry=new Entry(p.Pin,p.name,use,id);return true;
     }
     bool NearbyEntrance(out Entry entry){
+        if(NearSite() is LaneSite site){entry=LaneDoor(site);return true;}
         entry=default;
         float best=4.8f;
         var key=Key(player);
         foreach(var pair in doorways){
             if((key-pair.Key).sqrMagnitude>2)continue;
             foreach(var e in pair.Value){
+                if(story!=null && IsLaneDoor(e.at))continue;
                 float d=(e.at-player).magnitude;
                 if(d>=best||Physics.Linecast(player+U,e.at+U))continue;
                 best=d;entry=e;
@@ -94,6 +102,8 @@ public sealed partial class Chennai {
         furniture.Add(new Rect(x-.41f,z-.41f,.82f,.82f));
     }
     void OpenInterior(Entry e){
+        pace=0;
+        if(story!=null)friend.root.gameObject.SetActive(false);
         visiting=e;look=tilt=0;
         List<Place> tenants=null;
         if(e.place?.group=="Mall")mallShops.TryGetValue(e.place.source,out tenants);
@@ -191,7 +201,10 @@ public sealed partial class Chennai {
         for(float x=left+.12f;x<w-3;x+=1)Block(x,3.06f,3.06f,.055f,.055f,1.03f,metal);
         Block((left+w-3)/2,3.06f,4.04f,w-3-left,.09f,.09f,metal);
         for(float x=left+1.6f;x<w-1;x+=3)Bench(x,l-1,3.06f);
-        if(!cinema)BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
+        bool rented=story!=null&&e.place==Lane(LaneSite.Flat);
+        if(rented&&story.atTea){story.atTea=false;SaveStory();}
+        bool laneShop=story!=null&&(e.place==Lane(LaneSite.Tea)||e.place==Lane(LaneSite.Grocery));
+        if(!cinema&&!rented&&!laneShop)BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
         if(rail||metro){
             // Ribbed platform piers, ticket windows and illuminated route band.
             for(int j=-1;j<=1;j++){
@@ -287,7 +300,9 @@ public sealed partial class Chennai {
             Block(-1.75f,-.67f,0,2.86f,.8f,1.04f,oak,true);
             Block(-1.75f,-.67f,1.04f,2.94f,.88f,.08f,tile);
             if(small){
-                BoardAt(-.54f,.34f,2.69f,3.3f,e.title);
+                if(laneShop)BoardAt(-1.54f,-.62f,2.98f,3.07f,e.title);
+                else BoardAt(-.54f,.34f,2.69f,3.3f,e.title);
+                if(story!=null&&e.place==Lane(LaneSite.Tea))BreakfastCounter();
                 furniture.Add(new Rect(-3.58f,-.57f,4.12f,1.29f));
             }
             else for(int j=0;j<3;j++){
@@ -312,7 +327,34 @@ public sealed partial class Chennai {
             BoardAt(0,2.86f,2.18f,7,"Food court     /     Level 1   >");
         }else if(e.use==Space.Home){
             Bench(-2,-2,0);Block(-2,-3.3f,0,1.45f,.64f,.44f,oak,true);
-            Shelves(-2,2.31f,13);
+            if(rented){
+                // A woven floor mat, cushions, a tumbler and Arjun's work table.
+                var turmeric=C(0xffb937);var red=C(0xb14334);var cotton=C(0xffe9b4);
+                Block(-1.55f,-3.05f,.006f,4.32f,2.75f,.012f,red);
+                for(int s=-1;s<=1;s+=2){
+                    for(int i=0;i<4;i++)
+                        Block(-1.55f,-3.05f+s*(1.31f-i*.072f),.018f,4.31f,.035f,.006f,i%2==0?cotton:turmeric);
+                    Block(-2+s*.76f,-2,.51f,.46f,.23f,.38f,s<0?turmeric:red);
+                }
+                Block(-1.62f,-3.3f,.44f,.13f,.13f,.19f,metal);
+                Block(-2.22f,-3.32f,.44f,.39f,.25f,.034f,cotton);
+                Block(-2.16f,-3.32f,.475f,.06f,.15f,.01f,iron);
+                Shelves(-3.5f,2.31f,7);
+                Block(-.7f,2.25f,.76f,2.6f,.8f,.09f,oak,true);
+                for(int s=-1;s<=1;s+=2)Block(-.7f+1.12f*s,2.25f,0,.11f,.7f,.76f,oak);
+                Block(-.7f,2.26f,.85f,.82f,.56f,.04f,iron);
+                Block(-.7f,2.51f,.89f,.82f,.042f,.49f,iron);
+                Block(-.7f,2.48f,.93f,.74f,.023f,.41f,C(0x477e9e,4));
+                // Framed view of the striped Marina lighthouse above the desk.
+                Block(-.35f,2.94f,1.56f,2.36f,.08f,1.23f,oak);
+                Block(-.35f,2.89f,1.62f,2.24f,.03f,1.11f,C(0xff9d53));
+                Block(-.35f,2.87f,1.62f,2.24f,.03f,.35f,C(0x387e8c));
+                for(int i=0;i<6;i++)Block(.1f,2.83f,1.87f+i*.11f,.24f-.013f*i,.04f,.11f,i%2==0?red:cotton);
+                Block(.1f,2.83f,2.53f,.31f,.06f,.05f,iron);
+                Block(.1f,2.83f,2.58f,.14f,.04f,.09f,light);
+                Block(-1,4.8f,3.7f,2.78f,1.51f,.07f,red);
+                Block(-2,4.8f,3.77f,.43f,1.2f,.14f,cotton);
+            }else Shelves(-2,2.31f,13);
             Block(-4.6f,-2,1.15f,.15f,2.23f,1.33f,pane);
             Block(-1,4.8f,3.06f,2.7f,1.47f,.45f,oak,true);
             Block(-1,4.8f,3.51f,2.73f,1.5f,.19f,tile);
@@ -335,7 +377,12 @@ public sealed partial class Chennai {
         room=EndBatch(e.title);
         var root=room.transform;
         root.position=U*InteriorY;
-        if(rail||metro){
+        if(story!=null&&e.place==Lane(LaneSite.Tea)&&story.invitation==Invitation.Finished){
+            var teaSpot=V(1.2f,-2.6f,InteriorY);
+            visitors.Add((friend,teaSpot,180));
+            friend.Pose(teaSpot,180,0,0);
+            furniture.Add(new Rect(.79f,-3.01f,.82f,.82f));
+        }else if(rail||metro){
             Visitor(root,-5.18f,-7,-78);Visitor(root,3.2f,-7.54f,9);
             Visitor(root,3.12f,1.56f,-4);Visitor(root,-2.9f,1.38f,11);
             Visitor(root,1.46f,4.7f,171,3.06f);
@@ -372,11 +419,11 @@ public sealed partial class Chennai {
         Cursor.lockState=review?CursorLockMode.None:CursorLockMode.Locked;
         IndoorView();
     }
-    void IndoorView()=>cam.transform.SetPositionAndRotation(feet+U*(InteriorY+1.61f),Quaternion.Euler(tilt,look,0));
+    void IndoorView()=>RoomView();
     void CloseInterior(){
         visitors.Clear();
         Destroy(room.GetComponent<MeshFilter>().sharedMesh);room.SetActive(false);Destroy(room);room=null;
-        cam.nearClipPlane=nearClip;SetCursor();CameraPose();
+        pace=0;cam.nearClipPlane=nearClip;SetCursor();CameraPose();UpdateFriend(0);
     }
     void IndoorStep(Vector3 offset){
         var next=feet+offset;
@@ -396,7 +443,9 @@ public sealed partial class Chennai {
         var dir=Forward(look)*((kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0))+
                 Forward(look+90)*((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0));
         var step=dir.normalized*Min(.06f,Time.deltaTime)*(kb.leftShiftKey.isPressed?5:2.9f);
+        var old=feet;
         for(int i=0;i<3;i++){IndoorStep(E*step.x/3);IndoorStep(N*step.z/3);}
+        pace=(feet-old).magnitude/Max(.001f,Time.deltaTime);
         IndoorView();
     }
 }

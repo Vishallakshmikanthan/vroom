@@ -121,8 +121,9 @@ public sealed partial class Chennai {
     void Search(){
         found.Clear();scroll=Vector2.zero;
         if(string.IsNullOrWhiteSpace(query)){
+            if(story!=null)for(int i=laneStart;i<pinID;i++)found.Add(i);
             found.AddRange(tourStops);
-            for(int i=0;i<pinID;i++)if(searchText[i]!=null&&string.IsNullOrEmpty(spots[i].model))found.Add(i);
+            for(int i=0;i<(story==null?pinID:laneStart);i++)if(searchText[i]!=null&&string.IsNullOrEmpty(spots[i].model))found.Add(i);
             return;
         }
         var words=NormalizeQuery(query).Split(' ',System.StringSplitOptions.RemoveEmptyEntries);
@@ -172,6 +173,10 @@ public sealed partial class Chennai {
         }
         GUI.DrawTextureWithTexCoords(area,atlas,new Rect(start,range));
         int count=overview&&zoom>5?firstDestination:Min(21,firstDestination);
+        if(story!=null&&overview)for(int i=laneStart;i<pinID;i++){
+            var v=Pixel(spots[i].Pin);
+            if(area.Contains(v))Panel(new Rect(v.x-3,v.y-3,6,6),mint);
+        }
         for(int i=0;i<count;i++){
             var v=Pixel(spots[i].Pin);if(!area.Contains(v))continue;
             Panel(new Rect(v.x-3,v.y-3,6,6),i==target?Color.yellow:paper);
@@ -298,14 +303,16 @@ public sealed partial class Chennai {
     }
     Matrix4x4 baseMatrix;
     void OnGUI(){
-        if(spots==null||hidden&&!map)return;
+        if(spots==null||hidden&&!map&&sheet==Sheet.None)return;
         float scale=Min(Screen.width/1280f,Screen.height/720f);
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);
         float w=Screen.width/scale,h=Screen.height/scale;
+        if(!map&&sheet!=Sheet.None){StoryHUD(w,h);return;}
         if(room){
             Panel(new Rect(26,25,558,78),dark);
             Text(43,34,530,20,visiting.title,mint,true);
             Text(43,66,530,15,"WASD    Walk       /       Mouse    Look       /       E or Esc    Return outside",paper);
+            StoryHUD(w,h);
             return;
         }
         if(!map){
@@ -328,6 +335,7 @@ public sealed partial class Chennai {
             string keys=tour?"Left / Right   Change stop     T   Stop tour     F   Drive     M   Search":mode==Mode.Fly?"WASD   Move     Q / E   Height     Shift   Fast     F   Return to car":mode==Mode.Drive?"WASD   Drive     Space   Brake     F   Walk     C   Fly":"WASD   Walk     Shift   Run     F   Enter nearby car     C   Fly";
             if(helpTime>0){Panel(new Rect(w-640,h-98,616,36),dark);Text(w-625,h-95,595,17,keys,paper);}
             LightingHUD(w,h);
+            StoryHUD(w,h);
             return;
         }
         if(selection>=0){DestinationCard(w,h);return;}

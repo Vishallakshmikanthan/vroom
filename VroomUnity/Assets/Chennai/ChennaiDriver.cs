@@ -105,6 +105,11 @@ public sealed partial class Chennai {
         }
     }
     void WalkingView(){
+        if(walkFirst){
+            avatar.root.gameObject.SetActive(false);
+            cam.transform.SetPositionAndRotation(player+U*1.61f,Quaternion.Euler(pitch,yaw,0));
+            return;
+        }
         avatar.Pose(player-U*.015f,walkYaw,pace,Time.deltaTime);
         var pivot=player+U*1.43f;
         var orbitRotation=Quaternion.Euler(Clamp(pitch,-21,57),yaw,0);
@@ -117,6 +122,7 @@ public sealed partial class Chennai {
     void DriverHUD(float w,float h){
         string message=hint.Length>0 && mode==Mode.Walk?hint:Time.time<noticeUntil?notice:"";
         if(mode==Mode.Walk && NearbyEntrance(out var entry))message="E   /   Enter "+entry.title;
+        if(story!=null && mode==Mode.Walk && FocusPrompt() is string prompt)message=prompt;
         if(message.Length==0)return;
         var rect=new Rect(w*.5f-187,h-141,374,42);
         Panel(rect,dark);Text(rect.x+14,rect.y+6,348,18,message,paper);
