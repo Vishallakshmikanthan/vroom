@@ -111,6 +111,13 @@ public sealed partial class Chennai {
         sec.focus=sec.frame.P(-3.5f,6.7f,-5);
         sec.gate=new CollegeSite{frame=sec.frame,name="Sairam-aerial",focus=sec.frame.P(0,3,15),
             eye=sec.frame.P(49,99,-91),overview=true};
+        // Join the public street to the campus service loop at the two
+        // vertices used by navigation.py.
+        var start=V(-15833.64f,-4449.79f);var end=V(-15831.23f,-4433.21f);
+        Add("SairamDrive",drive=>{
+            drive.Box(0,-.06f,0,5.4f,.069f,18.8f,0x605c56);
+            for(int s=-1;s<=1;s+=2)drive.Box(2.73f*s,0,0,.19f,.13f,14,ivory);
+        },0,(start+end)/2,Atan2(end.x-start.x,end.z-start.z)*Rad2Deg,6,18,0,1,0,1,"");
         Add("SairamInstitute",SairamInstitute,21930562,V(-15980.4f,-4348.1f),-95.53f,168,104,16,16,116,7,
             "sit sai ram institute of technology west tambaram poonthandalam","w740146569");
         var polytechnic=Add("SairamPolytechnic",SairamPolytechnic,34638445,V(-15195.5f,-4176.8f),96.6f,102,126,3,26,102,5,
