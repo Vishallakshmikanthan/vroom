@@ -1,5 +1,7 @@
 # Vroom · Chennai
 
+The [Round 1 guide](Chennai-round-1.md) covers Arjun's opening call, free travel home, jobs, camera controls and checkpoints. The Round 1 Windows player is **VroomUnity/Builds/ChennaiLiving/Chennai.exe**. Keep its companion folders alongside it.
+
 [Explore the street and interior guide](Chennai-streets.md) for the new station, airport, shop and water views.
 
 [Browse the city gallery](Chennai-gallery.md) · [Open the Blender scene](../art/Chennai.blend) · [Explore the city assets](../VroomUnity/Assets/StreamingAssets/Chennai/)
