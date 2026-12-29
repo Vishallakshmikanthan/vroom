@@ -85,6 +85,9 @@ public sealed partial class Chennai {
             foreach(string id in ids)collegeViews.Add(id,site);
             return site;
         }
+        var sist=Add("Sathyabama",Sathyabama,49999836,V(2376.9f,-14053.8f),-78.6f,76,30,-10,11,66,10,
+                     "sist sathyabama university omr","w1067160183");
+        sist.gate=Add("SathyabamaGate",SathyabamaGate,0,V(2818,-14059.4f),-84.3f,46,8,-6,5,33,6,"");
         foreach(var v in data.views){
             if(!string.IsNullOrEmpty(v.name))additionalColleges.Add(new Place{
                 source=v.source,name=v.name,group="College",model="",x=v.x,z=v.z});
