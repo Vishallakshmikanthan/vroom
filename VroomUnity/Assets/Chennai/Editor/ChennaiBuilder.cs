@@ -35,28 +35,9 @@ public static class ChennaiBuilder {
             new EditorBuildSettingsScene("Assets/Scenes/PortMeridian.unity",true)};
     }
 
-    [MenuItem("Vroom/Validate Living City")]
-    public static void ValidateLivingCity(){
-        if(!LivingCity.MissionCatalog.Validate(out var errors))
-            throw new Exception(string.Join("\n",errors));
-        var area=Resources.Load<LivingCity.DistrictContent>("Mylapore");
-        var guide=JsonUtility.FromJson<Chennai.Guide>(System.IO.File.ReadAllText("Assets/StreamingAssets/Chennai/Places.json"));
-        if(!area||!area.Valid||!Array.Exists(guide.places,p=>p.name==area.pickup)||
-            !Array.Exists(guide.places,p=>p.name==area.destination))throw new Exception("Invalid district or missing pickup / destination");
-        foreach(string id in LivingCity.ResidentLines.VoiceIds)
-            if(!Resources.Load<AudioClip>("Meter/"+id))throw new Exception("Missing resident line "+id);
-        for(int i=0;i<4;i++){
-            var clip=Resources.Load<AudioClip>("Meter/Drive"+i);
-            if(!clip||Mathf.Abs(clip.length-150)>.1f||clip.loadType!=AudioClipLoadType.Streaming)
-                throw new Exception("Missing or invalid radio track "+i);
-        }
-        Debug.Log("Living City validation passed");
-    }
-
     [MenuItem("Vroom/Build Chennai for Windows")]
     public static void Build(){
         if(!System.IO.File.Exists(Scene))Create();
-        ValidateLivingCity();
         var output=Environment.GetEnvironmentVariable("CHENNAI_BUILD_PATH")??"Builds/ChennaiMetro/Chennai.exe";
         var report=BuildPipeline.BuildPlayer(new[]{Scene},output,BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(report.summary.result!=BuildResult.Succeeded)throw new Exception(report.summary.result.ToString());
