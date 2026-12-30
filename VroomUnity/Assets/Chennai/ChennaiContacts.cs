@@ -85,7 +85,7 @@ public sealed partial class Chennai {
             crashYaw=Clamp(Vector3.Cross(Flat(pos-player),normal).y*closing*1.5f,-108,108);
             Impulse(v,-normal*(impulse/Mass(v)));
             if(v.route==null)v.spin=Clamp(v.spin+Vector3.Cross(Flat(contact-pos),-normal).y*closing*3,-126,126);
-            if(closing>2)Incident("Collision   /   Check the road");
+            if(closing>2){Incident("Collision   /   Check the road");OnLivingCollision(closing);}
         }
         if(next==player && !Physics.Raycast(player+U,normal,depth+.91f))
             player+=normal*Min(.42f,depth+.008f);

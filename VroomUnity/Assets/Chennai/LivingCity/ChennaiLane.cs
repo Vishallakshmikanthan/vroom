@@ -138,7 +138,13 @@ public sealed partial class Chennai {
         }
     }
     bool saveFailed;
+    void OnApplicationQuit(){
+        if(!review)SaveStory();
+    }
     void SaveStory(){
+        // Practice mode replays are strictly isolated and never mutate the main save file.
+        if(practiceMode||string.IsNullOrEmpty(storyFile)||story==null)return;
+        if(!story.LedgerValid()){saveFailed=true;return;}
         try{
             string temp=storyFile+".tmp";
             File.WriteAllText(temp,JsonUtility.ToJson(story,true));
@@ -167,6 +173,7 @@ public sealed partial class Chennai {
         foreach(var part in car.GetComponentsInChildren<Transform>())part.gameObject.layer=2;
     }
     void GoHome(bool resumeTea=false){
+        SuspendActiveMissionWork();
         if(room)CloseInterior();
         UsePersonalCar();
         var site=resumeTea?LaneSite.Tea:LaneSite.Flat;
@@ -177,19 +184,30 @@ public sealed partial class Chennai {
         helpTime=0;SetCursor();CameraPose();
         if(!resumeTea)OpenInterior(LaneDoor(LaneSite.Flat));
         UpdateFriend(0);
+        UpdateNamedResidents(0);
     }
     void UpdateFriend(float dt){
         if(story==null)return;
         bool before=story.invitation==Invitation.Meet;
         bool coming=story.invitation==Invitation.Breakfast;
-        if(room||tour||mode==Mode.Fly||(!before&&!coming)){
+        bool m05Contact=story.StateOf(MissionId.M05_WrongParcel)==MissionState.Active&&story.StepOf(MissionId.M05_WrongParcel)==3&&story.m05Branch==M05Branch.WarnedFriend;
+        if(InCutscene||sheet==Sheet.Conversation)return;
+        if(room||tour||mode!=Mode.Walk||(player-friendPos).sqrMagnitude>18*18||
+            story.Offer(ResidentId.Madhavan)!=InvitationKind.Walk)walkingTogether=false;
+        if(!before&&!coming&&!m05Contact&&!walkingTogether){
+            PlaceResident(ResidentId.Madhavan,story.Routine(ResidentId.Madhavan),dt);
+            return;
+        }
+        placedAt[(int)ResidentId.Madhavan]=null;
+        if(room||tour||mode==Mode.Fly){
             friend.root.gameObject.SetActive(false);return;
         }
         float speed=0;
         if(before)friendPos=Meeting;
-        else if(mode==Mode.Drive||friendPos==default||(player-friendPos).sqrMagnitude>18*18||
-                (player-TeaSeat).sqrMagnitude<4*4)friendPos=TeaSeat;
-        else if(friendPos!=TeaSeat){
+        else if(m05Contact)friendPos=TeaSeat;
+        else if(coming&&(mode==Mode.Drive||friendPos==default||(player-friendPos).sqrMagnitude>18*18||
+                (player-TeaSeat).sqrMagnitude<4*4))friendPos=TeaSeat;
+        else if(walkingTogether||friendPos!=TeaSeat){
             var delta=Flat(player-friendPos);
             if(delta.magnitude>2.1f){
                 speed=Min(5,delta.magnitude);

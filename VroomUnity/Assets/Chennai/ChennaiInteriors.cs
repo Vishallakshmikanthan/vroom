@@ -101,9 +101,9 @@ public sealed partial class Chennai {
         rig.Pose(p,angle,0,0);
         furniture.Add(new Rect(x-.41f,z-.41f,.82f,.82f));
     }
-    void OpenInterior(Entry e){
+    void OpenInterior(Entry e,bool breakfast=false){
         pace=0;
-        if(story!=null)friend.root.gameObject.SetActive(false);
+        walkingTogether=false;
         visiting=e;look=tilt=0;
         List<Place> tenants=null;
         if(e.place?.group=="Mall")mallShops.TryGetValue(e.place.source,out tenants);
@@ -377,7 +377,8 @@ public sealed partial class Chennai {
         room=EndBatch(e.title);
         var root=room.transform;
         root.position=U*InteriorY;
-        if(story!=null&&e.place==Lane(LaneSite.Tea)&&story.invitation==Invitation.Finished){
+        if(story!=null){friend.root.gameObject.SetActive(false);UpdateNamedResidents(0);}
+        if(breakfast){
             var teaSpot=V(1.2f,-2.6f,InteriorY);
             visitors.Add((friend,teaSpot,180));
             friend.Pose(teaSpot,180,0,0);
@@ -422,8 +423,10 @@ public sealed partial class Chennai {
     void IndoorView()=>RoomView();
     void CloseInterior(){
         visitors.Clear();
+        residentCut=true;
+        if(friend!=null)friend.root.gameObject.SetActive(false);
         Destroy(room.GetComponent<MeshFilter>().sharedMesh);room.SetActive(false);Destroy(room);room=null;
-        pace=0;cam.nearClipPlane=nearClip;SetCursor();CameraPose();UpdateFriend(0);
+        pace=0;cam.nearClipPlane=nearClip;SetCursor();CameraPose();UpdateFriend(0);UpdateNamedResidents(0);
     }
     void IndoorStep(Vector3 offset){
         var next=feet+offset;

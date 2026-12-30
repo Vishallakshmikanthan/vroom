@@ -222,6 +222,7 @@ public sealed partial class Chennai : MonoBehaviour {
     static Vector3 Forward(float angle)=>Quaternion.Euler(0,angle,0)*N;
     void Arrive(int i,bool direct=false){
         InterruptTrial();
+        residentCut=true;walkingTogether=false;
         ResetDynamics();noticeUntil=0;nearestBus=null;avatar.downTime=0;carSlide=Vector3.zero;crashYaw=0;selection=-1;EndFare(false);
         routing=false;hint="";tour=false;target=i;var s=spots[i];player=s.Road;velocity=orbit=steer=0;pitch=10;
         yaw=s.angle;mode=Mode.Drive;map=false;helpTime=8;
@@ -283,12 +284,13 @@ public sealed partial class Chennai : MonoBehaviour {
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         ReadPads(mouse);
-        SoundHorn(sheet==Sheet.None&&(!hidden&&Down(Horn)||kb?.bKey.isPressed==true),Time.unscaledDeltaTime);
+        SoundHorn(sheet==Sheet.None&&!InCutscene&&(!hidden&&Down(Horn)||kb?.bKey.isPressed==true),Time.unscaledDeltaTime);
         if(kb==null&&Touchscreen.current==null)return;
+        if(story!=null&&map)TickRadio(Time.deltaTime);
         if(story!=null&&!map&&StoryInput(kb,Time.deltaTime))return;
         AdvanceWeather(Time.deltaTime);
-        AdvanceLighting(Time.deltaTime);
-        if(room){if(kb!=null)InteriorInput(kb,mouse);return;}
+        if(story==null)AdvanceLighting(Time.deltaTime);
+        if(room){AdvanceStoryClock(Time.deltaTime);if(kb!=null)InteriorInput(kb,mouse);return;}
         if(!map && mode==Mode.Walk && (kb?.eKey.wasPressedThisFrame==true)){
             if(NearbyEntrance(out var entry))OpenInterior(entry);
             else Notify("Move closer to a doorway");
@@ -304,7 +306,7 @@ public sealed partial class Chennai : MonoBehaviour {
             return;
         }
         if((kb?.tKey.wasPressedThisFrame==true)){
-            if(!tour){Arrive(0);tour=true;shotTime=0;}
+            if(!tour){SuspendActiveMissionWork();Arrive(0);tour=true;shotTime=0;}
             else tour=false;
             SetCursor();
         }
@@ -325,7 +327,7 @@ public sealed partial class Chennai : MonoBehaviour {
             if(mode==Mode.Drive && (waterDepth>.05f||stranded)){RecoverVehicle();return;}
             if(routing)Directions(target);else Arrive(target);
         }
-        if((kb?.xKey.wasPressedThisFrame==true)){routing=false;EndFare(false);}
+        if((kb?.xKey.wasPressedThisFrame==true)){routing=false;extraGoal=-1;EndFare(false);}
         if((kb?.gKey.wasPressedThisFrame==true))OfferRide();
         if(mode==Mode.Drive&&(Tap(LightPad)||kb?.vKey.wasPressedThisFrame==true)){
             if(kb?.leftShiftKey.isPressed==true)manualLights=false;
@@ -375,12 +377,12 @@ public sealed partial class Chennai : MonoBehaviour {
             if(mode==Mode.Fly)player.y=Clamp(player.y,1.6f,340);
         }
         Stream(player,false);Transit(dt);Progress();CameraPose();
-        UpdateFriend(dt);
+        UpdateFriend(dt);UpdateMissions(dt);
     }
     void CameraPose(){
         if(mode!=Mode.Drive||!driveFirst)RestoreBody();
         cam.nearClipPlane=(mode==Mode.Walk&&walkFirst)||(mode==Mode.Drive&&driveFirst)?.075f:exteriorNear;
-        if(story!=null&&(tour||mode==Mode.Fly))friend.root.gameObject.SetActive(false);
+        if(story!=null&&(tour||mode==Mode.Fly)){friend.root.gameObject.SetActive(false);UpdateNamedResidents(0);}
         // Preserve sharp contact shadows while driving. Above the roofs the
         // nearest ground can be further away than the default shadow range.
         if(activePipeline){

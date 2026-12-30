@@ -94,4 +94,55 @@ public sealed partial class Chennai {
         }
         return result;
     }
+
+    void TalkTo(ResidentId id,bool chat=false){
+        talkingTo=id;
+        hidden=false;
+        sheet=Sheet.Conversation;
+        var key=story.Talk(id,chat);
+        (line,translation)=ResidentLines.Text(key);
+        Speak(id.ToString(),translation,key);
+        SaveStory();
+    }
+
+    string OfferLabel()=>story.Offer(talkingTo) switch {
+        InvitationKind.Walk=>walkingTogether?"Go our separate ways":"Walk together",
+        InvitationKind.Tea=>"Stay for tea (+1 hour)",
+        InvitationKind.Airport=>"Ask about the airport drop",
+        InvitationKind.Rematch=>"Go to Marina for a practice rematch",
+        InvitationKind.Referral=>"Take the referral (+Rs 50 on your next fare)",
+        InvitationKind.Dispatch=>"Look at dispatch jobs",
+        _=>""
+    };
+
+    void ConversationInput(Keyboard kb,bool back,bool enter){
+        if(back){sheet=Sheet.None;return;} // pending line is already on disk
+        if(kb.digit1Key.wasPressedThisFrame){TalkTo(talkingTo,true);return;}
+        var offer=kb.digit2Key.wasPressedThisFrame?story.Offer(talkingTo):InvitationKind.None;
+        if(!enter&&offer==InvitationKind.None)return;
+        if(offer==InvitationKind.Rematch&&passenger>=0){line="Savaari mudichittu vaa.";translation="Finish the fare first.";return;}
+        story.Memory(talkingTo).FinishLine();
+        sheet=Sheet.None;
+        switch(offer){
+            case InvitationKind.Walk:
+                walkingTogether=!walkingTogether;
+                friendPos=friend.root.position;
+                break;
+            case InvitationKind.Tea:TeaHangout();break;
+            case InvitationKind.Airport:sheet=Sheet.AirportOffer;break;
+            case InvitationKind.Rematch:Arrive(Id(LaneSite.Marina),true);BeginMarinaLoop(true);break;
+            case InvitationKind.Referral:
+                if(story.BookReferral())Say("Krishna","Adutha savaarikku ambadhu rooba extra. Vandi eduthuttu po!",
+                    "Pick up a passenger with G. Your next completed fare pays an extra Rs 50.");
+                break;
+            case InvitationKind.Dispatch:sheet=Sheet.Jobs;break;
+        }
+        SaveStory();
+    }
+
+    void TeaHangout(){
+        string clue=story.CompleteTeaHangout();
+        SyncClockFromStory();SaveStory();
+        Say("Lakshmi Tea Stall   /   Hangout","Sooda tea + area kadhai! +1 hr, Meal perk active.",clue);
+    }
 }

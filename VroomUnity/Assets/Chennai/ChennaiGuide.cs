@@ -303,11 +303,11 @@ public sealed partial class Chennai {
     }
     Matrix4x4 baseMatrix;
     void OnGUI(){
-        if(spots==null||hidden&&!map&&sheet==Sheet.None)return;
+        if(spots==null||hidden&&!map&&sheet==Sheet.None&&!InCutscene)return;
         float scale=Min(Screen.width/1280f,Screen.height/720f);
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);
         float w=Screen.width/scale,h=Screen.height/scale;
-        if(!map&&sheet!=Sheet.None){StoryHUD(w,h);return;}
+        if(!map&&(sheet!=Sheet.None||InCutscene)){StoryHUD(w,h);return;}
         if(room){
             Panel(new Rect(26,25,558,78),dark);
             Text(43,34,530,20,visiting.title,mint,true);
