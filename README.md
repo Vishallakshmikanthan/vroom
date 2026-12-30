@@ -1,5 +1,11 @@
 # Vroom · Chennai
 
+Press **M → Workplaces** to [explore Chennai’s offices, technology parks and industrial areas](docs/Chennai-workplaces.md). Search for **Amazon WTC**, **TIDEL Pattabiram**, **IBM Manapakkam** or **ICF Perambur**. Choose **View workplace** for a 3D flyover or **Companies** for tenants sharing a site. Under **South · 3D**, orbit TCS Siruseri or Zoho Estancia beyond the driving map.
+
+| World Trade Center, Perungudi | TIDEL Park, Pattabiram |
+| --- | --- |
+| ![World Trade Center in the Chennai player](docs/workplaces/WorldTradeCenter.png) | ![Braced sky garden at TIDEL Pattabiram](docs/workplaces/Pattabiram.png) |
+
 Press **M**, search for **Sairam** and select **Sri Sairam Engineering College**. Choose **View campus** for the entrance, **Aerial view** for the courtyards or **Walk here** for the front steps. The [campus guide](docs/Chennai-campuses.md) covers the four Sairam destinations and explains which Chennai locations have mapped buildings.
 
 ![Sri Sairam Engineering College in the Chennai player](docs/campuses/Sairam.png)
