@@ -159,7 +159,6 @@ public sealed partial class Chennai {
     Vector3 projection,rerouteFrom;
     static string Metres(float m)=>m>999?(m/1000).ToString("0.0")+" km":RoundToInt(m)+" m";
     void Directions(int id){
-        if(extraGoal!=id)extraGoal=-1;
         if(mode==Mode.Fly)ReturnCar();
         tour=false;map=false;target=id;
         network??=new Network();

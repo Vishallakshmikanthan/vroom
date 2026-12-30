@@ -85,7 +85,7 @@ public sealed partial class Chennai {
             crashYaw=Clamp(Vector3.Cross(Flat(pos-player),normal).y*closing*1.5f,-108,108);
             Impulse(v,-normal*(impulse/Mass(v)));
             if(v.route==null)v.spin=Clamp(v.spin+Vector3.Cross(Flat(contact-pos),-normal).y*closing*3,-126,126);
-            if(closing>2){Incident("Collision   /   Check the road");OnLivingCollision(closing);}
+            if(closing>2)Incident("Collision   /   Check the road");
         }
         if(next==player && !Physics.Raycast(player+U,normal,depth+.91f))
             player+=normal*Min(.42f,depth+.008f);
@@ -223,23 +223,13 @@ public sealed partial class Chennai {
         Directions(id);if(!routing)return;
         passenger=nearPerson;drop=id;price=Clamp(40+RoundToInt(remaining*.013f),45,440);
         crowd[passenger].root.gameObject.SetActive(false);
-        story?.OnM03FareBooked();
         Notify("Passenger aboard   /   "+spots[id].name);
     }
     void EndFare(bool delivered){
         if(passenger<0)return;
         if(delivered){
             earned+=price;Notify("Trip complete   /   Rs "+price+"     Total Rs "+earned);
-            if(story!=null){
-                int paid=story.Fare(price);
-                Notify("Trip complete   /   + Rs "+paid+"    Balance Rs "+story.cash);
-                SaveStory();
-            }
             routing=false;
-        }else if(story!=null){
-            bool hadM03=story.StateOf(LivingCity.MissionId.M03_PetrolKaasu)==LivingCity.MissionState.Active&&story.StepOf(LivingCity.MissionId.M03_PetrolKaasu)==2;
-            story.OnM03FareCancelled();
-            if(hadM03){SaveStory();Notify("Fare cancelled   /   Rebook another passenger (G) for M03");}
         }
         var st=people[passenger];st.pos=player+Forward(yaw+90)*2.6f;st.a=st.pos;st.b=st.a+Forward(yaw)*14;
         st.wait=2;passenger=drop=-1;

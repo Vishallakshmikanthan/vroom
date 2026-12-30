@@ -41,7 +41,6 @@ public sealed partial class Chennai {
     void SwitchLight(){
         cycling=false;
         lightHour=lightHour>=6.5 && lightHour<17.5 ? Evening : Morning;
-        if(story!=null)story.clockHour=(float)lightHour;
         ApplyLighting();
     }
 

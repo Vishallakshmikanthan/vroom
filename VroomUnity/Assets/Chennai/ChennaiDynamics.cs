@@ -71,10 +71,9 @@ public sealed partial class Chennai {
     void ImpactFX(Vector3 point,Vector3 normal,float speed){
         if(speed<1.1f||fxDelay>0)return;
         fxDelay=.19f;
-        if(story!=null&&speed>6){wear=Clamp01(wear+speed*.007f);PauseForImpact();}
         float strength=InverseLerp(1,24,speed);
         impactAudio.pitch=1.29f-.49f*strength;
-        impactAudio.volume=(.13f+.65f*strength)*Effects;impactAudio.Play();
+        impactAudio.volume=.13f+.65f*strength;impactAudio.Play();
         pitchRate+=Vector3.Dot(normal,Forward(yaw))*strength*32;
         rollRate-=Vector3.Dot(normal,Forward(yaw+90))*strength*37;
         if(speed>6)Burst(point,normal,speed,false);
