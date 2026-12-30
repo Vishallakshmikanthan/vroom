@@ -13,7 +13,7 @@ public sealed partial class Chennai {
     string speaker,line,translation;
     float ringTime=18,trialSeconds;
     bool passedFuel;
-    bool AtFlat=>room&&(visiting.place==Lane(LaneSite.Flat));
+    bool AtFlat=>room&&(visiting.place==Lane(LaneSite.Flat)||marketSpot>=0&&visiting.place==spots[marketSpot]&&visiting.use==Space.Home);
     bool MeetHere=>story.invitation==Invitation.Meet&&(player-Meeting).sqrMagnitude<3.6f*3.6f;
     bool InTrial=>story?.job==Career.Racing&&story.carrying;
     float RunSpeed=>story==null?6:6+(story.Has(Benefit.Meal)?.75f:0)+(story.Has(Benefit.Sleep)?.75f:0);
@@ -87,6 +87,7 @@ public sealed partial class Chennai {
             return;
         }
         if(extraGoal>=0){Directions(extraGoal);return;}
+        if(story.districtJob==DistrictJob.Deliver){Directions(tankSpot);return;}
         LaneSite? site=TrackedSite;
         if(site==null&&story.introduced)site=LaneSite.Stand;
         if(site.HasValue)Directions(Id(site.Value));
@@ -416,6 +417,7 @@ public sealed partial class Chennai {
     void SheetInput(Keyboard kb){
         bool back=kb.escapeKey.wasPressedThisFrame||kb.oKey.wasPressedThisFrame;
         bool enter=kb.enterKey.wasPressedThisFrame||kb.numpadEnterKey.wasPressedThisFrame;
+        if(sheet==Sheet.HomeShop||sheet==Sheet.Malar){CitySheetInput(kb,back);return;}
         if(sheet==Sheet.Conversation){ConversationInput(kb,back,enter);return;}
         if(sheet==Sheet.Call){
             if(!back&&!enter)return;

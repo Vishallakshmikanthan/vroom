@@ -103,7 +103,8 @@ public sealed partial class Chennai {
     }
     void OpenInterior(Entry e,bool breakfast=false){
         pace=0;
-        walkingTogether=false;
+        walkingTogether=false;EndEncounter();
+        if(malar!=null)malar.root.gameObject.SetActive(false);
         visiting=e;look=tilt=0;
         List<Place> tenants=null;
         if(e.place?.group=="Mall")mallShops.TryGetValue(e.place.source,out tenants);

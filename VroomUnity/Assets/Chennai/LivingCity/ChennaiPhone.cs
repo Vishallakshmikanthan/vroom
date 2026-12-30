@@ -8,7 +8,7 @@ public sealed partial class Chennai {
     string incoming="";
     float incomingTime,nextRing=8;
     int extraGoal=-1,ledgerPage,messagePage;
-    static readonly string[] Contacts={"Madhavan","Lakshmi","Meenakshi","Durga","Krishna","Vikram"};
+    static readonly string[] Contacts={"Madhavan","Lakshmi","Meenakshi","Durga","Krishna","Vikram","Malar"};
     bool BusyCity=>inMarinaRace||inPursuit||InTrial||patrol.state!=PatrolState.Clear||
         passenger>=0||story.job!=Career.None||story.TrackedIsAirport()||story.invitation is Invitation.Meet or Invitation.Breakfast;
     bool PhoneTick(Keyboard kb,float dt){
@@ -60,11 +60,14 @@ public sealed partial class Chennai {
                 key=ride?"airport":story.trustMeenakshi>=2?"good":"a.g1";dest=Id(LaneSite.Neighbour);
                 words=ride?"Can you drive me to the airport? Meet at my door.":key=="good"?"A neighbour like you is hard to find.":"How's the flat, Arjun?";break;
             case "Krishna":
+                if(story.districtJob==DistrictJob.Ready){
+                    key="tip";words="Malar needs a good driver in Mylapore.";dest=marketSpot;break;
+                }
                 key="cab";words="Stop at Krishna Dispatch for a paid fare.";dest=Id(LaneSite.Stand);break;
             case "Durga":key=story.m04Outcome==M04Outcome.None?"raceInvite":"rematch";
                 words="Meet at Durga Motors for the Marina loop.";dest=Id(LaneSite.Garage);break;
             case "Vikram":key="contract";words="Meet me at dispatch about a parcel.";dest=Id(LaneSite.Stand);break;
-            default:return;
+            default:key=null;words="It's Malar. Find me by the Mylapore flower stand.";dest=marketSpot;break;
         }
         story.ResolveCall(who,true);
         story.AddMessage("call:"+who+":"+story.day,who,words,words+"   /   "+spots[dest].name);
@@ -78,7 +81,7 @@ public sealed partial class Chennai {
     void ExtraPhoneInput(Keyboard kb){
         if(journalTab==4){
             for(int i=0;i<Contacts.Length;i++)if(kb[UnityEngine.InputSystem.Key.Digit1+i].wasPressedThisFrame){
-                if(i==5&&story.StateOf(MissionId.M05_WrongParcel)==MissionState.Locked)return;
+                if(i==6&&story.districtJob==DistrictJob.Locked||i==5&&story.StateOf(MissionId.M05_WrongParcel)==MissionState.Locked)return;
                 sheet=Sheet.None;CallContact(Contacts[i]);return;
             }
         }else if(journalTab==5){
@@ -100,7 +103,7 @@ public sealed partial class Chennai {
         if(journalTab==4){
             for(int i=0;i<Contacts.Length;i++){
                 string who=Contacts[i];
-                bool locked=i==5&&story.StateOf(MissionId.M05_WrongParcel)==MissionState.Locked;
+                bool locked=i==6&&story.districtJob==DistrictJob.Locked||i==5&&story.StateOf(MissionId.M05_WrongParcel)==MissionState.Locked;
                 bool missed=story.missed.Contains(who);
                 Row(i,locked?"—   Contact locked":$"{i+1}    {who}     /     "+(missed?"Missed call     ·     Call back":"Call & GPS"),missed?saffron:paper);
             }

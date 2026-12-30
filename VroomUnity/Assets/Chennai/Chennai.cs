@@ -382,7 +382,7 @@ public sealed partial class Chennai : MonoBehaviour {
     void CameraPose(){
         if(mode!=Mode.Drive||!driveFirst)RestoreBody();
         cam.nearClipPlane=(mode==Mode.Walk&&walkFirst)||(mode==Mode.Drive&&driveFirst)?.075f:exteriorNear;
-        if(story!=null&&(tour||mode==Mode.Fly)){friend.root.gameObject.SetActive(false);UpdateNamedResidents(0);}
+        if(story!=null&&(tour||mode==Mode.Fly)){friend.root.gameObject.SetActive(false);UpdateNamedResidents(0);CityTick(0);}
         // Preserve sharp contact shadows while driving. Above the roofs the
         // nearest ground can be further away than the default shadow range.
         if(activePipeline){

@@ -33,6 +33,8 @@ public sealed partial class Chennai {
             string prefix=rec.state==MissionState.Suspended?"[SUSPENDED] ":"";
             return $"{prefix}{def.code} · {def.steps[idx].objective}";
         }
+        if(story.districtJob==DistrictJob.Deliver)return "Jasmine   /   Temple tank   ·   E on foot";
+        if(story.districtJob==DistrictJob.Ready)return "Mylapore   /   I   Contacts   ·   7   Malar";
         if(story.chapterPayoffDelivered)return "Free roam   /   P   Activities   ·   I   Contacts";
         return "Chapter 1 · Sleep at flat (1) or P Phone";
     }
@@ -159,6 +161,7 @@ public sealed partial class Chennai {
     }
     void DrawSheet(float w,float h){
         if(QuickResponse(w,h))return;
+        if(sheet is Sheet.HomeShop or Sheet.Malar){DrawCitySheet(w,h);return;}
         bool tall=sheet==Sheet.Journal;
         float sw=tall?840:760, sh=tall?440:272;
         float x=(w-sw)*.5f, y=tall?(h-sh)*.5f:h-sh-28;

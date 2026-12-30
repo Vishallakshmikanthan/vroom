@@ -554,6 +554,7 @@ public sealed partial class Chennai {
         UpdateMarinaRace(dt);
         UpdateM05Pursuit(dt);
         UpdateSideActivities(dt);
+        CityTick(dt);
     }
 
     // Unified world point for HUD marker, Radar dot, and GPS routing so all three agree.
@@ -566,6 +567,7 @@ public sealed partial class Chennai {
         }
         if(story.TrackedIsAirport()&&airportSpotId>=0)return spots[airportSpotId].Road;
         if(extraGoal>=0)return spots[extraGoal].Road;
+        if(story.districtJob==DistrictJob.Deliver)return spots[tankSpot].Road;
         if(TrackedSite is LaneSite site)
             return site==LaneSite.Flat&&story.invitation==Invitation.Meet?Meeting:InTrial?Lane(site).Road:Lane(site).Pin;
         return null;
