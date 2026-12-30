@@ -1,0 +1,389 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2242072,
+          12.8400205
+        ]
+      },
+      "properties": {
+        "name": "Intellect court",
+        "area": "Navalur",
+        "source": "n3385582361",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2265568,
+          12.840533
+        ]
+      },
+      "properties": {
+        "name": "Polaris software labs",
+        "area": "Navalur",
+        "source": "n3385585585",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.228291,
+          12.8308927
+        ]
+      },
+      "properties": {
+        "name": "SIPCOT office",
+        "area": "Siruseri",
+        "source": "n5304205191",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2233064,
+          12.8310197
+        ]
+      },
+      "properties": {
+        "name": "Synergita",
+        "area": "Siruseri",
+        "source": "n5304289719",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2263517,
+          12.8500859
+        ]
+      },
+      "properties": {
+        "name": "ETA Techno Park",
+        "area": "Navalur",
+        "source": "n5304607220",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2176748,
+          12.8253133
+        ]
+      },
+      "properties": {
+        "name": "Hexaware Technologies",
+        "area": "Siruseri",
+        "source": "n6572344272",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2274769,
+          12.8425184
+        ]
+      },
+      "properties": {
+        "name": "Valeo India Private Limited",
+        "area": "Navalur",
+        "source": "n9591525122",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2177253,
+          12.8295316
+        ]
+      },
+      "properties": {
+        "name": "TCS Siruseri",
+        "area": "Siruseri",
+        "source": "w98357336",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2175082,
+          12.8276527
+        ]
+      },
+      "properties": {
+        "name": "SIPCOT Siruseri",
+        "area": "Siruseri",
+        "source": "w98358103",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2200664,
+          12.8201687
+        ]
+      },
+      "properties": {
+        "name": "AtoS Syntel",
+        "area": "Siruseri",
+        "source": "w129081717",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0452905,
+          12.8246934
+        ]
+      },
+      "properties": {
+        "name": "SRM Tech Park",
+        "area": "Potheri",
+        "source": "w188582618",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.050421,
+          12.8299204
+        ]
+      },
+      "properties": {
+        "name": "Zoho Corporation",
+        "area": "Estancia",
+        "source": "w263483403",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0493658,
+          12.8307549
+        ]
+      },
+      "properties": {
+        "name": "Bucket Building",
+        "area": "Estancia",
+        "source": "w263484104",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2250669,
+          12.8435549
+        ]
+      },
+      "properties": {
+        "name": "Pacifica Tech Park",
+        "area": "Navalur",
+        "source": "w355088432",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0512009,
+          12.8283467
+        ]
+      },
+      "properties": {
+        "name": "Zoho Corp South Plaza Block",
+        "area": "Estancia",
+        "source": "w355603598",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2306826,
+          12.8304925
+        ]
+      },
+      "properties": {
+        "name": "FLSmidth",
+        "area": "Siruseri",
+        "source": "r5310688",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2233999,
+          12.8302155
+        ]
+      },
+      "properties": {
+        "name": "Aspire Systems",
+        "area": "Siruseri",
+        "source": "w549080432",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2237816,
+          12.8321433
+        ]
+      },
+      "properties": {
+        "name": "Sopra Steria",
+        "area": "Siruseri",
+        "source": "w549133327",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.043578,
+          12.8237442
+        ]
+      },
+      "properties": {
+        "name": "SRM Innovation and Incubation Center",
+        "area": "Potheri",
+        "source": "w616844036",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0458794,
+          12.8247003
+        ]
+      },
+      "properties": {
+        "name": "Tech Park 2",
+        "area": "Potheri",
+        "source": "w676318049",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2173222,
+          12.8201842
+        ]
+      },
+      "properties": {
+        "name": "Indus Teqsite (Data Patterns)",
+        "area": "Siruseri",
+        "source": "w699889519",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2172957,
+          12.8191471
+        ]
+      },
+      "properties": {
+        "name": "Kumaran Systems",
+        "area": "Siruseri",
+        "source": "w699889522",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.2155896,
+          12.8189953
+        ]
+      },
+      "properties": {
+        "name": "Sensiple Software Solutions",
+        "area": "Siruseri",
+        "source": "w699890112",
+        "routable": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          80.0513652,
+          12.8291126
+        ]
+      },
+      "properties": {
+        "name": "Zoho Corp North Plaza Block",
+        "area": "Estancia",
+        "source": "w1050482300",
+        "routable": false
+      }
+    }
+  ]
+}
