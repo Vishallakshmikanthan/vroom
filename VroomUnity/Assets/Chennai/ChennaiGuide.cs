@@ -112,6 +112,8 @@ public sealed partial class Chennai {
                 "Restaurant" or "Cafe & food"=>" food restaurants", "Shop"=>" shops",_=>""
             };
             if(collegeViews.TryGetValue(p.source,out var college))terms+=" campus "+college.terms;
+            if(workSites.TryGetValue(p.source,out var office))terms+=" "+office.terms;
+            if(employerTerms.TryGetValue(p.source,out var business))terms+=" "+business;
             searchText[i]=NormalizeQuery(p.name+" "+p.Description+" "+p.street+terms+(p.logo=="a2b"?" A2B Adyar Ananda Bhavan":""));
         }
         Search();
@@ -133,7 +135,7 @@ public sealed partial class Chennai {
             foreach(var term in words)if(!searchText[i].Contains(term)){match=false;break;}
             if(!match)continue;
             // Mall and branch names take precedence over matches in a tenant's address.
-            (string.IsNullOrEmpty(spots[i].mall)?found:tenantResults).Add(i);
+            (string.IsNullOrEmpty(spots[i].mall)&&!employers.ContainsKey(spots[i].source)?found:tenantResults).Add(i);
         }
         found.AddRange(tenantResults);
         int sec=found.FindIndex(i=>spots[i].source=="w740106806");
@@ -232,7 +234,7 @@ public sealed partial class Chennai {
                 if(!area.Contains(pt))continue;
                 var p=spots[id];
                 float size=string.IsNullOrEmpty(p.style)?5:9;
-                var tint=p.group switch {
+                var tint=workSites.ContainsKey(p.source)||employers.ContainsKey(p.source)?new Color(.76f,.62f,1):p.group switch {
                     "Bus stop" or "Bus terminus"=>mint,"Cinema" or "Theatre"=>new Color(1,.54f,.66f),
                     "Apartment"=>new Color(.56f,.8f,1),"Industry" or "Office"=>new Color(.81f,.64f,1),
                     _=>new Color(1,.75f,.3f)
@@ -335,14 +337,17 @@ public sealed partial class Chennai {
         const float x=68;
         Text(x,38,470,17,"VROOM     /     CITY GUIDE",mint);
         Text(x,66,490,52,"CHENNAI",paper,true);
-        if(GUI.Button(new Rect(x+318,83,161,36),"Marina walk")){
+        if(workSites.Count>0&&GUI.Button(new Rect(x+237,83,117,36),"Workplaces")){
+            query="employment hubs";Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
+        }
+        if(GUI.Button(new Rect(x+362,83,117,36),"Marina walk")){
             query=MarinaTrail;Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
         }
         GUI.SetNextControlName("search");
         var input=GUI.TextField(new Rect(x,142,480,43),query,new GUIStyle(GUI.skin.textField){font=label,fontSize=22,alignment=TextAnchor.MiddleLeft});
         GUI.FocusControl("search");
         if(input!=query){query=input;Search();}
-        if(query.Length==0)Text(x+10,148,458,18,"Search places, shops, cinemas or bus stops",new Color(.63f,.72f,.74f));
+        if(query.Length==0)Text(x+10,148,458,18,"Search companies, areas, shops or stops",new Color(.63f,.72f,.74f));
         float height=h-293;
         scroll=GUI.BeginScrollView(new Rect(x,203,485,height),scroll,new Rect(0,0,458,found.Count*53));
         for(int j=Max(0,FloorToInt(scroll.y/53));j<Min(found.Count,CeilToInt((scroll.y+height)/53)+1);j++){
@@ -353,7 +358,8 @@ public sealed partial class Chennai {
             if(branded)LogoCard(item,new Rect(7,r.y+6,62,38));
             float start=branded?78:13;
             Text(start,r.y+1,370-start,Clamp((branded?510:620)/Max(1,item.name.Length),13,18),item.name,id==target?mint:paper);
-            Text(start,r.y+25,370-start,12,item.Description.ToUpperInvariant(),mint);
+            string detail=employers.TryGetValue(item.source,out var host)?host.place.name+"   /   "+host.area:item.Description;
+            Text(start,r.y+25,370-start,12,detail.ToUpperInvariant(),mint);
             Text(380,r.y+12,74,15,"Select  >",mint);
             if(GUI.Button(r,"",GUIStyle.none)){SelectPlace(id);GUIUtility.ExitGUI();}
         }

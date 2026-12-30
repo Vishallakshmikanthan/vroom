@@ -110,6 +110,7 @@ public sealed partial class Chennai : MonoBehaviour {
         ReadRoadSigns();
         PondyBazaar();
         MarinaWalk();
+        ReadWorkplaces();
         for(int i=0;i<spots.Length;i++){
             var s=spots[i];
             if(string.IsNullOrEmpty(s.model))continue;
