@@ -427,6 +427,7 @@ public sealed partial class Chennai {
         if(friend!=null)friend.root.gameObject.SetActive(false);
         Destroy(room.GetComponent<MeshFilter>().sharedMesh);room.SetActive(false);Destroy(room);room=null;
         pace=0;cam.nearClipPlane=nearClip;SetCursor();CameraPose();UpdateFriend(0);UpdateNamedResidents(0);
+        if(extraGoal>=0&&!BusyCity)Track();
     }
     void IndoorStep(Vector3 offset){
         var next=feet+offset;

@@ -529,8 +529,9 @@ public sealed partial class Chennai {
         }
         if(sheet==Sheet.Journal){
             if(back||kb.pKey.wasPressedThisFrame){sheet=Sheet.None;return;}
-            if(kb.leftArrowKey.wasPressedThisFrame||kb.aKey.wasPressedThisFrame){journalTab=(journalTab+3)%4;if(journalTab==1){story.MarkMessagesRead();SaveStory();}return;}
-            if(kb.rightArrowKey.wasPressedThisFrame||kb.dKey.wasPressedThisFrame){journalTab=(journalTab+1)%4;if(journalTab==1){story.MarkMessagesRead();SaveStory();}return;}
+            if(kb.leftArrowKey.wasPressedThisFrame||kb.aKey.wasPressedThisFrame){journalTab=(journalTab+6)%7;if(journalTab==1){story.MarkMessagesRead();SaveStory();}return;}
+            if(kb.rightArrowKey.wasPressedThisFrame||kb.dKey.wasPressedThisFrame){journalTab=(journalTab+1)%7;if(journalTab==1){story.MarkMessagesRead();SaveStory();}return;}
+            if(journalTab>=4){ExtraPhoneInput(kb);return;}
             if(journalTab==1){
                 if(kb.downArrowKey.wasPressedThisFrame)messagePage=Min((story.messages.Count-1)/5,messagePage+1);
                 if(kb.upArrowKey.wasPressedThisFrame)messagePage=Max(0,messagePage-1);
@@ -605,6 +606,7 @@ public sealed partial class Chennai {
         if(kb.homeKey.wasPressedThisFrame){Speak("Arjun","Enough for today. Let's head home.","home");sheet=Sheet.Home;hidden=false;return true;}
         if(tour||(!room&&mode==Mode.Fly))return false;
         if(kb.tabKey.wasPressedThisFrame){ViewKey();return true;}
+        if(CityInput(kb,dt))return true;
         if(kb.pKey.wasPressedThisFrame){
             hidden=false;messagePage=ledgerPage=0;
             if(story.CanCall){

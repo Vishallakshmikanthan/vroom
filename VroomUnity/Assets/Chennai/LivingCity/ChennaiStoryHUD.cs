@@ -62,7 +62,7 @@ public sealed partial class Chennai {
         Text(x+16,52,width-24,18,GoalText(),paper,true);
         Text(x+16,78,width-24,13,room
             ?"P   Phone & Journal     /     U   Subtitles "+(story.english?"EN":"TA")
-            :"P Phone    N GPS    Z Radio "+(story.radioOn?"on":"off")+"     Tab   View     Home",paper);
+            :"P Phone    I Contacts    N GPS    Z Radio "+(story.radioOn?"on":"off")+"     Tab   View     Home",paper);
         if(story.invitation==Invitation.Ringing){
             Text(x+16,102,width-24,13,"Keep exploring. You can call back anytime.",saffron);
             Panel(new Rect(x,24+height-3,width*Clamp01(ringTime/18),3),saffron);
@@ -97,6 +97,7 @@ public sealed partial class Chennai {
             Text(45,h-77,525,16,"1   Sleep     2   Shower     3   Bills  ",paper);
             Text(45,h-53,525,13,"Sleeping advances the day & triggers next-day story payoffs     /     E   Step outside",saffron);
         }
+        CityHUD(w,h);
         if(room)return;
 
         if(NearbyResident() is ResidentId resident){
@@ -196,13 +197,14 @@ public sealed partial class Chennai {
             Footer(story.job!=Career.None?"Delete   Drop current job        /        Esc   Back":
                 "1 - 4   Take a job        /        Esc   Back        /        N   Route after accepting");
         }else if(sheet==Sheet.Journal){
-            string[] tabs={"Leads","Inbox","Activities","Replay"};
+            string[] tabs={"Leads","Inbox","Activities","Replay","Contacts","Wallet","Audio"};
             Heading($"ARJUN'S PHONE   /   Day {story.day}   /   Rs {story.cash}"+(practiceMode?"   /   PRACTICE MODE":""));
             for(int t=0;t<tabs.Length;t++){
                 var tr=new Rect(x+t*112,y+52,108,28);
                 Panel(tr,t==journalTab?new Color(.14f,.35f,.38f):new Color(.05f,.13f,.16f));
                 Text(tr.x+8,tr.y+4,174,13,tabs[t],t==journalTab?saffron:paper,t==journalTab);
             }
+            if(journalTab>=4){ExtraPhoneHUD(x,y);return;}
             if(journalTab==0){
                 MissionId[] ids={MissionId.M01_Breakfast,MissionId.M02_TeaKadaiTalks,MissionId.M03_PetrolKaasu,MissionId.M04_MarinaMidnight,MissionId.M05_WrongParcel};
                 for(int i=0;i<ids.Length;i++){
