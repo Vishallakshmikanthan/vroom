@@ -87,4 +87,37 @@ public sealed partial class Chennai {
         Array.Resize(ref spots,start+additions.Count);
         additions.CopyTo(spots,start);
     }
+
+    WorkSite Workplace(Place p){
+        if(string.IsNullOrEmpty(p.source))return null;
+        if(employers.TryGetValue(p.source,out var host))return host;
+        return workSites.TryGetValue(p.source,out var entry)&&workSites.TryGetValue(entry.site,out var site)?site:null;
+    }
+    void WorkplaceActions(WorkSite site,float x,float y){
+        if(GUI.Button(new Rect(x+29,y,165,32),site.mapped?"View workplace":"View area")){
+            VisitWorkplace(selection,site);GUIUtility.ExitGUI();
+        }
+        if(site.companies!=null&&GUI.Button(new Rect(x+210,y,179,32),"Companies ("+site.companies.Count+")")){
+            selection=-1;
+            query="At "+site.place.name;
+            found.Clear();found.AddRange(site.companies);scroll=Vector2.zero;
+            GUI.FocusControl(null);GUIUtility.ExitGUI();
+        }
+    }
+    void VisitWorkplace(int id,WorkSite site){
+        Arrive(id,true);
+        mode=Mode.Fly;
+        var focus=V(site.cx,site.cz,site.aim);
+        player=V(site.cx+site.dx,site.cz+site.dz,site.rise);
+        Stream(player,true);Physics.SyncTransforms();
+        // Lift a blocked sight line rather than crossing the neighbouring roof.
+        for(int step=0;step<4&&site.source!="w1153743743";step++){
+            if(!Physics.Linecast(player,focus,out var hit))break;
+            if(Vector3.Distance(hit.point,focus)<Vector3.Distance(player,focus)*.4f)break;
+            player+=U*Max(9,site.rise*.45f);
+        }
+        var rot=Quaternion.LookRotation(focus-player).eulerAngles;
+        yaw=rot.y;pitch=DeltaAngle(0,rot.x);
+        SetCursor();ReadStreetName();CameraPose();
+    }
 }

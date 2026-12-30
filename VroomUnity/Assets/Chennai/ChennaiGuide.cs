@@ -21,7 +21,9 @@ public sealed partial class Chennai {
     void DestinationCard(float w,float h){
         Panel(new Rect(0,0,w,h),new Color(.014f,.054f,.07f,.91f));
         float x=w*.5f-284,y=h*.5f-154;
-        Panel(new Rect(x,y,568,308),new Color(.045f,.129f,.151f));
+        var workplace=Workplace(spots[selection]);
+        if(workplace!=null)y-=22;
+        Panel(new Rect(x,y,568,workplace==null?308:352),new Color(.045f,.129f,.151f));
         Panel(new Rect(x,y,568,4),mint);
         var dest=spots[selection];
         bool branded=!string.IsNullOrEmpty(dest.logo);
@@ -69,6 +71,7 @@ public sealed partial class Chennai {
                 Arrive(selection,true);OpenInterior(entry);GUIUtility.ExitGUI();
             }
         }else if(!campus&&dest.span<=0&&string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
+        if(workplace!=null)WorkplaceActions(workplace,x,y+302);
         if(GUI.Button(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
     }
     void DropPin(Vector3 p){
