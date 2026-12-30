@@ -183,7 +183,7 @@ public sealed partial class Chennai {
         Check(!gt.GetComponent<Renderer>().forceRenderingOff,"GT exterior restored");
         Check(story.Buy(Benefit.Shower)&&story.Buy(Benefit.Bills)&&story.Fare(50)==75,"fare perks");
         Check(story.Buy(Benefit.Fuel)&&!story.Buy(Benefit.Fuel),"fuel bonus once");
-        story.cash=0;yield return Press(TestKey.Home);yield return Press(TestKey.Enter);
+        story.PayOnce("survey:empty",-story.cash);yield return Press(TestKey.Home);yield return Press(TestKey.Enter);
         Check(AtFlat&&story.cash==0,"free trip home");
         Check(LoadStory(file+".bak")?.HasKeys==true,"backup retained");
         var skip=new ChennaiStory();skip.Miss();skip.introduced=true;

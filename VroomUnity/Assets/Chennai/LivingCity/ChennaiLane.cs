@@ -94,7 +94,9 @@ public sealed partial class Chennai {
     void BeginStory(string path){
         storyFile=path;
         story=LoadStory(path)??LoadStory(path+".bak")??new ChennaiStory();
-        story.InterruptRun();
+        story.EnsureInitialized();
+        story.OnM03FareCancelled();
+        story.SuspendActiveTimedWork();
         gt=car;
         starter=Instantiate(sedan);
         starter.name="Sedan";
@@ -125,7 +127,9 @@ public sealed partial class Chennai {
         if(!File.Exists(path))return null;
         try{
             var state=JsonUtility.FromJson<ChennaiStory>(File.ReadAllText(path));
-            return state!=null&&state.Valid?state:null;
+            if(state==null)return null;
+            state.EnsureInitialized();
+            return state.Valid?state:null;
         }catch(Exception e) when(e is IOException or UnauthorizedAccessException or ArgumentException){
             Debug.LogWarning("Chennai checkpoint unreadable. "+e.Message);return null;
         }
