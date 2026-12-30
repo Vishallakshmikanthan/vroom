@@ -104,6 +104,8 @@ public sealed partial class Chennai {
         friend=new Drive.Walker(Instantiate(walker),"dc7221",.98f);
         friend.root.name="Madhavan";
         friend.root.gameObject.SetActive(false);
+        SetupChapterWorld();
+        SyncClockFromStory();
         GoHome(story.atTea);
         InstallLaneSigns();
     }
