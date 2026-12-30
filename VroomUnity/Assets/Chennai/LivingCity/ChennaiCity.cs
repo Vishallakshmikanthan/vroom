@@ -35,6 +35,13 @@ public sealed partial class Chennai {
         malar=CreateNamedNpc(district.resident,district.colour,.97f,1);
         motorist=CreateNamedNpc("Stranded driver","939456",.97f,3);
         brokenCar=CityCar("Breakdown",0xc99940);
+        ApplyJacket();
+    }
+    void ApplyJacket(){
+        wasWearing=story.wearJacket;
+        var props=new MaterialPropertyBlock();
+        props.SetColor("_Paint",story.wearJacket?C(0xb84c2c):C(0x277982));
+        foreach(var part in avatar.root.GetComponentsInChildren<MeshRenderer>(true))part.SetPropertyBlock(props);
     }
     void EndEncounter(){
         nearbyEvent=Encounter.None;eventTimer=0;
@@ -70,6 +77,7 @@ public sealed partial class Chennai {
     }
     void CityTick(float dt){
         if(story==null||!brokenCar)return;
+        if(wasWearing!=story.wearJacket)ApplyJacket();
         if(tour||room||mode==Mode.Fly){
             EndEncounter();malar.root.gameObject.SetActive(false);return;
         }
@@ -121,6 +129,7 @@ public sealed partial class Chennai {
     bool CityInput(Keyboard kb,float dt){
         if(PhoneTick(kb,dt))return true;
         if(kb.iKey.wasPressedThisFrame){sheet=Sheet.Journal;journalTab=4;hidden=false;return true;}
+        if(AtFlat&&kb.digit4Key.wasPressedThisFrame){sheet=Sheet.HomeShop;return true;}
         if(room)return false;
         if(nearbyEvent==Encounter.Race&&kb.yKey.wasPressedThisFrame&&!BusyCity){
             EndEncounter();Arrive(Id(LaneSite.Marina),true);BeginMarinaLoop(true);return true;
@@ -160,6 +169,19 @@ public sealed partial class Chennai {
             }
             sheet=Sheet.None;EndEncounter();SaveStory();return;
         }
+        for(int i=0;i<5;i++)if(kb[UnityEngine.InputSystem.Key.Digit1+i].wasPressedThisFrame){
+            var item=(Upgrade)i;
+            if(story.Owns(item)){
+                if(item==Upgrade.Jacket)story.wearJacket=!story.wearJacket;
+                if(item==Upgrade.Parking){story.useGT=story.HasKeys&&!story.useGT;sheet=Sheet.None;GoHome();}
+                if(item==Upgrade.Loft){extraGoal=marketSpot;sheet=Sheet.None;CloseInterior();Track();}
+                if(item==Upgrade.Stall&&story.StateOf(MissionId.Act_GroceryRun)==MissionState.Available){
+                    story.StartGroceryRun();sheet=Sheet.None;CloseInterior();Track();
+                }
+            }else if(!story.Purchase(item)){Speak("Arjun","Check your balance and unlock requirements.");return;}
+            ApplyJacket();SaveStory();return;
+        }
+        if(kb.digit6Key.wasPressedThisFrame&&wear>0&&story.FixCar()){wear=0;SaveStory();}
     }
     void DrawCitySheet(float w,float h){
         float x=(w-720)/2,y=(h-378)/2;
@@ -170,6 +192,11 @@ public sealed partial class Chennai {
             Text(x,y+100,665,19,pickup?$"Deliver {district.goods} to {district.destination}?":"The hotel is here. The neighbours are waiting too.",paper);
             Text(x,y+174,665,18,pickup?"1     Take the basket and start GPS":"1     Sell to the hotel   + Rs "+district.price,mint);
             if(!pickup)Text(x,y+220,665,18,"2     Donate to the lane   + "+district.goodwill+" neighbourhood trust",saffron);
+        }else{
+            Text(x,y+22,650,22,"Home   /   Rs "+story.cash,mint,true);
+            string[] options={"Jacket   /   Change outfit","Engine tune   /   +12% acceleration","Parking   /   Bring personal car home","Mylapore loft   /   GPS, then Y on foot","Stall share   /   M02 required   ·   Staff pay Rs 55 per supply run"};
+            for(int i=0;i<5;i++)Text(x,y+70+i*40,670,16,$"{i+1}    "+options[i]+"    /    "+(story.Owns((Upgrade)i)?"Owned":"Rs "+ChennaiStory.Prices[i]),story.Owns((Upgrade)i)?mint:paper);
+            Text(x,y+272,660,16,"6    Repair   /   Rs 40     ·     Wear "+RoundToInt(wear*100)+"%",paper);
         }
         Text(x,y+326,650,15,"Esc    Back",saffron,true);
     }

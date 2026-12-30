@@ -356,7 +356,7 @@ public sealed partial class Chennai : MonoBehaviour {
             braking=(kb?.spaceKey.isPressed==true)||Down(Stop)||f*velocity<0;
             if(mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
             steer=MoveTowards(steer,side,dt*4.6f);
-            velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:story?.Has(Benefit.Fuel)==true?11:10),-12,54);
+            velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:(story?.Has(Benefit.Fuel)==true?11:10)*CarPower),-12,54);
             WetDrive(dt);
             velocity=MoveTowards(velocity,0,dt*((kb?.spaceKey.isPressed==true)||Down(Stop)?26:(f==0?2:.45f)+velocity*velocity*.0025f));
             DriveGrip(dt,prior);

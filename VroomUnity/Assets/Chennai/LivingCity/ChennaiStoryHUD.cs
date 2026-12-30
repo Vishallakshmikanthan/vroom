@@ -96,7 +96,7 @@ public sealed partial class Chennai {
             Panel(new Rect(26,h-116,560,89),dark);
             string home=visiting.place==Lane(LaneSite.Flat)?"MADHAVA LANE    /    TRIPLICANE":"MYLAPORE LOFT";
             Text(45,h-105,525,16,$"{home}    /    Day {story.day}    /    Rs {story.cash}",mint,true);
-            Text(45,h-77,525,16,"1   Sleep     2   Shower     3   Bills  ",paper);
+            Text(45,h-77,525,16,"1   Sleep     2   Shower     3   Bills     4   Home & upgrades",paper);
             Text(45,h-53,525,13,"Sleeping advances the day & triggers next-day story payoffs     /     E   Step outside",saffron);
         }
         CityHUD(w,h);
