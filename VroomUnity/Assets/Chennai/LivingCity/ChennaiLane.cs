@@ -105,6 +105,7 @@ public sealed partial class Chennai {
         friend.root.name="Madhavan";
         friend.root.gameObject.SetActive(false);
         SetupChapterWorld();
+        SetupSound();
         SyncClockFromStory();
         GoHome(story.atTea);
         InstallLaneSigns();

@@ -50,7 +50,7 @@ public sealed partial class Chennai {
         if(held)hornUntil=Time.unscaledTime+.105f;
         bool active=mode==Mode.Drive&&!map&&!room&&Time.unscaledTime<hornUntil;
         if(active&&!horn.isPlaying)horn.Play();
-        horn.volume=MoveTowards(horn.volume,active?.48f:0,dt*14);
+        horn.volume=MoveTowards(horn.volume,active?.48f*Effects:0,dt*14);
         if(!active&&horn.volume==0&&horn.isPlaying)horn.Stop();
     }
     void ToggleLights(){manualLights=true;beams=!beams;}

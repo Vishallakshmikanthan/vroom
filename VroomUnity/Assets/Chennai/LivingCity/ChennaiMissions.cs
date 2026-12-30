@@ -29,6 +29,34 @@ public sealed partial class Chennai {
     bool livingPropsLoaded;
     int airportSpotId=-1;
 
+    // Practice replay isolation state.
+    bool practiceMode;
+    string practiceSnapshot;
+    MissionId practiceMission;
+
+    // M04 / Race Practice runtime state.
+    bool inMarinaRace,raceIsPractice;
+    int raceGateIndex;
+    float raceElapsed,raceTimeLimit=155f;
+    readonly List<Vector3> rivalPath=new();
+    int rivalPathIndex;
+    Vector3 rivalPos;
+    float rivalYaw;
+
+    // M05 Pursuit runtime state.
+    bool inPursuit;
+    Vector3 pursuerPos;
+    float pursuerYaw,pursuerSpeed,evadeTimer,boxInTimer;
+    int pursuitHits;
+
+    // Madras Meter FM Radio pilot state.
+    float radioBannerTimer;
+    string radioHeadline="",radioSub="";
+
+
+    // Story clock sync (2 real minutes = 1 game hour during Living City story play).
+    const double StorySecondsPerHour=120.0;
+
     void LoadLivingProps(){
         if(livingPropsLoaded)return;
         string path=FileAt("LivingProps.gz");

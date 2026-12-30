@@ -4,18 +4,34 @@ using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
-    enum Sheet { None, Call, Home, Jobs, Journal, Message }
+    enum Sheet {
+        None, Call, Home, Jobs, Journal, Message, Conversation,
+        M02Choice, M03Choice, M04TimeSkip, M05Branch, CheckpointRetry, AirportOffer, Malar, HomeShop
+    }
     Sheet sheet;
+    int journalTab; // Leads, Inbox, Activities, Replay, Contacts, Wallet, Audio
     string speaker,line,translation;
     float ringTime=18,trialSeconds;
     bool passedFuel;
-    bool AtFlat=>room&&visiting.place==Lane(LaneSite.Flat);
+    bool AtFlat=>room&&(visiting.place==Lane(LaneSite.Flat));
     bool MeetHere=>story.invitation==Invitation.Meet&&(player-Meeting).sqrMagnitude<3.6f*3.6f;
     bool InTrial=>story?.job==Career.Racing&&story.carrying;
     float RunSpeed=>story==null?6:6+(story.Has(Benefit.Meal)?.75f:0)+(story.Has(Benefit.Sleep)?.75f:0);
     bool AtGarage=>mode==Mode.Drive&&(player-Lane(LaneSite.Garage).Road).sqrMagnitude<18*18;
+    bool AtMarinaStart=>mode==Mode.Drive&&(player-Lane(LaneSite.Marina).Road).sqrMagnitude<28*28;
+
     void Say(string who,string tamil,string english){
         speaker=who;line=tamil;translation=english;sheet=Sheet.Message;
+        string key=who switch {
+            "Lakshmi   /   + Rs 150"=>"paid","Lakshmi   /   Goodwill"=>"credited",
+            "Lakshmi   /   Business   + Rs 160"=>"stall","Meenakshi   /   + Rs 300"=>"aboard",
+            "Ganesha Groceries" when tamil.StartsWith("Lakshmi")=>"collect",
+            "Surya Fuel   /   + Rs 80"=>"keep","Surya Fuel   /   Fuel Bonus"=>"boost",
+            "Lakshmi Tea Stall   /   Hangout"=>"hangout",
+            _ when who.StartsWith("Ganesha Groceries   /")=>"closed",
+            _ when who.StartsWith("Arjun   /   Day")=>"rest",
+            "Meenakshi"=>"decline","Krishna" when tamil.StartsWith("Adutha")=>"booked",_=>null};
+        Speak(who,english,key);
     }
     void InterruptTrial(){
         if(!InTrial)return;
@@ -160,6 +176,8 @@ public sealed partial class Chennai {
     }
     bool StoryInput(Keyboard kb,float dt){
         if(kb==null)return false;
+        TickSpeech(dt);TickRadio(dt);
+        if(CutsceneInput(kb,dt))return true;
         if(kb.uKey.wasPressedThisFrame){story.english=!story.english;SaveStory();}
         if(sheet!=Sheet.None){SheetInput(kb);return true;}
         if(!room)TrialTick(dt);

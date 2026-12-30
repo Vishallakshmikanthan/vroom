@@ -170,6 +170,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
     void OnDestroy(){
+        StopLine();
+        if(ringer)Destroy(ringer.clip);
         foreach(var mesh in residentOutfits.Values)Destroy(mesh);
         if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
         Destroy(coneMesh);ReleaseCockpit();RestoreWeather();
@@ -410,8 +412,9 @@ public sealed partial class Chennai : MonoBehaviour {
             }
         }else if(mode==Mode.Walk)WalkingView();
         else cam.transform.SetPositionAndRotation(player,Quaternion.Euler(pitch,yaw,0));
+        if(InCutscene&&sceneCameraActive)FrameSceneCamera();
         VehicleLights();LightStreets();
-        motor.pitch=.77f+Abs(velocity)*.044f;motor.volume=mode==Mode.Drive?.13f:0;
+        motor.pitch=.77f+Abs(velocity)*.044f;motor.volume=mode==Mode.Drive?.13f*Effects:0;
         probe.transform.position=car.position+U*1.6f;
         if(probe.texture)Shader.SetGlobalTexture("_RoadProbe",probe.texture);
         contacts[0]=new(car.position.x,car.position.z,car.forward.x,car.forward.z);
