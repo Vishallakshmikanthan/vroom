@@ -12,7 +12,7 @@ public sealed partial class Chennai {
         void Check(bool ok,string name){
             if(!ok){failed++;Debug.LogError("ROAD TEST FAILED "+name);}
         }
-        void Picture(string name)=>ScreenCapture.CaptureScreenshot(Path.Combine(folder,name+".png"));
+        void Picture(string name)=>CaptureReviewFrame(folder,name);
         Arrive(432,true);
         var home=player;float heading=yaw;
         var f=Forward(yaw);var r=Forward(yaw+90);

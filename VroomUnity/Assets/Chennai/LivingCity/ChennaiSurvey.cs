@@ -8,6 +8,21 @@ using System.IO;
 using System;
 
 public sealed partial class Chennai {
+    // Hidden batch players cannot capture a desktop back buffer.
+    void CaptureReviewFrame(string folder,string name){
+        var texture=RenderTexture.GetTemporary(1280,720,24);
+        var previous=RenderTexture.active;
+        var targetBefore=cam.targetTexture;
+        var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+        try{
+            cam.targetTexture=texture;cam.Render();RenderTexture.active=texture;
+            image.ReadPixels(new Rect(0,0,1280,720),0,0);
+            File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
+        }finally{
+            RenderTexture.active=previous;cam.targetTexture=targetBefore;
+            Destroy(image);RenderTexture.ReleaseTemporary(texture);
+        }
+    }
     // Standalone regression run. Never read or write the player's checkpoint.
     IEnumerator Survey(string folder){
         review=true;tour=false;
@@ -34,16 +49,7 @@ public sealed partial class Chennai {
             InputSystem.QueueStateEvent(keyboard,new KeyboardState());
             yield return null;
         }
-        void Capture(string name){
-            var texture=RenderTexture.GetTemporary(1280,720,24);
-            var previous=RenderTexture.active;
-            var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
-            cam.targetTexture=texture;cam.Render();RenderTexture.active=texture;
-            image.ReadPixels(new Rect(0,0,1280,720),0,0);
-            RenderTexture.active=previous;cam.targetTexture=null;
-            File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
-            Destroy(image);RenderTexture.ReleaseTemporary(texture);
-        }
+        void Capture(string name)=>CaptureReviewFrame(folder,name);
         bool Go(Vector3 p){
             for(int j=0;j<500&&Flat(p-player).magnitude>.19f;j++){
                 var old=player;Move(Flat(p-player).normalized*.18f);

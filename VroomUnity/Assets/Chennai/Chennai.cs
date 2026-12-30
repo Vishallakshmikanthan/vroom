@@ -487,12 +487,16 @@ public sealed partial class Chennai : MonoBehaviour {
         Debug.Log(architecture?"CHENNAI ARCHITECTURE COMPLETE":marina?"CHENNAI MARINA COMPLETE":study?"CHENNAI STUDY COMPLETE":weather?"CHENNAI WEATHER COMPLETE":lighting?"CHENNAI LIGHTING COMPLETE":places?"CHENNAI PLACES COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
     IEnumerator Tour(string path){
+        void Picture(string file){
+            if(Application.isBatchMode)CaptureReviewFrame(path,Path.GetFileNameWithoutExtension(file));
+            else ScreenCapture.CaptureScreenshot(file);
+        }
         void Verify(bool ok,[System.Runtime.CompilerServices.CallerLineNumber]int line=0){if(!ok)Debug.LogError("CHENNAI check failed at "+line);}
         review=true;tour=false;SetCursor();Directory.CreateDirectory(path);
         foreach(int i in new[]{0,1,2,3,4,5,6,7,8,9,10}){
             Arrive(i);
             for(int j=0;j<15;j++){Transit(.08f);CameraPose();yield return null;}
-            ScreenCapture.CaptureScreenshot(Path.Combine(path,i+".png"));
+            Picture(Path.Combine(path,i+".png"));
             Debug.Log("CHENNAI visit "+spots[i].name+" "+player);
             yield return null;
         }
@@ -505,7 +509,7 @@ public sealed partial class Chennai : MonoBehaviour {
         for(int i=0;i<30;i++){Move(Forward(yaw)*.25f);CameraPose();yield return null;}
         Verify((player-origin).magnitude>7);Debug.Log("CHENNAI drive distance "+(player-origin).magnitude);
         Verify(ExitCar());CameraPose();yield return null;
-        ScreenCapture.CaptureScreenshot(Path.Combine(path,"walk.png"));yield return null;
+        Picture(Path.Combine(path,"walk.png"));yield return null;
         var previous=car;
         Verify(ClosestDoor()==car);
         Interact(car,true,true,.016f);
@@ -523,9 +527,9 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         Directions(7);Verify(routing&&remaining>12000);
         Debug.Log("CHENNAI directions "+remaining+" m "+network.path.Count+" nodes");CameraPose();yield return null;
-        ScreenCapture.CaptureScreenshot(Path.Combine(path,"route.png"));yield return null;
+        Picture(Path.Combine(path,"route.png"));yield return null;
         Verify(!AtSea(spots[6].Pin) && !AtSea(spots[7].Pin) && AtSea(V(10200,-50)));
-        OpenGuide();yield return null;ScreenCapture.CaptureScreenshot(Path.Combine(path,"map.png"));
+        OpenGuide();yield return null;Picture(Path.Combine(path,"map.png"));
         yield return null;map=false;
         if(routing && network.path.Count>15){
             float original=remaining;
@@ -536,7 +540,7 @@ public sealed partial class Chennai : MonoBehaviour {
             }
             Verify(remaining<original && segment>=10);
             Stream(player,true);CameraPose();yield return null;
-            ScreenCapture.CaptureScreenshot(Path.Combine(path,"guidance.png"));yield return null;
+            Picture(Path.Combine(path,"guidance.png"));yield return null;
             player=network.path[16]+V(130,0);
             lastRoute=Time.time-4;Progress();
             Verify(routing && Time.time-lastRoute<1);
@@ -552,7 +556,7 @@ public sealed partial class Chennai : MonoBehaviour {
         OpenGuide();TestMapClick(882,349);Verify(map&&selection==pinID);
         ChooseTrip(true);Verify(!map&&target==pinID&&routing);
         OpenGuide();TestMapClick(1107,157);Verify(map&&selection==3);
-        ScreenCapture.CaptureScreenshot(Path.Combine(path,"choose.png"));yield return null;
+        Picture(Path.Combine(path,"choose.png"));yield return null;
         ChooseTrip(false);Verify(!map&&target==3&&!routing&&mode==Mode.Drive && (player-spots[3].Road).magnitude<35);
         Arrive(6);
         for(int i=0;i<6;i++)Verify(icons[i].width>100);
@@ -567,7 +571,7 @@ public sealed partial class Chennai : MonoBehaviour {
                 if(Vector3.Dot(-sun.transform.forward,bay.normal)<.06f)continue;
                 mode=Mode.Fly;player=eye;
                 yaw=Quaternion.LookRotation(bay.center-eye).eulerAngles.y;pitch=-5;hidden=true;CameraPose();yield return null;
-                ScreenCapture.CaptureScreenshot(Path.Combine(path,"front"+shots+".png"));yield return null;shots++;
+                Picture(Path.Combine(path,"front"+shots+".png"));yield return null;shots++;
             }
         }
         Debug.Log("STREETS clear shop cameras "+shots);
@@ -599,7 +603,7 @@ public sealed partial class Chennai : MonoBehaviour {
             Verify((player-crossing).magnitude>6&&player.y>2);
             helpTime=0;noticeUntil=0;
             View(crossing,crossing+V(76,-115,62));yield return null;
-            ScreenCapture.CaptureScreenshot(Path.Combine(path,"bridge.png"));yield return null;
+            Picture(Path.Combine(path,"bridge.png"));yield return null;
         }
         hidden=true;
         foreach(bool metro in new[]{true,false}){
@@ -609,7 +613,7 @@ public sealed partial class Chennai : MonoBehaviour {
             for(int i=0;i<25;i++)run.Step(.1f);
             Verify((first.position-before).sqrMagnitude>4);
             View(first.position-first.forward*19+U,first.position+first.right*25+first.forward*21+U*8);
-            yield return null;ScreenCapture.CaptureScreenshot(Path.Combine(path,metro?"metro.png":"rail.png"));yield return null;
+            yield return null;Picture(Path.Combine(path,metro?"metro.png":"rail.png"));yield return null;
         }
         var demo=buses.Find(b=>b.route.calls.Length>2&&b.route.number.Length>0&&b.run.Length>4500);
         Verify(demo!=null);
@@ -621,7 +625,7 @@ public sealed partial class Chennai : MonoBehaviour {
             target=Array.FindIndex(spots,p=>p!=null && p.name=="Otteri");if(target<0)target=7;
             var bus=demo.body;
             View(bus.position+U*1.8f,bus.position+bus.forward*11-bus.right*3.1f+U*2.43f);
-            yield return null;ScreenCapture.CaptureScreenshot(Path.Combine(path,"bus.png"));yield return null;
+            yield return null;Picture(Path.Combine(path,"bus.png"));yield return null;
             Debug.Log("MOBILITY bus "+demo.route.number+" "+demo.route.origin+" to "+demo.route.destination+" near "+demo.area);
         }
         Arrive(0,true);Verify(locality.name=="Park Town");
@@ -630,7 +634,7 @@ public sealed partial class Chennai : MonoBehaviour {
         foreach(var point in signChecks){
             Verify(ReviewSign(point));
             for(int i=0;i<5;i++){Transit(.05f);yield return null;}
-            ScreenCapture.CaptureScreenshot(Path.Combine(path,"sign"+RoundToInt(point.x)+".png"));yield return null;
+            Picture(Path.Combine(path,"sign"+RoundToInt(point.x)+".png"));yield return null;
         }
         Verify(locality!=initialArea);
         Debug.Log("STREETS checked locality changes and road signs");
