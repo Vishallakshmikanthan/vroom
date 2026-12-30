@@ -199,6 +199,20 @@ SubShader {
    }
    // The teaching blocks share tile origins. Sample the storeys in world
    // space so the upper galleries also have lit windows after sunset.
+   if(kind==42){
+      // Office curtain walls. Keep the physical mullions and lightly vary
+      // adjacent panes with blinds, reflected sky and occupied rooms.
+      float2 cell=float2(dot(p.xz,float2(-N.z,N.x))/1.76,p.y/3.65);
+      float2 id=floor(cell);
+      float shade=hash(id), room=hash(float2(floor(id.x*.23),id.y));
+      float blind=step(.73,shade)*smoothstep(.35,.44,frac(cell.y));
+      float seam=smoothstep(.015,.06,abs(frac(cell.x)-.5));
+      base*=lerp(.54,1.,seam)*(.72+.38*shade+.34*blind);
+      extra=reflection(R,p)*(.18+.38*f)*(.54+.46*vis);
+      extra+=float3(.036,.078,.115)*saturate(.65+R.y)*(1.-_Evening);
+      extra+=_Evening*seam*step(.61,room*.68+shade*.32)*lerp(float3(.88,.53,.23),float3(.42,.66,.84),step(.52,room))*(.5+blind*.3);
+      gloss=.34;shine=106;
+   }
    if(kind==40){
       float across=dot(p.xz,float2(-N.z,N.x));
       float seed=hash(float2(floor(across*.18),floor(p.y/3.6)));
