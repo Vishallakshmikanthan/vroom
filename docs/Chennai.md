@@ -1,9 +1,5 @@
 # Vroom · Chennai
 
-Start with the [Rounds 4–7 player guide](Chennai-phase-2.md) for spoken scenes, contacts, radio, police, home upgrades and Malar’s Mylapore job. The [audio manifest](Chennai-audio.md) covers the cast and station.
-
-The [Round 1 guide](Chennai-round-1.md) covers Arjun's opening call, free travel home, jobs, camera controls and checkpoints. The [Round 2 guide](Chennai-round-2.md) covers Chapter 1 (`M01`–`M05`), skippable scenes, mission states, practice replay, Chapter 1 activities and the morning-after payoff. The [Round 3 guide](Chennai-round-3.md) covers neighbours, conversation controls, daily routines and saved memories. The Living City Windows player is **VroomUnity/Builds/ChennaiLiving/Chennai.exe**. Keep its companion folders alongside it.
-
 [Explore the street and interior guide](Chennai-streets.md) for the new station, airport, shop and water views.
 
 [Browse the city gallery](Chennai-gallery.md) · [Open the Blender scene](../art/Chennai.blend) · [Explore the city assets](../VroomUnity/Assets/StreamingAssets/Chennai/)
@@ -18,10 +14,9 @@ Launch the latest Windows build with its companion folders intact. The default b
 | Enter | Select the top search result, then confirm Drive there. |
 | G | Pick up a nearby passenger while stopped. Follow the route and stop within 26 m of road access to complete the fare. |
 | F | Return to the car from a landmark or step out of a stopped car into third-person view. Stand at the door and tap F to get back in. |
-| Hold F | Stand at another available sedan’s door for 1.4 seconds to take it. Witnesses can call the police. Stop and press B to surrender. |
+| Hold F | Stand at another available sedan’s door for 1.4 seconds to take it. Your previous vehicle stays parked. |
 | X | Cancel the route and any active fare |
 | WASD | Drive, walk or fly |
-| Q on foot | Talk to the nearest named resident or resume a paused conversation. Use 1 to chat, 2 for an offer, Enter to say goodbye or Esc to pause. |
 | E on foot | Enter at a doorway prompt. Use E or Esc to return outside. Supported map destinations also offer **Explore inside**. |
 | Space | Brake in the car |
 | Mouse | Look around on foot or in flight. Hold the right button to orbit while driving. |

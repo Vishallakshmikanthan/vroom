@@ -1,12 +1,12 @@
 # Vroom Chennai • Phase 2 — The Living City
 
-**Windows x64 · Single-player · Chapter 1 and Mylapore expansion**
+**Archived proposal · Removed from the Chennai player**
 
-[Play the Windows build](VroomUnity/Builds/ChennaiLiving/Chennai.exe) · [Controls and saves](docs/Chennai-phase-2.md) · [Audio credits and scripts](docs/Chennai-audio.md) · [Milestones and verification](#build-order-and-release-gates)
+The targets below are historical. Use the [current guide](README.md) for the active build.
 
-Answer Madhavan's call, leave your flat and meet him downstairs. The story plays aloud. Scenes advance automatically, movement lets you leave ordinary conversations and **Space** skips a scene without choosing for you. Use **I** for a callback and **N** for directions. You can follow the chapter with captions switched off.
+Build one neighbourhood where people recognise the player, give them reasons to travel and remember what happened. The first proof is a breakfast invitation that turns into a paid favour. Come back the next morning and the tea shop owner should have something different to say.
 
-The seven rounds below record the design. The first playable chapter includes five missions, the next morning's consequences and one branching job in Mylapore. The later activity waves, additional radio stations, multiplayer and further chapters remain future work. The cast follows the existing Madhava Lane game. Madhavan, Lakshmi, Meenakshi, Durga and Krishna correspond to the design names Kavin, Revathi, Meena, Nila and Arul.
+The seven rounds record the design decisions. **Build in milestone order** at the end of this file. The first release target is one complete five-mission chapter. The larger catalogues guide later releases. Names, locations and tuning values below are working defaults.
 
 ## Round 1 — Identity and player experience
 
@@ -75,8 +75,6 @@ Give named residents stable identities separate from the moving street crowd. St
 
 ## Round 4 — Phone, radio and conversations
 
-**In the build** · Eight fictional voices cover 107 Tamil and Tanglish clips. Windows supplies supporting English speech and directions. **P** answers, **O** defers, **I** opens Contacts and **Z** toggles the radio. Inbox and Wallet have pages. The Audio tab controls three levels and captions. The [broadcast log](docs/Chennai-audio.md) lists four original tracks. A collision interrupts speech and the current line restarts. Mission outcomes affect which news can air.
-
 **Phone.** Start with contacts, incoming calls, missed calls, messages, jobs and GPS links. Accept, decline or call back. Queue calls during conversations and cutscenes. Keep a short objective summary after each important call. Add a camera, gallery, banking and event listings later.
 
 **Radio.** Launch one fictional station, *Madras Meter FM*. Build a ten-minute pilot with an original station ID, two RJ segments, weather and traffic reports, fictional ads, original or licensed tracks and conditional news. Follow with independent music and talk stations. Track asset rights in the content manifest.
@@ -88,8 +86,6 @@ Give named residents stable identities separate from the moving street crowd. St
 **Pass when** a call interrupts the radio cleanly, declining creates a usable callback, and only the correct post-mission bulletin plays after a reload.
 
 ## Round 5 — Crime, police and consequences
-
-**In the build** · A single patrol responds to observed vehicle theft. It searches around the last sighting after losing visual contact. Escape or stop and press **B** to surrender. The fine is capped at the cash on hand. The safe return preserves story progress.
 
 Separate immediate police attention from lasting local reputation. Give players a lawful path through the story. M05's pursuing vehicle belongs to the fictional client. Police respond separately to observed offences.
 
@@ -106,8 +102,6 @@ Start with one patrol and a witnessed vehicle theft. Add fines, surrender, arres
 
 ## Round 6 — Money, property and progression
 
-**In the build** · Press **4** at home for clothes, repairs, a tune, parking, the loft and the stall share. The supply run pays ₹70 plus ₹55 for an owner. The version 4 wallet records each payment and migrates older balances. The [player guide](docs/Chennai-phase-2.md) records prices and the test fare.
-
 - Use one rupee wallet and a transaction history. Route existing fares, rewards, purchases and fines through it. Give each completed job instance a unique transaction ID so retries cannot pay twice.
 - Start with a rented flat, access to a basic car and ₹500. Trial values are ₹20 for tea, ₹150 for the grocery favour and ₹100 for an optional fuel top-up. Measure actual fare earnings before pricing upgrades.
 - Progress from clothing, meals and repairs to vehicle upgrades, garage spaces, better homes and businesses. Homes offer a wardrobe, rest, saves and parking. Businesses unlock staff, supply jobs and income tied to activity.
@@ -116,8 +110,6 @@ Start with one patrol and a witnessed vehicle theft. Add fines, surrender, arres
 **Pass when** balance and ownership reconcile after saving, restarting and cancelling. A broke player can always walk home and access a paying job.
 
 ## Round 7 — City simulation and technical priorities
-
-**In the build** · The shared story clock runs at two minutes per game hour. A stranded driver appears near the garage in rain, race invitations depend on respect and time, and the airport reminder checks availability. After M05 sleep at home, call Malar with **I → 7**, and find her in Mylapore. Deliver her flowers and choose between ₹180 and local trust. The [district asset](VroomUnity/Assets/Chennai/Resources/Mylapore.asset) holds the delivery endpoints and rewards.
 
 ### World rules
 
@@ -137,7 +129,7 @@ Work in `VroomUnity/Assets/Scenes/Chennai.unity`. Paths below are relative to [t
 | `ChennaiLighting.cs`, `ChennaiWeather.cs` | Share time and rain state with schedule and encounter rules. Ensure indoor and map early returns cannot silently skip required events. |
 | `ChennaiDriver.cs`, `ChennaiCockpit.cs` | Integrate camera switching, passenger presentation and vehicle audio. Check visibility and clipping in every supported car. |
 
-### Technical design
+### Proposed implementation
 
 1. Put independent C# rules under `Assets/Chennai/LivingCity/`. Use small adapters in the existing partial Chennai class. Keep authored missions, characters, dialogue and broadcasts in ScriptableObjects with stable string IDs. Validate links, duplicate IDs, missing destinations and unreachable steps before building.
 2. Publish events such as `FareCompleted`, `ChoiceCommitted` and `DayChanged`. Consumers update the journal, wallet, relationships and bulletin queue once per event. Keep mission logic independent of scene object names.
@@ -147,44 +139,19 @@ Work in `VroomUnity/Assets/Scenes/Chennai.unity`. Paths below are relative to [t
 
 ## Build order and release gates
 
-Checks below record the playable Windows scope verified by the automated runs. Listening quality and on-screen review are listed separately below.
+Each milestone ends in a playable Windows build. Check the box only after its gate passes. Record the build path, test results and known issues alongside the checklist.
 
 | Done | Milestone | Exit gate |
 |---|---|---|
-| [x] | **B0 · Baseline and locations** | Build the current scene, profile the route, verify entrances and record exact spawn points. Smoke-test walking, driving, map, fare, interior, weather and tour. |
-| [x] | **B1 · Breakfast** | Build minimum clock, interaction, phone, dialogue, checkpoint and journal support for M01. Decline, call back, meet Kavin and reach breakfast on foot or by car. Reload at the stall. |
-| [x] | **B2 · A remembered favour** | Complete M02, wallet, resident schedules and next-day dialogue. Test both choices, duplicate reward protection and Meena's optional request. |
-| [x] | **B3 · A working neighbourhood** | Complete M03, fare integration, fuel bonus, rain encounter and radio pilot. Test cancellation, interrupted audio and zero cash. |
-| [x] | **B4 · Marina at night** | Complete M04 with time skipping, race checkpoints, rival reactions, win, loss and rematch. Test camera switching on foot and in vehicles. |
-| [x] | **B5 · Consequences** | Complete M05, client pursuit, police prototype and next-day reactions. Verify both branches, escape, surrender and save recovery. |
-| [x] | **B6 · Chapter 1 release** | Polish performances, subtitles, audio, cutscenes and controls. Run the complete chapter on a fresh profile and a resumed save. Repeat B0 checks and profile comparisons. |
-| [x] | **B7 · Expansion** | Add a second neighbourhood using the same authoring tools. Prove a new resident, job and story branch work without changing core systems before scaling the catalogue. |
+| [ ] | **B0 · Baseline and locations** | Build the current scene, profile the route, verify entrances and record exact spawn points. Smoke-test walking, driving, map, fare, interior, weather and tour. |
+| [ ] | **B1 · Breakfast** | Build minimum clock, interaction, phone, dialogue, checkpoint and journal support for M01. Decline, call back, meet Kavin and reach breakfast on foot or by car. Reload at the stall. |
+| [ ] | **B2 · A remembered favour** | Complete M02, wallet, resident schedules and next-day dialogue. Test both choices, duplicate reward protection and Meena's optional request. |
+| [ ] | **B3 · A working neighbourhood** | Complete M03, fare integration, fuel bonus, rain encounter and radio pilot. Test cancellation, interrupted audio and zero cash. |
+| [ ] | **B4 · Marina at night** | Complete M04 with time skipping, race checkpoints, rival reactions, win, loss and rematch. Test camera switching on foot and in vehicles. |
+| [ ] | **B5 · Consequences** | Complete M05, client pursuit, police prototype and next-day reactions. Verify both branches, escape, surrender and save recovery. |
+| [ ] | **B6 · Chapter 1 release** | Polish performances, subtitles, audio, cutscenes and controls. Run the complete chapter on a fresh profile and a resumed save. Repeat B0 checks and profile comparisons. |
+| [ ] | **B7 · Expansion** | Add a second neighbourhood using the same authoring tools. Prove a new resident, job and story branch work without changing core systems before scaling the catalogue. |
 
-### Verification record
+### First development session
 
-The Windows player is **VroomUnity/Builds/ChennaiLiving/Chennai.exe**. Build with Unity 6000.3.29f1 using **Vroom → Build Chennai for Windows** and set `CHENNAI_BUILD_PATH` to `Builds/ChennaiLiving/Chennai.exe`. The [location survey](docs/Chennai-round-1.md) lists all nine access points. The [chapter walkthrough](docs/Chennai-round-2.md) and [resident guide](docs/Chennai-round-3.md) cover earlier decisions.
-
-Each test switch takes a separate output folder. The tests use their own profiles. The chapter survey simulates player inputs and moves between set locations to exercise mission transitions. Its checks measure recovery and progression. They do not measure race difficulty or prove a human can navigate every route without assistance.
-
-| Windows run | Result |
-| --- | --- |
-| `-livingTest` | 281 checks passed. The chapter reached the morning after M05 twice, once from a fresh profile without reloading and once after loading the M02 checkpoint. The suite also exercised both M02 and M05 branches, missed calls, timed scenes, radio interruption, police sight, wallet migration, the rain encounter, both Mylapore outcomes and backup recovery. |
-| `-chennaiRoadTest` | Zero failed checks. Three offscreen camera images saved. |
-| `-chennaiWeather` | Completed with no failed checks. Offscreen dry and rainy 95th-percentile frame times were 11.37 and 11.14 ms. |
-| `-chennaiTest` | Completed with no failed checks across the tour, map and route logic, walking, vehicles, passenger interaction and street checks. |
-
-The [Windows ZIP](VroomUnity/Builds/Vroom-Chennai-Phase-2-Windows-x64.zip) contains the player, its runtime files and a quick-start guide. The local test runs wrote logs into `.local/phase2-<switch>/log.txt`. The backup test deliberately corrupts a temporary checkpoint and verifies that the previous one loads.
-
-| Same-machine sample | Round 3 p95 | Phase 2 p95 | Round 3 allocated | Phase 2 allocated |
-| --- | ---: | ---: | ---: | ---: |
-| Madhava Lane | 11.11 ms | 11.11 ms | 325.6 MB | 330.3 MB |
-| Junction | 11.11 ms | 11.11 ms | 325.4 MB | 330.7 MB |
-| Marina | 11.12 ms | 11.11 ms | 323.0 MB | 328.4 MB |
-
-Each sample uses 80 frames after 30 warm-up frames in a hidden player near the 90 fps cap. All three stayed within the 10% frame-time threshold. These short samples cannot establish long-session memory behaviour.
-
-### Scope and remaining review
-
-- The build contains the Chapter 1 activity wave, one station, one police patrol and one Mylapore delivery. The new district uses a configurable delivery asset, the existing schedule and encounter loop, wallet, phone and navigation. Its contact and save state are registered in code. Adding a second concurrent expansion will require more registration work. Authored missions and resident dialogue still use C# catalogues.
-- The 107 voice files and four music tracks passed signal and duration checks. The test player produced offline speech and played the expected clip IDs. Tamil pronunciation, acting and the perceived music mix still need a listening pass. Windows speech varies with installed voices.
-- Offscreen camera images cover the world. They exclude the final interface overlay. The controls were exercised with synthetic input. A visible-window review of subtitle placement and legibility remains open.
+Start with **B0**, then build the shortest complete M01 path. Capture a baseline using [the Chennai build guide](VroomUnity/README.md). Walk the proposed lane, test both routes to breakfast and record any missing geometry. Create the first playable save with only Kavin, one incoming call, a meeting point and the breakfast destination. Leave the wider job catalogue for its scheduled waves.
