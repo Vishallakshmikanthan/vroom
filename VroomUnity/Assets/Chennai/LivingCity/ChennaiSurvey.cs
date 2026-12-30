@@ -188,12 +188,14 @@ public sealed partial class Chennai {
         Check(LoadStory(file+".bak")?.HasKeys==true,"backup retained");
         var skip=new ChennaiStory();skip.Miss();skip.introduced=true;
         Check(skip.Start(Career.Business)&&skip.CanCall&&skip.cash==500,"work without breakfast");
-        CloseInterior();
+        yield return SurveyRound2(folder,keyboard,Press,Check,Capture,false);
+        yield return SurveyRound2(folder,keyboard,Press,Check,Capture,true);
+        if(room)CloseInterior();
         foreach(var q in new[]{Lane(LaneSite.Flat).Pin,V(8316,6467),V(8891,6027)}){
             player=q;Stream(q,true);Physics.SyncTransforms();CameraPose();
             var samples=new float[80];
             for(int j=-30;j<samples.Length;j++){
-                Transit(.016f);UpdateFriend(.016f);CameraPose();yield return null;
+                Transit(.016f);UpdateFriend(.016f);UpdateNamedResidents(.016f);CityTick(.016f);CameraPose();yield return null;
                 if(j>=0)samples[j]=Time.unscaledDeltaTime*1000;
             }
             Array.Sort(samples);Debug.Log("PROFILE "+q+" p95 "+samples[75]+" memory "+UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong());
