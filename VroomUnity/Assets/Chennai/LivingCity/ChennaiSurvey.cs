@@ -190,6 +190,7 @@ public sealed partial class Chennai {
         Check(skip.Start(Career.Business)&&skip.CanCall&&skip.cash==500,"work without breakfast");
         yield return SurveyRound2(folder,keyboard,Press,Check,Capture,false);
         yield return SurveyRound2(folder,keyboard,Press,Check,Capture,true);
+        yield return SurveyCity(folder,keyboard,Press,Check,Capture);
         if(room)CloseInterior();
         foreach(var q in new[]{Lane(LaneSite.Flat).Pin,V(8316,6467),V(8891,6027)}){
             player=q;Stream(q,true);Physics.SyncTransforms();CameraPose();
