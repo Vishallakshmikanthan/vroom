@@ -186,6 +186,7 @@ public sealed partial class Chennai {
             if(area.Contains(point))Panel(new Rect(point.x-4,point.y-4,8,8),Color.yellow);
         }
         MapRoute(area,Pixel,false);
+        PatrolMap(area,Pixel);
         if(overview)MapControls(area,center,Pixel);
         if(target==pinID || routing){
             var dest=Pixel(spots[target].Pin);

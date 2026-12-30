@@ -96,6 +96,7 @@ public sealed partial class Chennai {
         candidate=null;hold=0;hint="";
         if(!familiar)Notify("Stolen vehicle   /   Previous car left behind");
         ReturnCar();CameraPose();
+        if(!familiar)TheftReport();
     }
     void VehicleInput(Keyboard kb,float dt){
         bool pressed=Tap(Door)||kb?.fKey.wasPressedThisFrame==true;

@@ -81,6 +81,10 @@ public sealed partial class Chennai {
             for(int i=laneStart;i<pinID;i++)RadarDot(spots[i].Pin,6,C(0x81e6c4,255));
             if(TrackedWorldPoint() is Vector3 goal)RadarDot(goal,10,C(0xffad28,255));
             if(inMarinaRace&&rivalCar)RadarDot(rivalPos,8,C(0x48efc9,255));
+            if(PoliceActive){
+                RadarDot(policePosition,8,C(0x5093ff,255));
+                RadarDot(LastSeen,9,C(0xff6259,255));
+            }
             if(inPursuit&&pursuerCar)RadarDot(pursuerPos,10,C(0xf24444,255));
         }
         // Fixed forward arrow with a dark outline.

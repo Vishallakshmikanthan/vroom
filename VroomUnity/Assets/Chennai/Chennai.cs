@@ -284,7 +284,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         ReadPads(mouse);
-        SoundHorn(sheet==Sheet.None&&!InCutscene&&(!hidden&&Down(Horn)||kb?.bKey.isPressed==true),Time.unscaledDeltaTime);
+        SoundHorn(!PoliceActive&&sheet==Sheet.None&&!InCutscene&&(!hidden&&Down(Horn)||kb?.bKey.isPressed==true),Time.unscaledDeltaTime);
         if(kb==null&&Touchscreen.current==null)return;
         if(story!=null&&map)TickRadio(Time.deltaTime);
         if(story!=null&&!map&&StoryInput(kb,Time.deltaTime))return;

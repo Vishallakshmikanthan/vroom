@@ -35,8 +35,17 @@ public sealed partial class Chennai {
         malar=CreateNamedNpc(district.resident,district.colour,.97f,1);
         motorist=CreateNamedNpc("Stranded driver","939456",.97f,3);
         brokenCar=CityCar("Breakdown",0xc99940);
+        cruiser=CityCar("Traffic patrol",0xe8eeee);
+        for(int i=0;i<2;i++){
+            var light=new GameObject("Patrol beacon").AddComponent<Light>();
+            light.transform.SetParent(cruiser,false);
+            light.transform.localPosition=V(i==0?-.48f:.48f,0,1.65f);
+            light.color=i==0?Color.red:Color.blue;light.range=8;
+            beacons[i]=light;
+        }
         ApplyJacket();
     }
+    readonly Light[] beacons=new Light[2];
     void ApplyJacket(){
         wasWearing=story.wearJacket;
         var props=new MaterialPropertyBlock();
@@ -76,8 +85,10 @@ public sealed partial class Chennai {
         return true;
     }
     void CityTick(float dt){
-        if(story==null||!brokenCar)return;
+        if(story==null||!cruiser)return;
         if(wasWearing!=story.wearJacket)ApplyJacket();
+        PoliceTick(dt);
+        for(int i=0;i<2;i++)beacons[i].intensity=PoliceActive&&((int)(Time.time*6)%2)==i?12:0;
         if(tour||room||mode==Mode.Fly){
             EndEncounter();malar.root.gameObject.SetActive(false);return;
         }
@@ -127,6 +138,10 @@ public sealed partial class Chennai {
     }
 
     bool CityInput(Keyboard kb,float dt){
+        if(PoliceActive&&kb.bKey.wasPressedThisFrame){
+            if(Abs(velocity)<1)Surrender();else Notify("Stop first, then press B");
+            return true;
+        }
         if(PhoneTick(kb,dt))return true;
         if(kb.iKey.wasPressedThisFrame){sheet=Sheet.Journal;journalTab=4;hidden=false;return true;}
         if(AtFlat&&kb.digit4Key.wasPressedThisFrame){sheet=Sheet.HomeShop;return true;}
@@ -202,7 +217,8 @@ public sealed partial class Chennai {
     }
     void CityHUD(float w,float h){
         string info="";
-        if(incoming!="")info=incoming+" calling    P   Answer     O   Later";
+        if(PoliceActive)info="THEFT    /    "+patrol.state+"   ·   "+(patrol.state==PatrolState.Pursuit?"Break sight":CeilToInt(patrol.time)+" s")+"    B   Surrender stopped";
+        else if(incoming!="")info=incoming+" calling    P   Answer     O   Later";
         else if(!room){
             if(nearbyEvent==Encounter.Breakdown)info=NearBreakdown?"E   Help driver    + Rs 90":"Yellow sedan    /    "+Metres((player-breakdownPosition).magnitude)+"   Stop and walk over";
             else if(nearbyEvent==Encounter.Race)info="Y   Meet Durga at Marina for practice";
