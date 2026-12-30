@@ -211,7 +211,7 @@ public sealed partial class Chennai {
             Box(start+width*.96f*sign-U*.27f+normal*.2f,dir*.024f,normal*.29f,.049f,metal);
     }
     void Structure(int kind,float height,int count,int record){
-        if(TeachingBlock(record,count,height))return;
+        if(TeachingBlock(record,count,height)||WorkBuilding(record,count,height))return;
         if(campusUse.TryGetValue(record,out var use)){
             for(int j=0;j<count;j++){
                 var a0=poly[j];var b0=poly[(j+1)%count];
