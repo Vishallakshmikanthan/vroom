@@ -376,8 +376,19 @@ public sealed partial class Chennai {
         GUI.FocusControl("search");
         if(input!=query){query=input;Search();}
         if(query.Length==0)Text(x+10,148,458,18,"Search companies, areas, shops or stops",new Color(.63f,.72f,.74f));
-        float height=h-293;
-        scroll=GUI.BeginScrollView(new Rect(x,203,485,height),scroll,new Rect(0,0,458,found.Count*53));
+        float listTop=203;
+        if(query=="employment hubs"||query=="regional workplaces"||query=="software companies"||query=="industries"){
+            void Filter(int slot,string caption,string search){
+                if(GUI.Button(new Rect(x+slot*122,194,114,30),caption)){
+                    query=search;Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
+                }
+            }
+            Filter(0,"Hubs","employment hubs");Filter(1,"Software","software companies");
+            Filter(2,"Industry","industries");Filter(3,"South · 3D","regional workplaces");
+            listTop=233;
+        }
+        float height=h-90-listTop;
+        scroll=GUI.BeginScrollView(new Rect(x,listTop,485,height),scroll,new Rect(0,0,458,found.Count*53));
         for(int j=Max(0,FloorToInt(scroll.y/53));j<Min(found.Count,CeilToInt((scroll.y+height)/53)+1);j++){
             int id=found[j];var item=spots[id];var r=new Rect(0,j*53,458,50);
             bool hover=r.Contains(Event.current.mousePosition);
