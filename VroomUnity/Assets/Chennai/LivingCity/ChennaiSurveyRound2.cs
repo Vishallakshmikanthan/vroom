@@ -286,5 +286,6 @@ public sealed partial class Chennai {
         yield return Press(TestKey.Enter);
         Check(!inMarinaRace&&story.m04Outcome==savedM04Outcome&&story.GetRecord(MissionId.Act_RacePractice).completions>=1,"r2 race practice preserves m04 story outcome");
         CleanupRace();CleanupPursuit();
+        yield return SurveyRound3(folder,Press,Check,reloadM05A,reloadM05B,Capture);
     }
 }
