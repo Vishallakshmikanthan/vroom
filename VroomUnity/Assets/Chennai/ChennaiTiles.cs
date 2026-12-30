@@ -111,7 +111,7 @@ public sealed partial class Chennai {
     int visibleBays;
     void LateUpdate(){
         if(rainRenderer)rainRenderer.enabled=rain>.001f && !room && !map;
-        if(room)return;
+        if(room||previewSite!=null)return;
         UpdateStreetDetails();
         if(review){VehicleLights();LightStreets();}
         int used=0;

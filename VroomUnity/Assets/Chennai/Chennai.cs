@@ -111,6 +111,7 @@ public sealed partial class Chennai : MonoBehaviour {
         PondyBazaar();
         MarinaWalk();
         ReadWorkplaces();
+        ReadSouthParks();
         for(int i=0;i<spots.Length;i++){
             var s=spots[i];
             if(string.IsNullOrEmpty(s.model))continue;
@@ -161,6 +162,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
     void OnDestroy(){
+        if(southModel)Destroy(southModel.GetComponent<MeshFilter>().sharedMesh);
         foreach(var mesh in residentOutfits.Values)Destroy(mesh);
         if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
         Destroy(coneMesh);ReleaseCockpit();RestoreWeather();
@@ -270,6 +272,7 @@ public sealed partial class Chennai : MonoBehaviour {
     void Update(){
         if(review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
+        if(previewSite!=null){SouthControls(kb,mouse);return;}
         ReadPads(mouse);
         SoundHorn(!hidden&&Down(Horn)||kb?.bKey.isPressed==true,Time.unscaledDeltaTime);
         if(kb==null&&Touchscreen.current==null)return;

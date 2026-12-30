@@ -214,7 +214,7 @@ public sealed partial class Chennai {
         if(passenger>=0||mode!=Mode.Drive||Abs(velocity)>1||nearPerson<0)return;
         int id=-1;float best=5000;
         for(int j=0;j<pinID;j++){
-            if(spots[j].group=="Flyover")continue;
+            if(spots[j].group=="Flyover"||southSites.ContainsKey(j))continue;
             float d=(player-spots[j].Road).magnitude;
             if(d<360||d>best)continue;
             id=j;best=d;
