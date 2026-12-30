@@ -156,6 +156,8 @@ public sealed partial class Chennai : MonoBehaviour {
         if(areas>=0 && areas+1<args.Length)StartCoroutine(LandmarkReview(args[areas+1],true));
         int shops=Array.IndexOf(args,"-chennaiPlaces");
         if(shops>=0 && shops+1<args.Length)StartCoroutine(LandmarkReview(args[shops+1],places:true));
+        int jobs=Array.IndexOf(args,"-chennaiWorkplaces");
+        if(jobs>=0&&jobs+1<args.Length)StartCoroutine(ReviewWorkplaces(args[jobs+1]));
         int architecture=Array.IndexOf(args,"-chennaiArchitecture");
         if(architecture>=0&&architecture+1<args.Length)StartCoroutine(LandmarkReview(args[architecture+1],architecture:true));
         int streets=Array.IndexOf(args,"-chennaiStreets");
