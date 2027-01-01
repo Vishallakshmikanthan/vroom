@@ -120,8 +120,7 @@ public sealed partial class Chennai {
     float DriveMass=>powertrain.mass;
     float DriveLimit=>powertrain.limit;
     float ReverseLimit=>powertrain.bike?2.2f:Min(12,DriveLimit*.2f);
-    readonly EngineVoice engineVoice=new();
-    AudioClip engineClip;
+    AudioSource exhaust,pull;
 
     void ResetPowertrain(){
         BikeLean=shiftCut=engineLoad=0;DriveGear=1;
@@ -129,25 +128,20 @@ public sealed partial class Chennai {
     void SelectPowertrain(string meshName,string displayName,bool twoWheeler,float length){
         powertrain=MotorFor(meshName,displayName,twoWheeler,length);
         ResetPowertrain();
-        engineVoice.spec=powertrain;engineVoice.rpm=powertrain.idle;engineVoice.load=0;
-        if(!motor)motor=gameObject.AddComponent<AudioSource>();
-        if(!engineClip){
-            #if UNITY_WEBGL && !UNITY_EDITOR
-            var buffer=new float[EngineVoice.SampleRate*2];
-            engineVoice.Read(buffer);
-            engineClip=AudioClip.Create("Vehicle engine",buffer.Length,1,EngineVoice.SampleRate,false);
-            engineClip.SetData(buffer,0);
-            #else
-            engineClip=AudioClip.Create("Vehicle engine",EngineVoice.SampleRate*2,1,EngineVoice.SampleRate,true,engineVoice.Read);
-            #endif
-            motor.clip=engineClip;motor.loop=true;motor.spatialBlend=0;motor.pitch=1;motor.volume=0;
-            motor.Play();
+        if(motor)return;
+        AudioSource Loop(string sample){
+            var source=gameObject.AddComponent<AudioSource>();
+            source.clip=Resources.Load<AudioClip>(sample);
+            source.loop=true;source.spatialBlend=0;source.volume=0;
+            source.Play();
+            return source;
         }
+        motor=Loop("Ignition");exhaust=Loop("Exhaust");pull=Loop("Pull");
     }
     void ReleasePowertrain(){
-        if(!engineClip)return;
-        if(motor){motor.Stop();motor.clip=null;}
-        Destroy(engineClip);
+        if(motor)motor.Stop();
+        if(exhaust)exhaust.Stop();
+        if(pull)pull.Stop();
     }
 
     void DrivePowertrain(float dt,float throttle,float steering,bool brake){
@@ -179,7 +173,7 @@ public sealed partial class Chennai {
     void TickPowertrain(float dt){
         if(!motor)return;
         bool running=mode==Mode.Drive&&!map&&!room&&!tour&&!review&&previewSite==null&&!stranded&&dt>0;
-        if(!running){motor.volume=0;engineVoice.load=0;return;}
+        if(!running){motor.volume=exhaust.volume=pull.volume=0;return;}
         var t=powertrain;
         float speed=Abs(velocity);
         float ratio=Clamp01(speed/(velocity<0?ReverseLimit:t.ShiftSpeed(DriveGear)));
@@ -188,62 +182,17 @@ public sealed partial class Chennai {
             float clutch=t.gears==1?.65f:.24f;
             rpm=Max(rpm,Lerp(t.idle,t.redline*clutch,engineLoad));
         }
-        engineVoice.rpm=rpm;engineVoice.load=engineLoad;
-#if UNITY_WEBGL && !UNITY_EDITOR
-        motor.pitch=Lerp(1,3,ratio);
-#endif
-        engineVoice.speed=speed;
-        motor.volume=MoveTowards(motor.volume,.29f,dt*2.8f);
-    }
-
-    // One persistent mono stream. Only the audio thread owns phase, filter
-    // and noise state. Per-buffer controls are published by the game thread.
-    sealed class EngineVoice {
-        public const int SampleRate=44100;
-        public volatile MotorSpec spec;
-        public volatile float rpm,load,speed;
-        double phase,air,rumble,rev,gas,road,flutter;
-        uint seed=61739;
-        public void Read(float[] samples){
-            var tune=spec;
-            if(tune==null){System.Array.Clear(samples,0,samples.Length);return;}
-            double target=rpm,demand=load,motion=speed;
-            int cylinders=tune.cylinders;
-            const double tau=System.Math.PI*2;
-            for(int i=0;i<samples.Length;i++){
-                rev+=(target-rev)*.00061;
-                gas+=(demand-gas)*.00085;
-                road+=(motion-road)*.00062;
-                seed=unchecked(seed*1664525+1013904223);
-                double noise=seed/2147483648.0-1;
-                flutter+=(noise-flutter)*.0018;
-                air+=(noise-air)*.22;
-                rumble+=(air-rumble)*.042;
-                double signal;
-                if(cylinders==0){
-                    // Reduction-gear whine builds with rotor speed. No idle exhaust.
-                    phase+=(rev/60*5)/SampleRate;phase-=System.Math.Floor(phase);
-                    double x=tau*phase;
-                    signal=System.Math.Min(1,rev/1250)*(.06+.095*gas)*
-                           (System.Math.Sin(x)+.42*System.Math.Sin(x*2)+.19*System.Math.Sin(x*4));
-                }else{
-                    // A four-stroke engine fires each cylinder once per two turns.
-                    // Singles emphasise the exhaust pulse, V8s alternate bank pressure.
-                    phase+=rev*(1+.14*flutter)/(120*SampleRate);phase-=System.Math.Floor(phase);
-                    double fire=tau*phase*cylinders;
-                    double fundamental=System.Math.Sin(fire),overtone=System.Math.Cos(fire);
-                    double pulse=fundamental*(.51+.57*overtone+.39*overtone*overtone);
-                    double accent=cylinders==8?.24:cylinders==3?.17:.08;
-                    double bank=System.Math.Sin(tau*phase*System.Math.Max(1,cylinders/2));
-                    double edge=cylinders==1?.56:.25;
-                    double exhaust=pulse*(1+accent*bank)+edge*System.Math.Sin(fire*4)+
-                                   .21*System.Math.Sin(fire*3)+.19*bank;
-                    signal=exhaust*(.18+.24*gas+.085*rev/tune.redline)
-                         +(.19+.56*gas)*rumble*(1+.57*fundamental)+air*gas*.095;
-                }
-                signal+=(air*.12+rumble*.31)*System.Math.Min(1,road/39);
-                samples[i]=(float)(signal/(1+.7*System.Math.Abs(signal)));
-            }
-        }
+        // Crossfade actual recordings as throttle opens. Shift cuts pull the
+        // exhaust down while pitch follows the new gear and the clutch.
+        float rev=Clamp01(rpm/t.redline), blend=1-Exp(-12*dt);
+        float weight=t.bike?1.27f:t.cylinders>=8?.88f:1;
+        float volume=t.cylinders==0?.12f:1;
+        float load=engineLoad*(shiftCut>0?.2f:1);
+        motor.pitch=Lerp(motor.pitch,weight*(.94f+rev*.82f),blend);
+        exhaust.pitch=Lerp(exhaust.pitch,weight*(.76f+rev*1.66f),blend);
+        pull.pitch=Lerp(pull.pitch,weight*(.63f+rev*.83f),blend);
+        motor.volume=Lerp(motor.volume,volume*.44f*(1-rev),blend);
+        exhaust.volume=Lerp(exhaust.volume,volume*load*(.28f+.24f*rev),blend);
+        pull.volume=Lerp(pull.volume,(.09f+.28f*load)*rev,blend);
     }
 }

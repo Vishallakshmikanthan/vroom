@@ -71,12 +71,7 @@ public sealed partial class Chennai {
             CaptureReviewFrame(folder,"Lot-"+m.name,320,180);
             var spec=MotorFor(m.name,imports[i].name,false,m.bounds.size.z);
             Check(spec.limit>0&&spec.gears>0&&spec.mass>0,m.name+" tuning");
-            var audio=new EngineVoice{spec=spec,rpm=spec.redline*.65f,load=.8f,speed=21};
-            var wave=new float[8192];
-            audio.Read(wave);
-            float peak=0;
-            foreach(var sample in wave)peak=Max(peak,Abs(sample));
-            Check(peak>.001f&&peak<1,m.name+" engine "+peak);
+            Check(motor.clip&&exhaust.clip&&pull.clip,"recorded engine loops");
             {
                 var rig=MakeShowroomRig(m.name,imports[i].name,dealerRows[i].paint,false);
                 if(exhibitRigs[rig].wheels.Length==(m.name=="Import-143"?3:4))rolling++;else Debug.Log("Integrated wheels "+m.name);
