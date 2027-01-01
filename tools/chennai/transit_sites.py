@@ -8,6 +8,7 @@ from shapely import affinity
 import mapbox_earcut as ear
 from heights import root,records
 from neighbourhoods import barriers
+from terminal_clearance import fit_hall, check
 
 guide=json.loads((root/'Places.json').read_text(encoding='utf8'))
 places=guide['places']
@@ -133,6 +134,9 @@ for off,k,h,pts in records():
             remove.append(off)
             break
 remove=sorted(set(remove))
+for _, hall in terminals:
+    fit_hall(hall)
+check([hall for _, hall in terminals])
 print(Counter(v['mode'] for v in sites),sum(v['kiosk'] for v in sites),'entrances',len(remove),'replacements')
 (root/'Hubs.json').write_text(json.dumps(dict(sites=sites,air=[t for p,t in terminals],paths=paths,remove=remove),
     separators=(',',':')),encoding='utf8')

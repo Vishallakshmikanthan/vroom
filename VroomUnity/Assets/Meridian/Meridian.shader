@@ -4,6 +4,7 @@ _Asphalt("Asphalt",2D)="white"{}
 _AsphaltSurface("AsphaltSurface",2D)="white"{}
 _Stone("Stone",2D)="white"{}
 _ShoreProfile("Shoreline",2D)="black"{}
+[HideInInspector] _ChennaiDepth("Soundings",2D)="black"{}
 _ChennaiCover("Land cover",2D)="black"{}
 _ChennaiClarity("City haze adjustment",Range(0,1))=0
 _StoneSurface("StoneSurface",2D)="white"{}
@@ -14,6 +15,7 @@ _Ridge("Ridge",2D)="white"{}
 _Broadleaf("Street canopy",2D)="white"{}
 _Fir("Fir",2D)="white"{}
 _Daylight("Daylight",2D)="white"{}
+ [HideInInspector] _AxleRoll("Wheel travel",Float)=0
  [HideInInspector] _CarState("Vehicle lights",Vector)=(0,0,0,0)
  _Paint("Lacquer",Color)=(0.65,0.012,0.018,1)
 _BaseMap("Default",2D)="white"{} _BaseColor("Base",Color)=(1,1,1,1)
@@ -33,14 +35,16 @@ SubShader {
   #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
   CBUFFER_START(UnityPerMaterial)
   float4 _Paint,_CarState;
+  float _AxleRoll;
   float _ChennaiClarity;
-  float4 _ShoreRange;
+  float4 _ShoreRange,_ChennaiDepthRect;
   float4 _ChennaiWake, _ChennaiHeading;
+  float4 _ChennaiProbe;
   CBUFFER_END
   sampler2D _Asphalt;
   sampler2D _AsphaltSurface;
   sampler2D _Stone;
-  sampler2D _ChennaiCover;
+  TEXTURE2D(_ChennaiCover);
   TEXTURE2D(_ShoreProfile);
   sampler2D _StoneSurface;
   sampler2D _Meadow;
@@ -58,16 +62,8 @@ SubShader {
   float4 _Walker;
   float4 _Contact[13],_ChennaiDriver,_ChennaiLamps[8];
   float _BeamLimit;
-  struct Attributes {float3 p:POSITION;float3 n:NORMAL;float4 c:COLOR;};
-  struct Data {float4 h:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float4 c:TEXCOORD2;};
-  Data vert(Attributes v){
-   Data o;
-   o.p=TransformObjectToWorld(v.p);
-   o.h=TransformWorldToHClip(o.p);
-   o.n=TransformObjectToWorldNormal(v.n);
-   o.c=float4((abs(v.c.a*255-13)<.25||abs(v.c.a*255-19)<.25||abs(v.c.a*255-22)<.25||abs(v.c.a*255-26)<.25||abs(v.c.a*255-35)<.25)?v.c.rgb:pow(abs(v.c.rgb),2.2),v.c.a*255);
-   return o;
-  }
+  struct Attributes {float3 p:POSITION;float3 n:NORMAL;float4 c:COLOR;float2 uv:TEXCOORD0;float2 axle:TEXCOORD1;};
+  struct Data {float4 h:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float4 c:TEXCOORD2;float2 uv:TEXCOORD3;};
   float hash(float2 p) {
     float3 a=frac(p.xyx*float3(.1031,.103,.0973));
     a+=dot(a,a.yzx+33.33);
@@ -86,6 +82,45 @@ SubShader {
     float3 city=float3(.067,.088,.115)*(.59+step(.15,lattice.x)*step(.12,lattice.y)*.9);
     return lerp(city,sky,smoothstep(roof-.036,roof+.036,ray.y))*lerp(float3(1,1,1),float3(.095,.128,.26),_Evening);
   }
+  // Locally reflected traffic and architecture fade into the panoramic sky
+  // above the street. Attenuate the live capture when the pane is distant
+  // from the probe, where its parallax would be conspicuously wrong.
+  float3 facadeReflection(float3 ray,float3 p,float2 cell,float fresnel,float3 tint){
+    float2 uv=frac(cell)-.5;
+    float bow=hash(floor(cell))-.5;
+    ray=normalize(ray+float3(uv.x,uv.y,-uv.x)*(.009+.017*bow));
+    float3 delta=p-_ChennaiProbe.xyz;
+    float weight=1.-smoothstep(32.,155.,length(delta));
+    float3 observed=texCUBElod(_RoadProbe,float4(ray+delta*(.009*weight),.55+.8*abs(bow))).rgb;
+    float3 sky=tex2Dlod(_Daylight,float4(sphere(ray),0,1.05)).rgb;
+    sky=lerp(sky,float3(.42,.51,.59),.67*_ChennaiWeather.z);
+    sky*=lerp(float3(1,1,1),float3(.075,.115,.23),_Evening);
+    float3 horizon=lerp(float3(.055,.084,.108),float3(.14,.18,.22),saturate(.6+ray.y));
+    horizon*=1.-.81*_Evening;
+    float3 farField=lerp(horizon,sky,smoothstep(-.05,.32,ray.y+p.y*.0025));
+    float3 environment=lerp(farField,observed,weight*(.86-.35*smoothstep(.08,.58,ray.y)));
+    float3 coating=lerp(float3(.73,.9,.97),float3(1,1,1),fresnel);
+    return environment*coating*(.31+.62*fresnel)*(.94+.11*bow)+tint*.07;
+  }
+  #include "ChennaiWater.hlsl"
+  Data vert(Attributes v){
+   Data o;
+   // Traffic pivots encode radius and fore/aft position for whole wheel parts.
+   if(_AxleRoll>0. && v.axle.x>.08){
+     float sn,cs;
+     sincos(_AxleRoll/v.axle.x,sn,cs);
+     float2x2 roll=float2x2(cs,-sn,sn,cs);
+     v.p.yz=mul(roll,v.p.yz-v.axle)+v.axle;
+     v.n.yz=mul(roll,v.n.yz);
+   }
+   o.uv=v.uv;
+   o.p=TransformObjectToWorld(v.p);
+   [branch] if(abs(v.c.a*255-45)<.25)o.p.y+=SeaElevation(o.p);
+   o.h=TransformWorldToHClip(o.p);
+   o.n=TransformObjectToWorldNormal(v.n);
+   o.c=float4((abs(v.c.a*255-13)<.25||abs(v.c.a*255-19)<.25||abs(v.c.a*255-22)<.25||abs(v.c.a*255-26)<.25||abs(v.c.a*255-35)<.25)?v.c.rgb:pow(abs(v.c.rgb),2.2),v.c.a*255);
+   return o;
+  }
   #include "ChennaiSurface.hlsl"
   half4 frag(Data i,FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC):SV_Target{
    float3 p=i.p;
@@ -94,6 +129,11 @@ SubShader {
    float dist=distance(p,_WorldSpaceCameraPos);
    int kind=(int)round(i.c.a);
    float3 base=i.c.rgb,extra=0;
+   // The original UV islands keep lamps, pillars and glass separate across LODs.
+   if(kind==44){
+      base*=tex2D(_BaseMap,i.uv).rgb;
+      kind=10;
+   }
    // The interior stage has its own warm practical lights and skylight.
    if(p.y < -70 && _WorldSpaceCameraPos.y < -70){
      float3 q=p+float3(0,85,0);
@@ -136,7 +176,7 @@ SubShader {
       base=lerp(base,grass*float3(.83,.81,.51),smoothstep(.72,1.01,stain));
       // Map the local metre grid back to the north-up WorldCover window.
       float2 ll=p.xz/float2(108484.,110631.)+float2(.175,.15);
-      float3 cover=tex2D(_ChennaiCover,ll/float2(.33,.385)).rgb;
+      float3 cover=SAMPLE_TEXTURE2D(_ChennaiCover,sampler_LinearClamp,ll/float2(.33,.385)).rgb;
       base=lerp(base,paving*float3(.79,.75,.69),cover.b*.82);
       base=lerp(base,grass*float3(.81,.85,.54),cover.g);
       base=lerp(base,grass*float3(.56,.69,.42),cover.r);
@@ -153,11 +193,11 @@ SubShader {
       base*=.64+.36*smoothstep(0.,1.4,p.y);
    }
    if(kind==25){
-      float breaker=frac(i.c.r*1.86+_Time.y*.17+.23*noise(p.xz*.37)+.032*sin(p.z*4));
-      float foam=1-smoothstep(.045,.39,breaker);
-      float lace=noise(p.xz*2.62)*.64+noise(p.xz*6.3+_Time.y*.37)*.36;
-      clip(foam*.52+lace-.87);
-      base=float3(.71,.81,.81)*(.63+.36*lace);
+      // The sheet of swash reaches continuously from the water polygon to
+      // the advancing edge on the beach, with the same colour and ripples.
+      clip(p.x-WaterShore(p.z)+SwashLine(p.xz,_Time.y));
+      kind=3;
+      base=float3(.006,.13,.205);
    }
    if(kind==21||kind==30){
       // Render openings in facade space, including oblique streets.
@@ -208,16 +248,23 @@ SubShader {
       float blind=step(.73,shade)*smoothstep(.35,.44,frac(cell.y));
       float seam=smoothstep(.015,.06,abs(frac(cell.x)-.5));
       base*=lerp(.54,1.,seam)*(.72+.38*shade+.34*blind);
-      extra=reflection(R,p)*(.18+.38*f)*(.54+.46*vis);
-      extra+=float3(.036,.078,.115)*saturate(.65+R.y)*(1.-_Evening);
+      // A recessed ceiling and blinds visible behind the coating. Slide
+      // them with viewing angle, leaving the mullions on the outer skin.
+      float2 oblique=float2(dot(V.xz,float2(-N.z,N.x)),V.y)/max(.32,dot(N,V));
+      float2 inside=frac(cell-oblique*float2(.57,.29));
+      float ceiling=smoothstep(.87,.91,inside.y)*(1.-smoothstep(.18,.23,abs(inside.x-.5)));
+      float slats=blind*(.5+.5*cos(p.y*54.))*(1.-smoothstep(8.,44.,dist));
+      base*=.53+.29*inside.y+.21*slats;
+      extra=facadeReflection(R,p,cell,f,base)*(.79+.21*vis)*(.8+.2*seam);
+      extra+=float3(.61,.77,.83)*ceiling*(.041+.24*_Evening)*step(.43,room);
       extra+=_Evening*seam*step(.61,room*.68+shade*.32)*lerp(float3(.88,.53,.23),float3(.42,.66,.84),step(.52,room))*(.5+blind*.3);
-      gloss=.34;shine=106;
+      gloss=.55;shine=174;
    }
    if(kind==40){
       float across=dot(p.xz,float2(-N.z,N.x));
       float seed=hash(float2(floor(across*.18),floor(p.y/3.6)));
       float blinds=.73+.12*sin(across*28.)+.15*smoothstep(.2,.9,frac(p.y/3.6));
-      extra=reflection(R,p)*(.135+.41*f)*(.62+.38*vis);
+      extra=facadeReflection(R,p,float2(across*.56,p.y/3.6),f,base)*(.74+.26*vis);
       extra+=float3(1.,.56,.21)*_Evening*blinds*step(.3,seed)*(.38+.54*seed);
       gloss=.31;shine=100;
    }
@@ -232,6 +279,7 @@ SubShader {
       extra=base*(.135+_Evening*.35)*(.8+.2*N.y);
       gloss=.075;shine=28;
    }
+   if(kind==43)extra=base*(.24+1.35*_Evening);
    if(kind==38)extra=base*_Evening*1.86;
    if(kind==37){
       // Oxidation in the cast bronze and a warmer glint on exposed edges.
@@ -252,7 +300,7 @@ SubShader {
       float curtain=smoothstep(.21,.27,abs(frac(local.x*.47+.5)-.5));
       float folds=.67+.27*cos(local.x*36.);
       float3 glow=lerp(float3(1.,.59,.29),float3(.62,.81,.87),step(.73,seed));
-      extra=reflection(R,p)*(.14+.38*f)*(.47+.53*vis);
+      extra=facadeReflection(R,p,local.xy*.53,f,base)*(.67+.33*vis);
       extra+=glow*_Evening*step(.49,seed)*(.24+.46*shade)*lerp(1.,folds*.53,curtain);
       base*=.46+.36*shade;
       gloss=.25;shine=96;
@@ -266,7 +314,8 @@ SubShader {
       float u=saturate((p.z-_ShoreRange.x)*_ShoreRange.y);
       float shore=SAMPLE_TEXTURE2D_LOD(_ShoreProfile,sampler_LinearClamp,float2(u,.5),0).r;
       float drift=noise(p.xz*.22);
-      float wash=(1-smoothstep(1.,15.,abs(p.x-shore)+4*drift+sin(_Time.y+p.z*.3)))*step(5000.,shore);
+      float reach=SwashLine(p.xz,_Time.y);
+      float wash=(1.-smoothstep(.22,8.,abs(p.x-shore+reach)+drift))*step(5000.,shore);
       float micro=1.-smoothstep(3.,29.,dist);
       float folds=noise(p.xz*float2(1.3,2.9));
       float ridge=sin(dot(p.xz,float2(9.,15.))+drift*11.+folds*4.)*micro*folds;
@@ -297,6 +346,7 @@ SubShader {
     float lit=step(.87,fl*.4+h*.6);
     base*=lerp(.18,.155+.32*h+.54*blinds,glass);
     extra=reflection(R,p)*glass*(.18+.44*f)*(.39+.61*vis)*lerp(float3(1,1,1),tint,.38);
+    if(_ChennaiClarity>.5)extra=facadeReflection(R,p,uv,f,tint)*glass*(.78+.22*vis);
     extra+=glow*(.14+ceiling*.95)*lit*glass;
     extra+=_Evening*glass*step(.6,h*.46+fl*.54)*lerp(float3(1,.55,.19),float3(.6,.77,1),step(.61,fl))*(.25+blinds*.5+.4*room.y+ceiling);
     extra+=glass*(1-lit)*ceiling*.071;
@@ -450,41 +500,17 @@ SubShader {
      base=lerp(turf*float3(.71,1.14,.65)*(.73+.43*moss),rock,cliffs);
      if(kind==18)base*=float3(.48,.92,.44);
    }
-   if(kind==3){
-     float t=_Time.y;
-     float swell=sin(dot(p.xz,float2(.76,.24))-1.28*t)+.65*sin(dot(p.xz,float2(-.39,1.37))+.95*t);
-     float ripple=noise(p.xz*float2(.63,2.35)+float2(.12,.38)*t+swell*.19);
-     float2 q=p.xz-_ChennaiWake.xy;
-     float astern=-dot(q,_ChennaiHeading.xy)*_ChennaiHeading.z;
-     float crosswake=abs(dot(q,_ChennaiHeading.yx*float2(-1,1)));
-     float wake=exp(-abs(crosswake-1.05-max(0,astern)*.39)*3.7)*smoothstep(-2.,0.,astern)*(1-smoothstep(1.,14.,astern));
-     float ring=abs(length(q)-2.25-.27*sin(4*t));
-     float foam=saturate(wake+exp(-ring*4.))*_ChennaiWake.z*(.39+.89*noise(p.xz*4.2-t*.44));
-     N=normalize(float3(swell*.085+.043*sin(p.x*4+t),1.,(ripple-.5)*.33+foam*.24));
-     // Two advection directions. Attenuate subpixel capillaries at distance.
-     float2 wind=float2(dot(p.xz,float2(.84,.54)),dot(p.xz,float2(-.54,.84)));
-     float2 chop=float2(noise(wind*float2(4.3,1.8)-t*.88+swell*.33),
-                        noise(wind*float2(2.1,6.7)+t*.69+ripple*.72))-.5;
-     float detail=(1-smoothstep(12.,72.,dist))*(.31+.17*_ChennaiWeather.x);
-     N=normalize(N+float3(chop.x,0,chop.y)*detail);
-     float shoreX=SAMPLE_TEXTURE2D_LOD(_ShoreProfile,sampler_LinearClamp,float2(saturate((p.z-_ShoreRange.x)*_ShoreRange.y),.5),0).r;
-     float offshore=p.x-shoreX;
-     float shoal=step(5000.,shoreX)*(1-smoothstep(1.,22.,abs(offshore)));
-     float surf=abs(frac(offshore*.156+t*.23+noise(p.xz*.21)*.34)-.5);
-     foam+=shoal*(1-smoothstep(.015,.12,surf))*smoothstep(.24,.77,ripple+.2*chop.x);
-     base=lerp(base,float3(.064,.235,.245),.59*shoal);
-     float3 ray=reflect(-V,N);
-     float fresnel=pow(1-saturate(dot(V,N)),4.);
-     base*=.64+.23*noise(p.xz*.027)+.26*ripple;
-     float3 reflectedSky=tex2Dlod(_Daylight,float4(sphere(float3(ray.x,abs(ray.y),ray.z)),0,2.1)).rgb;
-     float3 seaLight=reflectedSky*lerp(float3(.8,.89,.96),float3(.055,.093,.19),_Evening);
-     float3 environment=lerp(reflection(ray,p),seaLight,_ChennaiClarity);
-     float3 shoreline=texCUBElod(_RoadProbe,float4(ray,2.5)).rgb;
-     extra=lerp(environment,shoreline,.26*_ChennaiClarity*(1.-.77*_Evening))*(.15+.56*fresnel);
-     float glint=pow(saturate(dot(ray,sun.direction)),290.);
-     extra+=sun.color*glint*1.6*vis;
-     extra+=foam*(.37+.66*ripple)*(1-.72*_Evening);
-     gloss=.85;shine=148;
+   if(kind==3||kind==45){
+     if(_ChennaiClarity>.5){
+        // The coast polygon uses 0x19657c. Other water meshes have more red.
+        float ocean=1.-step(.012,base.r);
+        ChennaiWater(p,V,sun,dist,ocean,N,base,extra);
+     }else{
+        float2 ripples=float2(noise(p.xz*.73+_Time.y*.31),noise(p.zx*1.34-_Time.y*.42))-.5;
+        N=normalize(float3(.17*ripples.x,1.,.21*ripples.y));
+        extra=reflection(reflect(-V,N),p)*(.15+.56*f);
+        gloss=.85;shine=148;
+     }
    }
    if(kind==4){
       extra=base*(2.35+_Evening*5);
@@ -516,6 +542,18 @@ SubShader {
            gloss=.83-.23*cover;
            shine=152.-61.*cover;
         }
+     }
+     if(kind==10&&_CarState.w>.5){
+        // Imported clear coat reflects a broad horizon on curved panels.
+        // A soft sky floor keeps dark paint legible under bridges.
+        float tilt=saturate(R.y*.5+.5);
+        float3 skyTint=lerp(float3(.026,.022,.021),float3(.32,.43,.54),tilt*tilt);
+        float horizon=pow(saturate(1-abs(R.y-.22)),6);
+        float3 coat=skyTint*(.048+.091*f)+float3(.043,.049,.057)*horizon;
+        extra+=coat*(1-.8*_Evening)*(.66+.34*vis);
+        extra+=base*.075;
+        gloss=.56+.24*f;
+        shine=78.;
      }
      if(kind==6&&_CarState.w>.5){
         // A tinted cabin viewed through the glazing. Project seats in car
@@ -555,11 +593,24 @@ SubShader {
    float3 result=base*ambient+sun.color*vis*direct+extra;
    // Enclosed Chennai rooms have overhead lights independent of street time.
    if(_ChennaiClarity>.5 && p.y>1400){
+      if(kind==5||kind==6||kind==10||kind==11){
+         // Reflect the ceiling light bars and the two side walls of the
+         // indoor display hall, without sampling the outdoor road probe.
+         float3 ray=R;
+         float2 grid=p.xz+ray.xz*clamp((1508.8-p.y)/max(.025,ray.y),0.,95.);
+         float2 uv=abs(frac(grid/float2(4.,3.))-.5);
+         float strip=(1.-smoothstep(.29,.37,uv.x))*(1.-smoothstep(.025,.075,uv.y));
+         float ceiling=smoothstep(.04,.33,ray.y);
+         float edgeLight=pow(saturate(1.-abs(ray.y-.14)),9.);
+         float3 chrome=float3(.26,.33,.41)*(.24+ceiling*.46+edgeLight)+strip*ceiling*1.22;
+         extra=chrome*((kind==6?.29:kind==11?.55:.14)+.66*f);
+         extra+=base*.22*saturate(dot(N,normalize(float3(-.6,.72,-.3))));
+      }
       float2 q=frac(p.xz/float2(4,3))-.5;
       float pool=exp(-dot(q,q)*6.);
       float bounce=.49+.17*N.y+.06*N.x+.12*pool;
       float edge=.66+.34*smoothstep(0.,.52,p.y-1500.);
-      result=base*float3(1.08,1.,.89)*bounce*(N.y>.9 ? 1. : edge)+extra;
+      result=base*float3(1.08,1.,.89)*bounce*(N.y>.9 ? 1. : edge)+extra+.009;
    }
    float night=_Evening;
    if(_ChennaiDriver.w>.5&&_ChennaiDriver.x>.5&&kind!=26&&kind!=2&&dist<52){
