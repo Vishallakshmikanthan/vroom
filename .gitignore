@@ -22,6 +22,7 @@ VroomUnity/*.sln*
 
 # Local reference media
 /Payback 3 Trailer*.mp4
+/Aeroplane Song.mp3
 
 # This optional embedded editor package produces a machine-specific lockfile.
 # Fresh projects resolve the pinned registry version from manifest.json.
