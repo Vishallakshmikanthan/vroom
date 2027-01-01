@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090807">
+<title>Play Vroom Chennai online | WebGL</title>
+<meta name="description" content="Play Vroom Chennai in a desktop browser. Drive through Chennai, visit showrooms and explore a 62-stop city tour.">
+<link rel="canonical" href="https://vroom-chennai.vercel.app/play/">
+<link rel="icon" href="/media/logo.webp">
+<style>
+@font-face{font-family:Anton;src:url(/media/fonts/Anton.ttf)}
+@font-face{font-family:Raj;src:url(/media/fonts/Rajdhani-Bold.ttf)}
+*{box-sizing:border-box}
+body{background:#070707;color:#faf7f0;margin:0;font:16px/1.5 Arial,sans-serif;overflow:hidden}
+main{display:grid;place-items:center;height:100dvh}
+canvas{width:min(100vw,177.7778dvh);height:min(56.25vw,100dvh);outline:none;touch-action:none}
+section{position:fixed;inset:0;background:linear-gradient(90deg,#060504ef,transparent 90%),url(/media/cover.webp) 58% center/cover;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6vw;overflow:auto}
+[hidden]{display:none!important}
+h1{font:400 clamp(58px,min(12vw,21dvh),220px)/1 Anton;text-transform:uppercase;transform:skew(-9deg);margin:.12em 0 .18em .05em}
+h1 span{display:block;color:#ff601e;font-size:.83em}
+p{max-width:min(455px,91vw);color:#e4dfd9;margin:.5em 0 1em;text-shadow:0 1px 5px black}
+b,button,a{font:18px/1.2 Raj,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+b{font-size:14px;letter-spacing:.18em}
+button,a{cursor:pointer;border:0;text-decoration:none;background:#ff601e;color:#090909;padding:16px 26px}
+button:hover,button:focus-visible{background:white}
+a{background:none;color:white;font-size:15px;padding:14px}
+a:hover{text-decoration:underline}
+progress{width:min(380px,86vw);height:10px;accent-color:#ff601e}
+#full{position:fixed;bottom:10px;left:10px;padding:9px;background:#06060699;color:white;border:1px solid #ffffff66;border-radius:4px;line-height:0}
+:fullscreen #full{display:none}
+@media(max-width:680px){section{background-image:linear-gradient(0deg,#070606ed 15%,#09060544),url(/media/cover.webp);background-position:85% center;justify-content:flex-end;padding-bottom:10vh}p{font-size:15px}h1{font-size:18vw}}
+@media(max-height:470px){section{padding:3vh 5vw}h1{font-size:17vh}p{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+  <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Vroom Chennai game"></canvas>
+  <button type="button" id="full" aria-label="Full screen" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/></svg></button>
+  <section>
+    <b>WebGL 2 &nbsp; / &nbsp; Full Collection</b>
+    <h1>Vroom <span>Chennai</span></h1>
+    <p id="guide">Best on desktop. The first load transfers several hundred MB. Drive with WASD, brake with Space and open the map with M.</p>
+    <div><button id="start" type="button">▶ &nbsp; Start game</button><a href="/">Back to site</a></div>
+    <progress hidden max="1" value="0" aria-label="Loading Unity"></progress>
+    <p role="status" hidden></p>
+  </section>
+</main>
+<script>
+const panel=document.querySelector('section'),canvas=document.querySelector('canvas');
+const start=document.querySelector('#start'),full=document.querySelector('#full');
+const meter=document.querySelector('progress'),statusLine=document.querySelector('[role=status]');
+const root='/game/090/';
+start.onclick=async()=>{
+  start.hidden=true;
+  meter.hidden=statusLine.hidden=false;
+  statusLine.textContent='Loading game engine…';
+  try {
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.onload=resolve;
+      script.onerror=reject;
+      script.src=root+'Build/Web.loader.js';
+      document.head.append(script);
+    });
+    const instance=await createUnityInstance(canvas,{
+      dataUrl:root+'Build/Web.data',frameworkUrl:root+'Build/Web.framework.js',
+      codeUrl:root+'Build/Web.wasm',streamingAssetsUrl:root+'StreamingAssets',
+      companyName:'Vroom',productName:'Vroom',productVersion:'0.9.0',
+      devicePixelRatio:Math.min(1,1280/canvas.clientWidth)
+    },value=>{
+      meter.value=value;
+      statusLine.textContent='Loading game engine · '+Math.floor(value*100)+'%';
+    });
+    panel.hidden=true;
+    full.hidden=false;
+    canvas.focus();
+    full.onclick=()=>instance.SetFullscreen(1);
+  }catch(error){
+    console.error(error);
+    meter.hidden=true;
+    start.textContent='Retry';
+    start.onclick=()=>location.reload();
+    start.hidden=false;
+    statusLine.textContent='Unable to load Vroom. Check your connection and use a WebGL 2 browser with graphics acceleration enabled.';
+  }
+};
+</script>
+</body>
+</html>
