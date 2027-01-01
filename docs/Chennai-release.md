@@ -8,10 +8,13 @@ Run the editor in batch mode from the repository root. Wait for each build to fi
 $unity = "C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Unity.exe"
 & $unity -batchmode -quit -nographics -projectPath "$PWD\VroomUnity" -buildTarget Win64 -executeMethod ChennaiBuilder.Build -logFile "$PWD\windows.log"
 & $unity -batchmode -quit -nographics -projectPath "$PWD\VroomUnity" -buildTarget Android -executeMethod ChennaiBuilder.Android -logFile "$PWD\android.log"
-python tools/chennai/check_package.py VroomUnity/Builds/Vroom-Chennai.apk
+$tools = "C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\build-tools\36.0.0"
+python tools/chennai/package_android.py VroomUnity/Builds/Vroom-Chennai.apk VroomUnity/Builds/Chennai-Android.apk $tools
 ```
 
-Keep the executable, DLLs and data folders inside `VroomUnity/Builds/ChennaiMetro` together. Exclude Burst debug files from distribution. The APK targets ARM64 phones in landscape and uses Unity's local debug signing by default. The first launch extracts city files to app cache. Allow about 3 GB free for installation and extraction.
+Keep the executable, DLLs and data folders inside `VroomUnity/Builds/ChennaiMetro` together. Exclude Burst debug files from distribution.
+
+Install the **final** `Chennai-Android.apk`. Android packaging expands the gzipped city models and drops their extensions. The Python step restores the original compressed assets, aligns the APK, signs it with the local Android debug key and checks the signature and city files. This is a sideload build for ARM64 phones in landscape. The first launch extracts city files to app cache. Allow about 3 GB free for installation and extraction.
 
 For WebGL, copy Assets, Packages and ProjectSettings to a fresh project under `.local/WebRelease`. The compact fleet retains 72 imports, including all three cars in the trailer.
 
