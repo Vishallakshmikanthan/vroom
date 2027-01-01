@@ -2,7 +2,9 @@
 
 [Download Windows, Android, WebGL and the trailer](https://github.com/Vishallakshmikanthan/vroom/releases/tag/v0.9.0-chennai) · [Build and hosting instructions](docs/Chennai-release.md)
 
-The opening film follows a BMW M4 Competition, Audi R8 and Lamborghini Revuelto across Napier Bridge. Tap, click or press any key to skip it and start driving near Central. Press **T** for the landmark tour. Source builds need **Git LFS** for the vehicle libraries.
+The opening film orbits Napier Bridge before following a BMW M4 Competition, Audi R8 and Lamborghini Revuelto along Chennai’s main roads. Use **Skip** or **Esc** after the first 1.5 seconds to start near Central. The landmark tour is available from **Menu** or **T**. Source builds need **Git LFS** for the vehicle libraries.
+
+On a phone, steer with your left thumb and use **Go**, **Brake** and **Rev** with your right. Tap the radar or **Map** to search, select a destination, then choose **Drive there** for directions or **Spawn there** to jump to the nearest road. Tap **Exit** to walk. Use the left stick to move and drag across the view to look around.
 
 Chennai traffic now draws from **221 imported vehicles** alongside the city's autos, buses, taxis and scooters. Watch for pedestrian signals and stop bars. Press **B** to ask a driver ahead for space. See the [signal and horn guide](docs/Chennai-signals.md) and [coast and street planting](docs/Chennai-streets.md).
 

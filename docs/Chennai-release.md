@@ -23,6 +23,7 @@ $web = "$PWD\.local\WebRelease"
 python tools/chennai/web_fleet.py $web
 & $unity -batchmode -quit -nographics -projectPath $web -buildTarget WebGL -executeMethod ChennaiBuilder.Web -logFile "$PWD\web.log"
 Copy-Item tools/chennai/web.html "$web\Builds\Web\index.html" -Force
+Copy-Item VroomUnity/Assets/Resources/Vroom.png "$web\Builds\Web\Vroom.png" -Force
 python tools/chennai/check_package.py "$web\Builds\Web"
 python -m http.server 8080 --bind 127.0.0.1 --directory "$web\Builds\Web"
 ```
@@ -31,11 +32,17 @@ Open http://127.0.0.1:8080/ in a desktop WebGL 2 browser. Serve the whole Web di
 
 ## Recutting the trailer
 
-Launch the Windows player with `-chennaiFilm <absolute-output-directory>` to record 432 numbered JPEG frames. The sequence uses the vehicle catalogue, physics, traffic and city cameras with a fixed timestep. Traffic can differ between runs. The game exits after the last shot. To reuse the soundtrack, extract it from the released MP4 before encoding.
+Launch the Windows player with `-chennaiFilm <absolute-output-directory>` to record numbered JPEGs in one folder per shot. The sequence uses the vehicle catalogue, physics, traffic and city cameras with a fixed timestep. Traffic can differ between runs. The game exits after the last shot.
+
+The bundled 36.4-second film is ready to play. Recutting it requires the locally supplied 28-second Aeroplane clip and the two recordings credited in [EngineCredits.txt](../VroomUnity/Assets/StreamingAssets/EngineCredits.txt). These raw inputs are separate from the source tree. Confirm rights for the intended use before distributing a recut.
 
 ```powershell
-ffmpeg -i VroomUnity/Assets/StreamingAssets/Chennai.mp4 -vn .local/score.wav
-./tools/chennai/trailer.ps1 .local/frames-release .local/score.wav
+python -m pip install opencv-python Pillow numpy
+python tools/chennai/trailer.py .local/cinema "Aeroplane Song.mp3" .local/V8.mp3 .local/accel.mp3 VroomUnity/Assets/StreamingAssets/Chennai.mp4
 ```
 
-The encode requires FFmpeg with libx264 and drawtext. Rebuild the players after changing the MP4.
+The edit uses a filtered lead-in, then aligns the fast cuts to the kick at 140 BPM. For a different cue, adjust the timing and audio mix in the script. FFmpeg with libx264 must be on PATH. Rebuild the players after changing the MP4.
+
+## Touch regression test
+
+Run the Windows game in a visible window with `-screen-fullscreen 0 -screen-width 1584 -screen-height 720 -chennaiLite -chennaiTouchTest <absolute-output-directory>`. It injects touch events through Unity’s Input System, saves screenshots of each interaction and logs `TOUCH FAILURES 0` on success. The menus require the rendered GUI pass. Also check landscape safe areas and the native search keyboard on an Android device.
