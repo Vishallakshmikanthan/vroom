@@ -14,6 +14,19 @@ public sealed partial class Chennai {
         cam.targetTexture=targetFrame;
         var tex=new Texture2D(1920,1080,TextureFormat.RGB24,false);
         var end=new WaitForEndOfFrame();
+        void Checkout(string mesh){
+            for(int i=0;i<pinID;i++){
+                if(!IsDealer(spots[i])||!PlaceEntry(i,out var place))continue;
+                OpenInterior(place);OpenDealerBrowser();SetDealerTab(true);
+                SelectExhibit(imports.FindIndex(x=>x.mesh==mesh));
+                ChooseExhibit();
+                if(!drivingExhibit||loanMesh!=mesh)throw new InvalidDataException(mesh);
+                Debug.Log("Driving "+car.name);
+                hidden=true;
+                return;
+            }
+            throw new InvalidDataException("No showroom");
+        }
         IEnumerator Shot(int id,int frames,float hour,int drive=0){
             lightHour=hour;ApplyLighting();
             Arrive(id,drive!=0);
@@ -31,12 +44,12 @@ public sealed partial class Chennai {
                     float prior=velocity;
                     DrivePowertrain(dt,1,0,false);DriveGrip(dt,prior);
                     Move((Forward(yaw)*velocity+carSlide)*dt);
-                    roll=Mathf.Repeat(roll+velocity*dt*161,360);
-                    orbit=drive==2?155+24*t:drive==3?-29+29*t:0;
+                    wheelTravel+=velocity*dt;
+                    orbit=drive==2?155+24*t:drive==3?-34+34*t:0;
                 }
                 Stream(player,false);Transit(dt);CameraPose();
-                if(drive==2){
-                    var eye=player+Forward(yaw+22-32*t)*6+U*1.06f;
+                if(drive==2||drive==4){
+                    var eye=player+Forward(yaw+(drive==2?30-37*t:-43+27*t))*5.8f+U*1.06f;
                     cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(player+U*.75f-eye));
                 }
                 yield return end;
@@ -52,16 +65,21 @@ public sealed partial class Chennai {
             }
             Debug.Log("Film "+frame+" "+spots[id].name+" "+velocity);
         }
+        Checkout("Dealer-M4");
         yield return Shot(napier,36,9,2);
-        yield return Shot(0,48,17.5f);
-        yield return Shot(napier,60,9,1);
-        yield return Shot(5,36,9);
+        yield return Shot(0,36,17.5f);
+        yield return Shot(napier,36,10,1);
+        Checkout("Import-77");
+        yield return Shot(napier,36,16,4);
+        yield return Shot(5,24,9);
         yield return Shot(4,24,9);
-        yield return Shot(1,36,17);
-        yield return Shot(napier,48,18.3f);
-        yield return Shot(napier,48,18,3);
-        yield return Shot(3,24,19);
-        yield return Shot(napier,72,19,1);
+        yield return Shot(napier,36,16,3);
+        yield return Shot(1,24,17);
+        Checkout("Import-0");
+        yield return Shot(napier,48,10,2);
+        yield return Shot(napier,24,18.3f);
+        yield return Shot(napier,60,16,3);
+        yield return Shot(napier,48,19,1);
         Application.Quit();
     }
 }
