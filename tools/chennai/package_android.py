@@ -15,7 +15,11 @@ with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
     raw, aligned, signed = [tmp / (s + ".apk") for s in ("raw", "aligned", "signed")]
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(raw, "w") as new:
         for item in old.infolist():
-            if item.filename in packs:
+            if item.filename == "assets/Chennai.mp4":
+                # The opening film is a loose StreamingAsset. Refresh it before
+                # alignment and signing when editing a cut for the same player.
+                new.write(assets / "Chennai.mp4", item.filename, zipfile.ZIP_STORED)
+            elif item.filename in packs:
                 pack = packs[item.filename]
                 with gzip.open(pack) as data:
                     assert old.read(item) == data.read(), pack
