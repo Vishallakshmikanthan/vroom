@@ -334,6 +334,7 @@ public sealed partial class Chennai {
     }
     Matrix4x4 baseMatrix;
     void OnGUI(){
+        if(!ready){LaunchScreen();return;}
         if(spots==null||hidden&&!map&&!dealerBrowsing)return;
         float scale=Min(Screen.width/1280f,Screen.height/720f);
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);

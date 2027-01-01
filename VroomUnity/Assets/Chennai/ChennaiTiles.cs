@@ -89,6 +89,7 @@ public sealed partial class Chennai {
     readonly List<MeshFilter> bayPool=new();
     int visibleBays;
     void LateUpdate(){
+        if(!ready)return;
         TickPowertrain(Time.deltaTime);
         if(rainRenderer)rainRenderer.enabled=rain>.001f && !room && !map;
         if(room)return;

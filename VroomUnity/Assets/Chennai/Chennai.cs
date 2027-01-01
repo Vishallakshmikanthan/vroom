@@ -40,7 +40,7 @@ public sealed partial class Chennai : MonoBehaviour {
     ReflectionProbe probe;
     Transform ground;
     AudioSource motor;
-    static string FileAt(string name)=>Path.Combine(Application.streamingAssetsPath,"Chennai",name);
+
     void LoadModels(){
         using(var file=File.OpenRead(FileAt("Models.gz")))ReadModels(file);
         using(var file=File.OpenRead(FileAt("Catalogue.gz")))ReadModels(file);
@@ -82,8 +82,8 @@ public sealed partial class Chennai : MonoBehaviour {
         go.AddComponent<MeshFilter>().sharedMesh=models[id];go.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
         return go.transform;
     }
-    void Start(){
-        lowDetail=Array.IndexOf(Environment.GetCommandLineArgs(),"-chennaiLite")>=0;
+    void StartCity(){
+        lowDetail=Application.isMobilePlatform||Application.platform==RuntimePlatform.WebGLPlayer||Array.IndexOf(Environment.GetCommandLineArgs(),"-chennaiLite")>=0;
         SetupLighting();
         SetupWeather();
         Application.targetFrameRate=90;Application.runInBackground=true;
@@ -138,7 +138,7 @@ public sealed partial class Chennai : MonoBehaviour {
         probe.resolution=lowDetail?128:256;probe.nearClipPlane=.42f;probe.farClipPlane=385;probe.cullingMask=1;
         foreach(var t in car.GetComponentsInChildren<Transform>())t.gameObject.layer=2;
         SelectPowertrain("ApexGT","Apex GT",false,4.7f);
-        SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
+        SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0,true);SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
         int film=Array.IndexOf(args,"-chennaiFilm");
         if(film>=0&&film+1<args.Length){StartCoroutine(Film(args[film+1]));return;}
@@ -308,7 +308,7 @@ public sealed partial class Chennai : MonoBehaviour {
         player+=delta;player.x=Clamp(player.x,west+20,east-20);player.z=Clamp(player.z,south+20,north-20);
     }
     void Update(){
-        if(review)return;
+        if(!ready||review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
         if(previewSite!=null){SouthControls(kb,mouse);return;}
         ReadPads(mouse);
