@@ -56,6 +56,14 @@ SubShader {
   sampler2D _Daylight;
   sampler2D _BaseMap;
   samplerCUBE _RoadProbe;
+  // WebGL 2 guarantees 16 fragment textures including the shadow map.
+  // Reuse stone detail and the deciduous atlas in the forward pass.
+  #if defined(SHADER_API_GLES3)
+    #define _Paving _Stone
+    #define _PavingSurface _StoneSurface
+    #define _Ridge _Stone
+    #define _Fir _Broadleaf
+  #endif
   float _Brake;
   float _Evening;
   float4 _ChennaiWeather; // rain, surface water, cloud cover, Chennai active
