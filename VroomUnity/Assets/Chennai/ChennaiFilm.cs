@@ -10,6 +10,9 @@ public sealed partial class Chennai {
         Time.captureFramerate=30;
         const float dt=1f/30;
         int frame=0;
+        var targetFrame=new RenderTexture(1920,1080,24);
+        cam.targetTexture=targetFrame;
+        var tex=new Texture2D(1920,1080,TextureFormat.RGB24,false);
         var end=new WaitForEndOfFrame();
         IEnumerator Shot(int id,int frames,float hour,int drive=0){
             lightHour=hour;ApplyLighting();
@@ -38,9 +41,14 @@ public sealed partial class Chennai {
                 }
                 yield return end;
                 if(i<0)continue;
-                var tex=ScreenCapture.CaptureScreenshotAsTexture();
+                DrawGreenery();
+                cam.Render();
+                var old=RenderTexture.active;
+                RenderTexture.active=targetFrame;
+                tex.ReadPixels(new Rect(0,0,1920,1080),0,0);
+                RenderTexture.active=old;
                 File.WriteAllBytes(Path.Combine(folder,$"{frame++:D4}.jpg"),tex.EncodeToJPG(96));
-                Destroy(tex);
+
             }
             Debug.Log("Film "+frame+" "+spots[id].name+" "+velocity);
         }
