@@ -140,6 +140,8 @@ public sealed partial class Chennai : MonoBehaviour {
         SelectPowertrain("ApexGT","Apex GT",false,4.7f);
         SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
+        int film=Array.IndexOf(args,"-chennaiFilm");
+        if(film>=0&&film+1<args.Length){StartCoroutine(Film(args[film+1]));return;}
         int waterReview=Array.IndexOf(args,"-chennaiWaterReview");
         if(waterReview>=0&&waterReview+1<args.Length)StartCoroutine(ReviewWater(args[waterReview+1]));
         int plants=Array.IndexOf(args,"-chennaiPlanting");
