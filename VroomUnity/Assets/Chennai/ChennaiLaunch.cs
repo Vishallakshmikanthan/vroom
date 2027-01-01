@@ -32,11 +32,12 @@ public sealed partial class Chennai {
             intro.Play();
             float start=Time.realtimeSinceStartup;
             while(!skipFilm){
-                if(Keyboard.current?.anyKey.wasPressedThisFrame==true||
-                   Mouse.current?.leftButton.wasPressedThisFrame==true||
-                   Touchscreen.current?.primaryTouch.press.wasPressedThisFrame==true)break;
+                // Avoid a stray tap cutting the opening. Keep an intentional skip for returning players.
+                if(Time.realtimeSinceStartup-start>1.5f && (Keyboard.current?.escapeKey.wasPressedThisFrame==true||
+                   Mouse.current?.leftButton.wasPressedThisFrame==true&&SkipHit(Mouse.current.position.ReadValue())||
+                   Touchscreen.current?.primaryTouch.press.wasPressedThisFrame==true&&SkipHit(Touchscreen.current.primaryTouch.position.ReadValue())))break;
                 float elapsed=Time.realtimeSinceStartup-start;
-                if(elapsed>24||elapsed>6&&intro.frame<0)break;
+                if(elapsed>120||elapsed>9&&intro.frame<0)break;
                 yield return null;
             }
             intro.Stop();Destroy(intro);intro=null;
@@ -87,6 +88,7 @@ public sealed partial class Chennai {
         launchStatus="Unable to load Chennai  •  "+message;
         Debug.LogError(launchStatus);
     }
+    bool SkipHit(Vector2 p)=>p.x>Screen.width-Screen.height*.26f&&p.y<Screen.height*.16f;
     void LaunchScreen(){
         var area=new Rect(0,0,Screen.width,Screen.height);
         GUI.color=new Color(.035f,.057f,.07f);GUI.DrawTexture(area,Texture2D.whiteTexture);GUI.color=Color.white;
@@ -96,7 +98,7 @@ public sealed partial class Chennai {
             GUI.DrawTexture(area,intro.texture,ScaleMode.ScaleToFit);
             style.alignment=TextAnchor.LowerRight;
             area.width-=28;area.height-=24;
-            GUI.Label(area,"SKIP  »",style);
+            GUI.Label(area,"SKIP  >",style);
         }else GUI.Label(area,launchStatus,style);
     }
 }
