@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vroom · Chennai</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23071316%22/%3E%3Cpath fill=%22%2369ffdc%22 d=%22M5 6H12L15 20L23 6H30L18 27H10Z%22/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#071316;color:#fff8e9;font-family:system-ui,sans-serif;overflow:hidden}
+  main{display:grid;place-items:center;height:100dvh}
+  canvas{width:min(100vw,177.778dvh);height:min(56.25vw,100dvh);outline:none}
+  section{position:fixed;text-align:center;background:#071316;inset:0;display:grid;place-content:center}
+  section[hidden]{display:none}
+  h1{font:italic 1000 clamp(48px,10vw,140px)/1 system-ui;letter-spacing:-.06em;margin:0}
+  h2{font-size:clamp(14px,2vw,28px);letter-spacing:.52em;margin:.6em 0 2.5em .52em;color:#69ffdc}
+  progress{width:100%;height:5px;accent-color:#69ffdc}
+  p{color:#c1d3d2;font:14px system-ui}
+  button{position:fixed;left:14px;bottom:14px;color:white;background:#071316b0;border:1px solid #ffffff50;border-radius:4px;padding:8px;cursor:pointer}
+  button svg{display:block;width:18px;height:18px}
+  :fullscreen button{display:none}
+</style>
+</head>
+<body>
+<main>
+<canvas id="game" width="1280" height="720" tabindex="0" aria-label="Vroom Chennai driving game"></canvas>
+<button type="button" aria-label="Full screen" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/></svg></button>
+<section><h1>VROOM</h1><h2>CHENNAI</h2><progress max="1" value="0"></progress><p role="status">Loading game</p></section>
+</main>
+<script src="Build/Web.loader.js"></script>
+<script>
+const screenPanel=document.querySelector("section"), canvas=document.querySelector("canvas");
+const meter=document.querySelector("progress"), button=document.querySelector("button");
+const statusLine=document.querySelector("p");
+async function start(){
+  try {
+    const game=await createUnityInstance(canvas,{
+      dataUrl:"Build/Web.data",frameworkUrl:"Build/Web.framework.js",codeUrl:"Build/Web.wasm",
+      streamingAssetsUrl:"StreamingAssets", companyName:"Vroom", productName:"Vroom", productVersion:"0.1.0",
+      devicePixelRatio:Math.min(1,1280/canvas.clientWidth)
+    },value=>{meter.value=value;statusLine.textContent="Loading game · "+Math.floor(value*100)+"%"});
+    screenPanel.hidden=true;button.hidden=false;canvas.focus();
+    button.onclick=()=>game.SetFullscreen(1);
+  }catch(error){
+    meter.hidden=true;
+    statusLine.textContent="Unable to load the game. Open the site over HTTP in a WebGL 2 browser.";
+    console.error(error);
+  }
+}
+start();
+</script>
+</body>
+</html>

@@ -22,6 +22,7 @@ For WebGL, copy Assets, Packages and ProjectSettings to a fresh project under `.
 $web = "$PWD\.local\WebRelease"
 python tools/chennai/web_fleet.py $web
 & $unity -batchmode -quit -nographics -projectPath $web -buildTarget WebGL -executeMethod ChennaiBuilder.Web -logFile "$PWD\web.log"
+Copy-Item tools/chennai/web.html "$web\Builds\Web\index.html" -Force
 python tools/chennai/check_package.py "$web\Builds\Web"
 python -m http.server 8080 --bind 127.0.0.1 --directory "$web\Builds\Web"
 ```
