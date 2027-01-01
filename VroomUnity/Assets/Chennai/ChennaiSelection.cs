@@ -242,7 +242,7 @@ public sealed partial class Chennai {
             var style=DealerFont(15,active?dealerSlate:paper,true);
             style.alignment=TextAnchor.MiddleCenter;
             GUI.Label(area,title,style);
-            return GUI.Button(area,"",GUIStyle.none);
+            return TouchMode?Hit(area):GUI.Button(area,"",GUIStyle.none);
         }
         float left=w-400,x=left+20;
         Panel(new Rect(left,0,400,h),dealerSlate);
@@ -254,8 +254,8 @@ public sealed partial class Chennai {
         GUI.SetNextControlName("dealer-filter");
         var rect=new Rect(x,141,360,39);
         dealerField??=new GUIStyle(GUI.skin.textField){font=label,fontSize=18,alignment=TextAnchor.MiddleLeft};
-        var input=GUI.TextField(rect,dealerQuery,64,dealerField);
-        if(Time.frameCount>openedCatalogue)GUI.FocusControl("dealer-filter");
+        var input=SearchBox(rect,dealerQuery,dealerField);
+        if(!TouchMode&&Time.frameCount>openedCatalogue)GUI.FocusControl("dealer-filter");
         if(string.IsNullOrEmpty(input))Caption(x+8,148,325,16,"Search by model or brand",dealerMuted);
         if(input!=dealerQuery){dealerQuery=input;FilterDealerList();}
         if(dealerImports){
@@ -279,20 +279,20 @@ public sealed partial class Chennai {
                 Panel(new Rect(14,row.y+12,24,24),paint);
             }
             Caption(54,row.y+10,275,Clamp(485/Max(1,item.name.Length),12,17),item.name,selected?mint:paper,true);
-            if(GUI.Button(row,"",GUIStyle.none))SelectExhibit(j);
+            if(TouchMode?touchPoint.y>=238&&touchPoint.y<238+listHeight&&Hit(new Rect(x,238+row.y-dealerScroll.y,336,48)):GUI.Button(row,"",GUIStyle.none))SelectExhibit(j);
         }
         GUI.EndScrollView();
-        Caption(x,h-105,360,13,dealerCount,dealerMuted);
-        if(Button(new Rect(x,h-68,120,43),"Esc   Back")){ClearDealerPreview();GUIUtility.ExitGUI();}
+        Caption(x,h-105,360,13,TouchMode?dealerRows.Count+" choices":dealerCount,dealerMuted);
+        if(Button(new Rect(x,h-68,120,43),TouchMode?"Back":"Esc   Back")){ClearDealerPreview();GUIUtility.ExitGUI();}
         bool valid=dealerChoice>=0&&dealerPreview&&dealerPreview.sharedMesh;
         if(valid){
             var row=dealerRows[dealerChoice];
-            if(Button(new Rect(x+126,h-68,234,43),row.bike?"Enter   Ride bike":"Enter   Drive car",true)){
+            if(Button(new Rect(x+126,h-68,234,43),row.bike?"Ride bike":"Drive car",true)){
                 ChooseExhibit();GUIUtility.ExitGUI();
             }
             Panel(new Rect(24,h-101,left-48,77),dealerSlate);
             Caption(42,h-93,left-88,23,row.name,paper,true);
-            Caption(42,h-59,left-88,14,"Drag to rotate     /     Left and right arrows",mint);
+            Caption(42,h-59,left-88,14,TouchMode?"Swipe to rotate":"Drag to rotate     /     Left and right arrows",mint);
         }else Caption(x+134,h-60,226,15,dealerChoice<0?"No matching vehicles":"Preview unavailable",paper);
         return true;
     }

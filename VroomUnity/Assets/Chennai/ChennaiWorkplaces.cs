@@ -94,10 +94,10 @@ public sealed partial class Chennai {
         return workSites.TryGetValue(p.source,out var entry)&&workSites.TryGetValue(entry.site,out var site)?site:null;
     }
     void WorkplaceActions(WorkSite site,float x,float y){
-        if(GUI.Button(new Rect(x+29,y,165,32),site.mapped?"View workplace":"View area")){
+        if(TouchButton(new Rect(x+29,y,165,32),site.mapped?"View workplace":"View area")){
             VisitWorkplace(selection,site);GUIUtility.ExitGUI();
         }
-        if(site.companies!=null&&GUI.Button(new Rect(x+210,y,179,32),"Companies ("+site.companies.Count+")")){
+        if(site.companies!=null&&TouchButton(new Rect(x+210,y,179,32),"Companies ("+site.companies.Count+")")){
             selection=-1;
             query="At "+site.place.name;
             found.Clear();found.AddRange(site.companies);scroll=Vector2.zero;

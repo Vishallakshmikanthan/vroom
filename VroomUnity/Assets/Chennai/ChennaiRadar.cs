@@ -91,7 +91,7 @@ public sealed partial class Chennai {
     void Compass(float h){
         if(Event.current.type!=EventType.Repaint)return;
         PaintRadar();
-        var c=new Vector2(128,h-132);
+        var c=TouchMode?new Vector2(SafeLeft+108,125):new Vector2(128,h-132);
         GUI.DrawTexture(new Rect(c.x-94,c.y-94,188,188),radar);
         var northPoint=c+new Vector2(radarRight.z,-radarForward.z)*92;
         var r=new Rect(northPoint.x-12,northPoint.y-12,24,24);

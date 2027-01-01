@@ -28,10 +28,10 @@ public sealed partial class Chennai {
             Text(x+29,y+89,507,25,preview.name,paper,true);
             Text(x+29,y+132,507,16,"Outside the driving map. Explore the surrounding buildings in 3D.",paper);
             Text(x+29,y+158,507,14,$"{13+preview.z/110631.0:F5}° N     {80.2+preview.x/108484.0:F5}° E",mint);
-            if(GUI.Button(new Rect(x+29,y+200,211,38),"Open 3D preview")){
+            if(TouchButton(new Rect(x+29,y+200,211,38),"Open 3D preview")){
                 PreviewSouth(preview);GUIUtility.ExitGUI();
             }
-            if(GUI.Button(new Rect(x+451,y+200,85,38),"Back")){selection=-1;GUIUtility.ExitGUI();}
+            if(TouchButton(new Rect(x+451,y+200,85,38),"Back")){selection=-1;GUIUtility.ExitGUI();}
             return;
         }
         var workplace=Workplace(spots[selection]);
@@ -54,38 +54,38 @@ public sealed partial class Chennai {
             Panel(r,highlight?new Color(.12f,.39f,.39f):new Color(.083f,.214f,.246f));
             Text(r.x+15,r.y+11,219,23,i==0?"Drive there":"Spawn there",i==0?mint:new Color(1,.74f,.32f),true);
             Text(r.x+15,r.y+51,220,15,i==0?"Follow directions from your car":"Start at nearby road access",paper);
-            if(GUI.Button(r,"",GUIStyle.none)){ChooseTrip(i==0);GUIUtility.ExitGUI();}
+            if(TouchMode?Hit(r):GUI.Button(r,"",GUIStyle.none)){ChooseTrip(i==0);GUIUtility.ExitGUI();}
         }
         if(!string.IsNullOrEmpty(dest.model)){
-            if(GUI.Button(new Rect(x+29,y+260,165,32),"View landmark")){
+            if(TouchButton(new Rect(x+29,y+260,165,32),"View landmark")){
                 Arrive(selection);GUIUtility.ExitGUI();
             }
         }
         var entrance=Entrance(dest);
         bool campus=collegeViews.TryGetValue(dest.source,out var site);
         if(campus){
-            if(GUI.Button(new Rect(x+29,y+260,165,32),dest.group=="Bus stop"?"View circle":site.overview?"View area":"View campus")){
+            if(TouchButton(new Rect(x+29,y+260,165,32),dest.group=="Bus stop"?"View circle":site.overview?"View area":"View campus")){
                 VisitCollege(selection,site);GUIUtility.ExitGUI();
             }
-            if(site.gate!=null&&GUI.Button(new Rect(x+210,y+260,126,32),site.gate.overview?"Aerial view":"Main gate")){
+            if(site.gate!=null&&TouchButton(new Rect(x+210,y+260,126,32),site.gate.overview?"Aerial view":"Main gate")){
                 VisitCollege(selection,site.gate);GUIUtility.ExitGUI();
             }
-            if(dest.group!="Bus stop"&&!site.overview&&GUI.Button(new Rect(x+345,y+260,128,32),"Walk here")){
+            if(dest.group!="Bus stop"&&!site.overview&&TouchButton(new Rect(x+345,y+260,128,32),"Walk here")){
                 WalkCollege(selection,site);GUIUtility.ExitGUI();
             }
-        }else if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),IsDealer(dest)?"View showroom":entrance==dest?"View street":"View mall")){
+        }else if(entrance.span>0&&TouchButton(new Rect(x+29,y+260,165,32),IsDealer(dest)?"View showroom":entrance==dest?"View street":"View mall")){
             StreetView(selection);GUIUtility.ExitGUI();
         }
-        if(OutdoorStop(dest)&&GUI.Button(new Rect(x+210,y+260,179,32),"Explore on foot")){
+        if(OutdoorStop(dest)&&TouchButton(new Rect(x+210,y+260,179,32),"Explore on foot")){
             WalkToStop(selection);GUIUtility.ExitGUI();
         }
         if((!campus||site.gate==null)&&PlaceEntry(selection,out var entry)){
-            if(GUI.Button(new Rect(x+210,y+260,campus?126:179,32),"Explore inside")){
+            if(TouchButton(new Rect(x+210,y+260,campus?126:179,32),"Explore inside")){
                 Arrive(selection,true);OpenInterior(entry);GUIUtility.ExitGUI();
             }
         }else if(!campus&&dest.span<=0&&string.IsNullOrEmpty(dest.model))Text(x+30,y+265,420,15,"Enter    Drive       /       Esc    Back to map",paper);
         if(workplace!=null)WorkplaceActions(workplace,x,y+302);
-        if(GUI.Button(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
+        if(TouchButton(new Rect(x+483,y+262,56,28),"Back")){selection=-1;GUIUtility.ExitGUI();}
     }
     void DropPin(Vector3 p){
         if(AtSea(p)){Notify("Choose a point on land");return;}
@@ -106,10 +106,10 @@ public sealed partial class Chennai {
     string query="";
     readonly List<int> found=new(),tenantResults=new();
     Vector2 scroll;
-    static readonly Color paper=new(.97f,.95f,.87f),mint=new(.39f,.92f,.8f),dark=new(.033f,.085f,.106f,.94f);
+    static readonly Color paper=new(.97f,.95f,.87f),mint=new(.14f,1,.82f),dark=new(.022f,.065f,.095f,.94f);
     void SetupGuide(){
         atlas=new Texture2D(2,2);atlas.LoadImage(System.IO.File.ReadAllBytes(FileAt("City.png")));
-        display=Resources.Load<Font>("Display");label=Resources.Load<Font>("Label");
+        display=Resources.Load<Font>("Rajdhani-Bold");label=Resources.Load<Font>("Rajdhani-SemiBold");emblem=Resources.Load<Texture2D>("Vroom");
         for(int i=0;i<6;i++){
             icons[i]=new Texture2D(2,2);
             icons[i].LoadImage(System.IO.File.ReadAllBytes(FileAt("Icons/"+spots[i].model+".png")));
@@ -177,7 +177,7 @@ public sealed partial class Chennai {
             int id=found[sec];found.RemoveAt(sec);found.Insert(0,id);
         }
     }
-    void OpenGuide(){selection=-1;map=true;query="";Search();SetCursor();}
+    void OpenGuide(){menuOpen=false;selection=-1;map=true;query="";Search();SetCursor();}
     static void Panel(Rect rect,Color c){
         GUI.color=c;GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=Color.white;
     }
@@ -217,7 +217,12 @@ public sealed partial class Chennai {
             if(area.Contains(point))Panel(new Rect(point.x-4,point.y-4,8,8),Color.yellow);
         }
         MapRoute(area,Pixel,false);
-        if(overview)MapControls(area,center,Pixel);
+        if(overview){
+            if(TouchMode){
+                if(Hit(area)){dragging=false;MapControls(area,center,Pixel,touchPoint);}
+                else if(Event.current.type==EventType.Repaint)MapControls(area,center,Pixel);
+            }else MapControls(area,center,Pixel);
+        }
         if(target==pinID || routing){
             var dest=Pixel(spots[target].Pin);
             if(area.Contains(dest))Panel(new Rect(dest.x-5,dest.y-5,10,10),new Color(1,.63f,.12f));
@@ -235,7 +240,7 @@ public sealed partial class Chennai {
     }
     void MapControls(Rect area,Vector2 center,System.Func<Vector3,Vector2> pixel,Vector2? hitTest=null){
         var e=Event.current;
-        var pointer=hitTest??e.mousePosition;
+        var pointer=hitTest??(TouchMode?new Vector2(-500,-500):e.mousePosition);
         mapCenter=center;
         Vector2 frac=new((pointer.x-area.center.x)/area.width,(area.center.y-pointer.y)/area.height);
         bool inside=area.Contains(pointer);
@@ -340,6 +345,14 @@ public sealed partial class Chennai {
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);
         float w=Screen.width/scale,h=Screen.height/scale;
         if(previewSite!=null){SouthHUD(w);return;}
+        if(TouchMode&&!map&&!dealerBrowsing){TouchOverlay(w,h);return;}
+        if(TouchMode&&map&&selection<0){
+            Panel(new Rect(0,0,w,h),dark);
+            if(TouchButton(new Rect(w-164-SafeRight,24,144,62),"CLOSE")){
+                map=false;SetCursor();
+                GUIUtility.ExitGUI();
+            }
+        }
         if(room){
             if(DealerUI())return;
             Panel(new Rect(26,25,558,78),dark);
@@ -364,31 +377,32 @@ public sealed partial class Chennai {
             if(!tour)LocationHUD(routing?h-366:25);
             Compass(h);
             Dashboard(w,h);
+            if(emblem)GUI.DrawTexture(new Rect(w*.5f-35,15,70,70),emblem);
             string keys=tour?"Left / Right   Change stop     T   Stop tour     F   Drive     M   Search":mode==Mode.Fly?"WASD   Move     Q / E   Height     Shift   Fast     F   Return to car":mode==Mode.Drive?"WASD   Drive     Space   Brake     F   Walk     C   Fly":"WASD   Walk     Shift   Run     F   Enter nearby car     C   Fly";
             if(helpTime>0){Panel(new Rect(w-640,h-98,616,36),dark);Text(w-625,h-95,595,17,keys,paper);}
             LightingHUD(w,h);
             return;
         }
         if(selection>=0){DestinationCard(w,h);return;}
-        Panel(new Rect(0,0,w,h),dark);
+        if(!TouchMode)Panel(new Rect(0,0,w,h),dark);
         const float x=68;
         Text(x,38,470,17,"VROOM     /     CITY GUIDE",mint);
         Text(x,66,490,52,"CHENNAI",paper,true);
-        if(workSites.Count>0&&GUI.Button(new Rect(x+237,83,117,36),"Workplaces")){
+        if(workSites.Count>0&&TouchButton(new Rect(x+237,83,117,36),"Workplaces")){
             query="employment hubs";Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
         }
-        if(GUI.Button(new Rect(x+362,83,117,36),"Marina walk")){
+        if(TouchButton(new Rect(x+362,83,117,36),"Marina walk")){
             query=MarinaTrail;Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
         }
         GUI.SetNextControlName("search");
-        var input=GUI.TextField(new Rect(x,142,480,43),query,new GUIStyle(GUI.skin.textField){font=label,fontSize=22,alignment=TextAnchor.MiddleLeft});
-        GUI.FocusControl("search");
+        var input=SearchBox(new Rect(x,142,480,43),query,new GUIStyle(GUI.skin.textField){font=label,fontSize=22,alignment=TextAnchor.MiddleLeft});
+        if(!TouchMode)GUI.FocusControl("search");
         if(input!=query){query=input;Search();}
         if(query.Length==0)Text(x+10,148,458,18,"Search companies, areas, shops or stops",new Color(.63f,.72f,.74f));
         float listTop=203;
         if(query=="employment hubs"||query=="regional workplaces"||query=="software companies"||query=="industries"){
             void Filter(int slot,string caption,string search){
-                if(GUI.Button(new Rect(x+slot*122,194,114,30),caption)){
+                if(TouchButton(new Rect(x+slot*122,194,114,30),caption)){
                     query=search;Search();GUI.FocusControl(null);GUIUtility.ExitGUI();
                 }
             }
@@ -409,19 +423,19 @@ public sealed partial class Chennai {
             string detail=employers.TryGetValue(item.source,out var host)?host.place.name+"   /   "+host.area:item.Description;
             Text(start,r.y+25,370-start,12,detail.ToUpperInvariant(),mint);
             Text(380,r.y+12,74,15,southSites.ContainsKey(id)?"View 3D":"Select  >",mint);
-            if(GUI.Button(r,"",GUIStyle.none)){SelectPlace(id);GUIUtility.ExitGUI();}
+            if(TouchMode?Hit(new Rect(x,listTop+r.y-scroll.y,458,50))&&touchPoint.y>=listTop&&touchPoint.y<listTop+height:GUI.Button(r,"",GUIStyle.none)){SelectPlace(id);GUIUtility.ExitGUI();}
         }
         GUI.EndScrollView();
-        Text(x,h-76,520,16,found.Count+" places     /     Select a name for travel options     /     Esc to close",paper);
-        if(GUI.Button(new Rect(x,h-40,90,27),"Quit"))Application.Quit();
+        Text(x,h-76,520,16,found.Count+(TouchMode?" places    /    Tap a name for travel options":" places     /     Select a name for travel options     /     Esc to close"),paper);
+        if(!TouchMode&&TouchButton(new Rect(x,h-40,90,27),"Quit"))Application.Quit();
         Text(x+112,h-42,145,15,"ROUTE MODE",mint);
-        if(GUI.Button(new Rect(x+222,h-42,123,29),network.shortest?"Fastest":"●  Fastest"))network.shortest=false;
-        if(GUI.Button(new Rect(x+352,h-42,123,29),network.shortest?"●  Shortest":"Shortest"))network.shortest=true;
+        if(TouchButton(new Rect(x+222,h-42,123,29),network.shortest?"Fastest":"●  Fastest"))network.shortest=false;
+        if(TouchButton(new Rect(x+352,h-42,123,29),network.shortest?"●  Shortest":"Shortest"))network.shortest=true;
         var area=MapArea(w,h);float mw=area.width;
-        Text(area.x,24,mw-138,15,"Click to select    /    Scroll to zoom    /    Drag",paper);
-        if(GUI.Button(new Rect(area.xMax-126,23,34,28),"–"))ZoomMap(Vector2.zero,.62f);
-        if(GUI.Button(new Rect(area.xMax-90,23,34,28),"+"))ZoomMap(Vector2.zero,1.6f);
-        if(GUI.Button(new Rect(area.xMax-54,23,54,28),"Reset")){zoom=1;mapCenter=new(.5f,.5f);}
+        Text(area.x,24,mw-138,15,TouchMode?"Tap to pin   /   Drag to pan":"Click to select    /    Scroll to zoom    /    Drag",paper);
+        if(TouchButton(new Rect(area.xMax-126,23,34,28),"–"))ZoomMap(Vector2.zero,.62f);
+        if(TouchButton(new Rect(area.xMax-90,23,34,28),"+"))ZoomMap(Vector2.zero,1.6f);
+        if(TouchButton(new Rect(area.xMax-54,23,54,28),"Reset")){zoom=1;mapCenter=new(.5f,.5f);}
         DrawMap(area,mapCenter,(north-south)/zoom,true);
         Text(area.x,area.yMax+10,mw,14,"© OpenStreetMap contributors   •   openstreetmap.org/copyright",paper);
         Text(area.x,area.yMax+30,mw,13,"Google Open Buildings (ODbL)   •   ESA WorldCover 2021 (CC BY 4.0)",paper);

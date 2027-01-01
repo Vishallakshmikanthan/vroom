@@ -402,14 +402,15 @@ public sealed partial class Chennai {
         feet=next;
     }
     void InteriorInput(Keyboard kb,Mouse mouse){
-        if(DealerInput(kb,mouse))return;
-        if(kb.escapeKey.wasPressedThisFrame||kb.eKey.wasPressedThisFrame){CloseInterior();return;}
+        if(dealerBrowsing&&TouchMode){dealerAngle+=lookDrag.x;PoseExhibit();return;}
+        if(kb!=null&&DealerInput(kb,mouse))return;
+        if(kb?.escapeKey.wasPressedThisFrame==true||kb?.eKey.wasPressedThisFrame==true){CloseInterior();return;}
         foreach(var v in visitors)v.rig.Pose(v.p,v.yaw,0,Time.deltaTime);
-        var delta=mouse==null?Vector2.zero:mouse.delta.ReadValue()*.11f;
+        var delta=TouchMode?lookDrag:mouse==null?Vector2.zero:mouse.delta.ReadValue()*.11f;
         look+=delta.x;tilt=Clamp(tilt-delta.y,-80,80);
-        var dir=Forward(look)*((kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0))+
+        var dir=TouchMode?Forward(look)*stick.y+Forward(look+90)*stick.x:Forward(look)*((kb.wKey.isPressed?1:0)-(kb.sKey.isPressed?1:0))+
                 Forward(look+90)*((kb.dKey.isPressed?1:0)-(kb.aKey.isPressed?1:0));
-        var step=dir.normalized*Min(.06f,Time.deltaTime)*(kb.leftShiftKey.isPressed?5:2.9f);
+        var step=dir.normalized*Min(.06f,Time.deltaTime)*(kb?.leftShiftKey.isPressed==true?5:2.9f);
         for(int i=0;i<3;i++){IndoorStep(E*step.x/3);IndoorStep(N*step.z/3);}
         IndoorView();
     }

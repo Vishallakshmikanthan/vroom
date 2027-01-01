@@ -140,6 +140,10 @@ public sealed partial class Chennai : MonoBehaviour {
         SelectPowertrain("ApexGT","Apex GT",false,4.7f);
         SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0,true);SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
+#if UNITY_STANDALONE_WIN
+        int touchTest=Array.IndexOf(args,"-chennaiTouchTest");
+        if(touchTest>=0&&touchTest+1<args.Length){StartCoroutine(TestThumbControls(args[touchTest+1]));return;}
+#endif
         int film=Array.IndexOf(args,"-chennaiFilm");
         if(film>=0&&film+1<args.Length){StartCoroutine(Film(args[film+1]));return;}
         int waterReview=Array.IndexOf(args,"-chennaiWaterReview");
@@ -267,7 +271,7 @@ public sealed partial class Chennai : MonoBehaviour {
         nearPerson=-1;crowdTick=0;
         locality=null;SetCursor();ReadStreetName();CameraPose();
     }
-    void SetCursor(){Cursor.lockState=map||mode==Mode.Drive||review||tour?CursorLockMode.None:CursorLockMode.Locked;}
+    void SetCursor(){Cursor.lockState=TouchMode||map||mode==Mode.Drive||review||tour?CursorLockMode.None:CursorLockMode.Locked;}
     void ReturnCar(){
         ResetDynamics();mode=Mode.Drive;player=car.position;player.y+=submersion-.035f;yaw=car.eulerAngles.y;
         pitch=10;orbit=velocity=steer=0;Stream(player,true);ReadStreetName();enteredAt=Time.time;SetCursor();
@@ -310,13 +314,14 @@ public sealed partial class Chennai : MonoBehaviour {
     void Update(){
         if(!ready||review)return;
         var kb=Keyboard.current;var mouse=Mouse.current;
+        if(TouchMode&&ReadTouchActions())return;
         if(previewSite!=null){SouthControls(kb,mouse);return;}
         ReadPads(mouse);
         SoundHorn(!hidden&&Down(Horn)||kb?.bKey.isPressed==true,Time.unscaledDeltaTime);
         if(kb==null&&Touchscreen.current==null)return;
         AdvanceWeather(Time.deltaTime);
         AdvanceLighting(Time.deltaTime);
-        if(room){if(kb!=null)InteriorInput(kb,mouse);return;}
+        if(room){if(kb!=null||TouchMode)InteriorInput(kb,mouse);return;}
         if(!map && mode==Mode.Walk && (kb?.eKey.wasPressedThisFrame==true)){
             if(NearbyEntrance(out var entry))OpenInterior(entry);
             else Notify("Move closer to a doorway");
@@ -371,7 +376,7 @@ public sealed partial class Chennai : MonoBehaviour {
             LandmarkView(target,shotTime);Transit(dt);CameraPose();return;
         }
         helpTime-=dt;
-        var mouseDelta=mouse==null?Vector2.zero:mouse.delta.ReadValue()*.115f;
+        var mouseDelta=TouchMode?lookDrag:mouse==null?Vector2.zero:mouse.delta.ReadValue()*.115f;
         float f=((kb?.wKey.isPressed==true)||(kb?.upArrowKey.isPressed==true)?1:0)-((kb?.sKey.isPressed==true)||(kb?.downArrowKey.isPressed==true)?1:0);
         float side=((kb?.dKey.isPressed==true)||(kb?.rightArrowKey.isPressed==true)?1:0)-((kb?.aKey.isPressed==true)||(kb?.leftArrowKey.isPressed==true)?1:0);
         f=Clamp(f+(Down(Gas)?1:0)-(Down(Back)?1:0),-1,1);
@@ -379,7 +384,7 @@ public sealed partial class Chennai : MonoBehaviour {
         if(mode==Mode.Drive){
             float prior=velocity;
             braking=(kb?.spaceKey.isPressed==true)||Down(Stop)||f*velocity<0;
-            if(mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
+            if(TouchMode&&lookDrag!=Vector2.zero||mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
             DrivePowertrain(dt,f,side,braking);
             DriveGrip(dt,prior);
             yaw+=crashYaw*dt;crashYaw*=Exp(-4*dt);
@@ -389,6 +394,7 @@ public sealed partial class Chennai : MonoBehaviour {
         }else{
             yaw+=mouseDelta.x;pitch=Clamp(pitch-mouseDelta.y,-84,84);
             float height=mode==Mode.Fly?((kb?.eKey.isPressed==true)?1:0)-((kb?.qKey.isPressed==true)?1:0):0;
+            if(TouchMode){side+=stick.x;f+=stick.y;}
             var dir=Quaternion.Euler(0,yaw,0)*V(side,f,height);
             float pace=mode==Mode.Fly?((kb?.leftShiftKey.isPressed==true)?100:14):((kb?.leftShiftKey.isPressed==true)?6:2.45f);
             var before=player;

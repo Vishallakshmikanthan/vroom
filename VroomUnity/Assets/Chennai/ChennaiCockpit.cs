@@ -84,6 +84,7 @@ public sealed partial class Chennai {
     };
     bool PadVisible(int i)=>i==Door||mode==Mode.Drive;
     void ReadPads(Mouse mouse){
+        if(TouchMode)return;
         heldPads=pressedPads=0;
         if(map||hidden||room)return;
         float scale=Min(Screen.width/1280f,Screen.height/720f);

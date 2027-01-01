@@ -194,7 +194,7 @@ public sealed partial class Chennai {
         Text(39,29,465,15,"SOUTH CHENNAI     /     "+previewSite.area.ToUpperInvariant(),mint);
         Text(39,50,470,23,previewSite.name,paper,true);
         Text(39,86,472,14,"Beyond road coverage     /     Drag to orbit     /     Scroll to zoom",paper);
-        if(GUI.Button(new Rect(w-180,28,147,39),"Back to map")){
+        if(TouchButton(new Rect(w-180,28,147,39),"Back to map")){
             LeaveSouth();GUIUtility.ExitGUI();
         }
     }
