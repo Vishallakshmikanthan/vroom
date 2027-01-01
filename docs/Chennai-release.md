@@ -30,6 +30,14 @@ python -m http.server 8080 --bind 127.0.0.1 --directory "$web\Builds\Web"
 
 Open http://127.0.0.1:8080/ in a desktop WebGL 2 browser. Serve the whole Web directory over HTTP(S), with application/wasm for WASM. Leave .gz model packs as raw files without a Content-Encoding header. The game decompresses them itself. The city download is several hundred MB. Browser settings may mute or skip automatic video playback.
 
+## Vercel hosting
+
+[Play online](https://vroom-chennai.vercel.app/play/) or [open the launch site](https://vroom-chennai.vercel.app/). Click **Start game** to load Unity. Use a desktop WebGL 2 browser with hardware acceleration. Allow about 350 MB for the first load. The website and player are served from the same Vercel project.
+
+The Vercel project root is `site/`. The build script verifies the WebGL release ZIP against its SHA-256 digest, extracts the Unity files and compresses the WASM, data and binary city files. The browser decodes those files using the response headers in `site/vercel.json`. The game handles its own three gzip packs. To self-host with a basic HTTP server, use the original WebGL ZIP.
+
+To check packaging locally, run `python build.py /path/to/Vroom-Chennai-WebGL.zip` from `site/`. For a new release, update the URL, checksum and versioned asset path together in `build.py`, `vercel.json` and `player.html`. Versioned game files have a one-year immutable cache. The CLI upload excludes the gallery. The builder restores it from a pinned Git commit and checks its contents before publishing. When updating the gallery, refresh the media commit and digest or remove the `media/` exclusion from `.vercelignore` to include local assets.
+
 ## Recutting the trailer
 
 Launch the Windows player with `-chennaiFilm <absolute-output-directory>` to record numbered JPEGs in one folder per shot. The sequence uses the vehicle catalogue, physics, traffic and city cameras with a fixed timestep. Traffic can differ between runs. The game exits after the last shot.

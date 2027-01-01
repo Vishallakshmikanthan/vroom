@@ -1,8 +1,8 @@
 # Vroom Chennai
 
-[![Vroom Chennai cover art with an orange Revuelto outside Central at sunset](site/media/cover.jpg)](https://vishallakshmikanthan.github.io/vroom/)
+[![Vroom Chennai cover art with an orange Revuelto outside Central at sunset](site/media/cover.jpg)](https://vroom-chennai.vercel.app/)
 
-**[Launch site](https://vishallakshmikanthan.github.io/vroom/) · [Watch the trailer](https://vishallakshmikanthan.github.io/vroom/#trailer) · [GitHub Releases](https://github.com/Vishallakshmikanthan/vroom/releases) · [Build instructions](docs/Chennai-release.md)**
+**[Play online](https://vroom-chennai.vercel.app/play/) · [Launch site](https://vroom-chennai.vercel.app/) · [Watch the trailer](https://vroom-chennai.vercel.app/#trailer) · [GitHub Releases](https://github.com/Vishallakshmikanthan/vroom/releases) · [Build instructions](docs/Chennai-release.md)**
 
 
 Start outside MGR Chennai Central in an open-world driving game built with Unity. Follow the coast to Marina Beach, take a passenger through traffic, or pull over and walk into a dealership. Switch on the rain for a night drive through Pondy Bazaar.
@@ -17,7 +17,7 @@ Start outside MGR Chennai Central in an open-world driving game built with Unity
 | --- | --- | --- |
 | Windows x64 | [Windows ZIP](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai-Windows.zip) · 724 MB | Extract the entire folder and launch `Chennai.exe`. Add `-chennaiLite` for the lighter graphics preset. |
 | Android ARM64 | [Android APK](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai.apk) · 1.25 GB | Sideload the debug-signed preview and rotate to landscape. Allow about 3 GB for installation and extraction. |
-| WebGL 2 | [WebGL ZIP](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai-WebGL.zip) · 341 MB | Extract and run `python -m http.server 8080` in the folder. Open [localhost](http://localhost:8080/) in a desktop browser. Includes 72 imports. |
+| WebGL 2 | [WebGL ZIP](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai-WebGL.zip) · 341 MB | Use [Play online](https://vroom-chennai.vercel.app/play/) in a desktop WebGL 2 browser. The first load transfers about 350 MB. The ZIP is for self-hosting and includes 72 imports. |
 | Trailer | [1080p MP4](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai.mp4) · 69 MB | 46.7 seconds of in-game footage, including all 236 showroom selections. |
 
 [SHA-256 checksums](https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/SHA256SUMS.txt) · [Release notes](https://github.com/Vishallakshmikanthan/vroom/releases/tag/v0.9.0-chennai)
@@ -57,7 +57,7 @@ The opening film circles Napier Bridge before following a BMW M4 Competition, an
 
 ## Landmark tour
 
-All 62 stops appear below in the player’s tour order. Search a name on the map and choose **View landmark**, or [browse the interactive tour](https://vishallakshmikanthan.github.io/vroom/#city). Select an image to open the full capture.
+All 62 stops appear below in the player’s tour order. Search a name on the map and choose **View landmark**, or [browse the interactive tour](https://vroom-chennai.vercel.app/#city). Select an image to open the full capture.
 
 | **01  ·  MGR Chennai Central** | **02  ·  Chennai Lighthouse** |
 | --- | --- |
@@ -217,7 +217,7 @@ All 62 stops appear below in the player’s tour order. Search a name on the map
 
 Search **BMW Meenambakkam** or **Royal Enfield Jafferkhanpet** and choose **Explore inside**. On mobile, tap **Showroom → Full collection**. On desktop, press **E** inside, then **Tab**. Search for a model, drag to rotate and press **Enter** to take it onto the street.
 
-[Search all 236 choices](https://vishallakshmikanthan.github.io/vroom/#garage) · [Dealerships](docs/Chennai-showrooms.md) · [Driving profiles and variants](docs/Chennai-vehicles.md)
+[Search all 236 choices](https://vroom-chennai.vercel.app/#garage) · [Dealerships](docs/Chennai-showrooms.md) · [Driving profiles and variants](docs/Chennai-vehicles.md)
 
 The native editions have 221 imports and 15 original choices, including different variants of the same model. The three cars in the trailer are also in the smaller WebGL fleet.
 
@@ -1215,7 +1215,7 @@ Adyar River
 
 1. Install Git LFS, clone the repository and run `git lfs pull` from the root. The vehicle and traffic libraries use LFS.
 2. Open [VroomUnity](VroomUnity/) with Unity **6000.3.29f1**. Load `Assets/Scenes/Chennai.unity` and press **Play**.
-3. Follow the [build and capture instructions](docs/Chennai-release.md) for Windows, Android or WebGL. The [launch page](site/index.html) is a separate static site. Serve the `site` folder with `python -m http.server 8080 --directory site`.
+3. Follow the [build and capture instructions](docs/Chennai-release.md) for Windows, Android or WebGL. The [launch page](site/index.html) and [online player](site/player.html) deploy together on Vercel. See the [hosting guide](docs/Chennai-release.md#vercel-hosting).
 
 | Project guide | What’s inside |
 | --- | --- |
