@@ -18,7 +18,7 @@ public sealed partial class Chennai {
     readonly List<StreetCar> rotation=new();
     readonly Queue<StreetCar> forecourt=new();
     readonly System.Random vehicleMix=new();
-    readonly MaterialPropertyBlock roadFinish=new();
+    MaterialPropertyBlock roadFinish;
     BinaryReader roadLibrary;
     byte[] streamBuffer=Array.Empty<byte>();
     int rotationIndex,loadedStreet,highWater;
@@ -31,6 +31,7 @@ public sealed partial class Chennai {
         new(VertexAttribute.TexCoord1,VertexAttributeFormat.Float16,2)
     };
     void OpenTrafficPool(){
+        roadFinish=new MaterialPropertyBlock();
         roadLibrary=new BinaryReader(File.OpenRead(FileAt("Roaming.bin")));
         if(roadLibrary.ReadInt32()!=1)throw new InvalidDataException("Unexpected traffic library");
         int count=roadLibrary.ReadInt32();
