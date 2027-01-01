@@ -4,6 +4,34 @@ using UnityEngine;
 
 // Offline capture from the shipping camera and driving simulation, one frame per tick.
 public sealed partial class Chennai {
+#if UNITY_STANDALONE_WIN
+    IEnumerator FilmCollection(string folder){
+        review=true;hidden=tour=false;SetCursor();
+        Directory.CreateDirectory(folder);
+        for(int i=0;i<pinID;i++){
+            if(!IsDealer(spots[i])||spots[i].dealer!="BMW"||!PlaceEntry(i,out var place))continue;
+            OpenInterior(place);OpenDealerBrowser();SetDealerTab(true);
+            break;
+        }
+        if(!dealerBrowsing)throw new InvalidDataException("Missing BMW showroom");
+        var end=new WaitForEndOfFrame();
+        var image=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+        yield return end;
+        for(int i=0;i<dealerRows.Count;i++){
+            SelectExhibit(i);
+            if(!dealerPreview.sharedMesh)throw new InvalidDataException(dealerRows[i].name);
+            dealerScroll.y=Mathf.Max(0,(i-3)*51);
+            // Hold the look direction steady across the rapid model changes.
+            dealerAngle=208+30f*i/dealerRows.Count;
+            PoseExhibit();
+            yield return end;
+            image.ReadPixels(new Rect(0,0,image.width,image.height),0,0);
+            File.WriteAllBytes(Path.Combine(folder,$"{i:0000}.jpg"),image.EncodeToJPG(95));
+            Debug.Log($"CATALOGUE {i+1}/{dealerRows.Count} {dealerRows[i].name}");
+        }
+        Application.Quit();
+    }
+#endif
     IEnumerator Film(string folder){
         review=hidden=true;tour=false;SetCursor();
         Directory.CreateDirectory(folder);

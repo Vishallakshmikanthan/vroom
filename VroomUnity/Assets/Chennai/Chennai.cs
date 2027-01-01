@@ -141,6 +141,8 @@ public sealed partial class Chennai : MonoBehaviour {
         SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0,true);SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
 #if UNITY_STANDALONE_WIN
+        int collection=Array.IndexOf(args,"-chennaiCollection");
+        if(collection>=0&&collection+1<args.Length){StartCoroutine(FilmCollection(args[collection+1]));return;}
         int touchTest=Array.IndexOf(args,"-chennaiTouchTest");
         if(touchTest>=0&&touchTest+1<args.Length){StartCoroutine(TestThumbControls(args[touchTest+1]));return;}
 #endif
