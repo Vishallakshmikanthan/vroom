@@ -15,7 +15,9 @@ ends = [v["offset"] for v in dynamic[1:]] + [size]
 length = {v["mesh"]: end - v["offset"] for v, end in zip(dynamic, ends)}
 assert min(length.values()) > 0
 # Keep more models than all simultaneously active drivers and the staging queue.
-chosen = sorted(cars, key=lambda v: length.get(v["mesh"], 0))[:72]
+featured = {"Dealer-M4", "Import-77", "Import-0"}
+chosen = sorted(cars, key=lambda v: (v["mesh"] not in featured, length.get(v["mesh"], 0)))[:72]
+assert featured.issubset({v["mesh"] for v in chosen})
 keys = {v["mesh"] for v in chosen}
 with (src / "Imports.bin").open("rb") as f, (out / "Imports.bin").open("wb") as g:
     g.write(f.read(dynamic[0]["offset"]))
