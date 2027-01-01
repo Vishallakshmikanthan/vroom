@@ -132,7 +132,14 @@ public sealed partial class Chennai {
         engineVoice.spec=powertrain;engineVoice.rpm=powertrain.idle;engineVoice.load=0;
         if(!motor)motor=gameObject.AddComponent<AudioSource>();
         if(!engineClip){
+            #if UNITY_WEBGL && !UNITY_EDITOR
+            var buffer=new float[EngineVoice.SampleRate*2];
+            engineVoice.Read(buffer);
+            engineClip=AudioClip.Create("Vehicle engine",buffer.Length,1,EngineVoice.SampleRate,false);
+            engineClip.SetData(buffer,0);
+            #else
             engineClip=AudioClip.Create("Vehicle engine",EngineVoice.SampleRate*2,1,EngineVoice.SampleRate,true,engineVoice.Read);
+            #endif
             motor.clip=engineClip;motor.loop=true;motor.spatialBlend=0;motor.pitch=1;motor.volume=0;
             motor.Play();
         }
@@ -181,7 +188,11 @@ public sealed partial class Chennai {
             float clutch=t.gears==1?.65f:.24f;
             rpm=Max(rpm,Lerp(t.idle,t.redline*clutch,engineLoad));
         }
-        engineVoice.rpm=rpm;engineVoice.load=engineLoad;engineVoice.speed=speed;
+        engineVoice.rpm=rpm;engineVoice.load=engineLoad;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        motor.pitch=Lerp(1,3,ratio);
+#endif
+        engineVoice.speed=speed;
         motor.volume=MoveTowards(motor.volume,.29f,dt*2.8f);
     }
 
