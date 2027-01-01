@@ -37,6 +37,7 @@ public static class ChennaiBuilder {
 
     [MenuItem("Vroom/Build Chennai for Windows")]
     public static void Build(){
+        ApplyBrand();
         if(!System.IO.File.Exists(Scene))Create();
         var output=Environment.GetEnvironmentVariable("CHENNAI_BUILD_PATH")??"Builds/ChennaiMetro/Chennai.exe";
         var report=BuildPipeline.BuildPlayer(new[]{Scene},output,BuildTarget.StandaloneWindows64,BuildOptions.None);
@@ -56,7 +57,13 @@ public static class ChennaiBuilder {
         EditorUserBuildSettings.buildAppBundle=false;
         Package(BuildTarget.Android,"Builds/Vroom-Chennai.apk");
     }
+    static void ApplyBrand(){
+        var icon=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Vroom.png");
+        PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown,new[]{icon});
+        PlayerSettings.bundleVersion="0.9.0";
+    }
     static void Package(BuildTarget target,string output){
+        ApplyBrand();
         const string root="Assets/StreamingAssets/Chennai/";
         const string index="Assets/StreamingAssets/CityFiles.txt";
         var entries=new System.Collections.Generic.List<string>();
