@@ -34,7 +34,9 @@ Open http://127.0.0.1:8080/ in a desktop WebGL 2 browser. Serve the whole Web di
 
 Launch the Windows player with `-chennaiFilm <absolute-output-directory>` to record numbered JPEGs in one folder per shot. The sequence uses the vehicle catalogue, physics, traffic and city cameras with a fixed timestep. Traffic can differ between runs. The game exits after the last shot.
 
-The bundled 36.4-second film is ready to play. Recutting it requires the locally supplied 28-second Aeroplane clip and the two recordings credited in [EngineCredits.txt](../VroomUnity/Assets/StreamingAssets/EngineCredits.txt). These raw inputs are separate from the source tree. Confirm rights for the intended use before distributing a recut.
+For the showroom sequence, run the Windows player in a visible window at 1920×1080 with `-chennaiCollection <absolute-output-directory>/collection`. The game selects all 236 rows in the BMW showroom and records the rendered interface. Use the same output root as the road shots.
+
+The bundled 46.7-second film is ready to play. Recutting it requires the locally supplied 28-second Aeroplane clip and the two recordings credited in [EngineCredits.txt](../VroomUnity/Assets/StreamingAssets/EngineCredits.txt). These raw inputs are separate from the source tree. Confirm rights for the intended use before distributing a recut.
 
 ```powershell
 python -m pip install opencv-python Pillow numpy
