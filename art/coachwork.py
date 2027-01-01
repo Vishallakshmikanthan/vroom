@@ -49,14 +49,18 @@ def interpolate(points, x):
     return points[-1][1]
 
 
-def build_fleet(face, rod, box, finish):
+def build_fleet(face, rod, box, finish, displays=None, fascia=None):
     def panel(a, b, mat, direction):
         for i in range(1, len(a)):
             row = [a[i-1], a[i], b[i], b[i-1]]
             face(row if direction > 0 else row[::-1], mat)
 
-    def wheel(s, x, y, z, radius, half, detailed):
+    def wheel(s, x, y, z, radius, half, detailed, design=''):
         count = 48 if detailed else 20
+        spokes={'Show-Audi':7, 'Show-MINI':9, 'Show-Skoda':8, 'Show-Maruti Suzuki':6,
+                'Show-Mercedes-Benz':10, 'Show-Nissan':6}.get(design,5)
+        split=spokes<7
+        finish_colour=carbon if design in ('Show-MINI','Show-Tata') else bright
         def point(distance, scale, angle):
             return (s*(x+distance*half), y+radius*scale*cos(angle), z+radius*scale*sin(angle))
         def ring(distance, scale):
@@ -76,38 +80,43 @@ def build_fleet(face, rod, box, finish):
             panel(ring(u,v),ring(m,n),mat,s)
         face(ring(-1,.67)[:-1][::-s],rubber)
         face(ring(1.05,.105)[:-1][::s],carbon)
-        for i in range(5):
-            a = tau*i/5
+        for i in range(spokes):
+            a = tau*i/spokes
             if detailed:
                 rod(point(1.01,.155,a),point(1.07,.155,a),.011,black,8)
                 for j in range(6):
                     h = a+j*.19
                     p = point(.822,.492,h)
                     rod(p,point(.826,.492,h),.004,rubber,5)
-            for branch in (-1,1):
+            for branch in ((-1,1) if split else (1,)):
                 def spoke(depth):
                     return [point(d+depth,r,a+angle*branch) for d,r,angle in (
                         (1.06,.174,-.12),(1.013,.4,.066),(1.035,.70,.122),
                         (1.035,.707,.21),(1.01,.413,.194),(1.06,.17,.228))]
                 top, base = spoke(0), spoke(-.149)
-                face(top[::s*branch],bright)
+                face(top[::s*branch],finish_colour)
                 panel(top+[top[0]],base+[base[0]],metal,-s*branch)
+                if design in ('Show-Tata','Show-Nissan','Show-Hyundai'):
+                    rod(point(1.036,.36,a+branch*.124),point(1.051,.692,a+branch*.163),
+                        .014 if design!='Show-Nissan' else .009,bright,5)
         if detailed:
             for ha,hb in zip(steps(-.5,.5,5),steps(-.3,.7,5)):
                 face([point(.91,r,t) for r,t in ((.41,ha),(.608,ha),(.608,hb),(.41,hb))][::s],
                      'd33419:10')
 
-    for s, suffix in ((-1,'L'), (1,'R')):
+    for s, suffix in (() if displays else ((-1,'L'), (1,'R'))):
         wheel(s,0,0,0,.354,.138,True)
         finish('Alloy'+suffix)
 
-    for name, spec in DESIGNS.items():
+    for name, spec in (displays or DESIGNS).items():
         length,width,height,span,r,sill,belt,tail,rear,front,screen = spec
         L, w, axle = length*.5, width*.5, span*.5
         gt, sport = name=='ApexGT', name in ('ApexGT','Saloon')
-        suv, mini, cab = name=='SUV', name=='Compact', name=='Taxi'
+        suv, mini, cab = name in ('SUV','Show-Tata','Show-Nissan'), name=='Compact', name=='Taxi'
         wagon = name in ('SUV','Estate')
-        hatch = name in ('Hatch','Compact') or wagon
+        cooper = name=='Show-MINI'
+        hatch = name in ('Hatch','Compact','Show-Maruti Suzuki','Show-Hyundai') or wagon or cooper or suv
+        bmw, audi, slavia = name=='Show-BMW', name=='Show-Audi', name=='Show-Skoda'
         arch = r+(.055 if suv else .043)
         reach = L-axle-arch
         sweep = min(.285,.635*reach)
@@ -115,11 +124,11 @@ def build_fleet(face, rod, box, finish):
         def flare(y):
             return bell((abs(y)-axle)/(.45 if gt else .51))
         def beam(y):
-            waist = (.078 if gt else .034)*(1-flare(y))
+            waist = (.078 if gt else .052 if bmw else .022 if audi else .034)*(1-flare(y))
             return w-waist-.091*clamp((abs(y)-axle)/(L-axle))**4
         def shoulder(y):
             hood = clamp((y-screen)/(L-screen))
-            return (belt+(.078 if gt else .04)*flare(y)-.026*y
+            return (belt+(.078 if gt else .066 if bmw else .023 if audi else .04)*flare(y)-.026*y
                     -(.114 if suv else .15)*hood**2
                     +.024*clamp((-y-axle)/(L-axle))**5)
         def centre(y):
@@ -174,7 +183,7 @@ def build_fleet(face, rod, box, finish):
         for s in (-1,1):
             if not sport:
                 for j in (-1,1):
-                    wheel(s,w-.109,j*axle,r,r,.094,False)
+                    wheel(s,w-.109,j*axle,r,r,.094,False,name)
             for a,b in zip(positions,positions[1:]):
                 for u,v in zip(levels,levels[1:]):
                     trim = v<=.067 or (suv and v<=.156) or (b < -axle-arch and v<=.254)
@@ -195,7 +204,7 @@ def build_fleet(face, rod, box, finish):
                 for a in angles:
                     y = j*axle+(arch+(.036 if suv else .017))*cos(a)
                     rim.append((s*(beam(y)+.003),plan(y,1),r+(arch+(.036 if suv else .017))*sin(a)))
-                panel(edge,rim,carbon if suv else paint,-s)
+                panel(edge,rim,carbon if suv or cooper else paint,-s)
                 face([(s*(w-.302),p[1],p[2]) for p in edge][::s],rubber)
 
             # Arched glasshouse. Every side pane widens towards the sill. The headers
@@ -209,7 +218,7 @@ def build_fleet(face, rod, box, finish):
                     t=clamp((y-front)/front_gap)
                     return height-.057-(height-.057-belt-.014)*t*(.459+.541*t)
                 t=(y-rear)/(front-rear)
-                return height-.068*(1-t)**2-.057*t*t+.123*t*(1-t)
+                return height-.068*(1-t)**2-.057*t*t+(.114 if audi else .157 if slavia else .123)*t*(1-t)
             def waist(y):
                 return belt-.025*y+.048*clamp((-.48-y)/(-tail-.48))**2-.061*clamp((rear-y)/rear_gap)**2
             def base(y):
@@ -217,7 +226,8 @@ def build_fleet(face, rod, box, finish):
             def cabin(y,v):
                 z0, z1 = waist(y), ceiling(y)-.059
                 h=max(.015,z1-z0)
-                return (s*(base(y)-h*(.205*v+.189*v*v)),y,z0+h*v)
+                rake=.242 if bmw else .159 if slavia else .205
+                return (s*(base(y)-h*(rake*v+.189*v*v)),y,z0+h*v)
             def roof(y,t):
                 x,_,z=cabin(y,1)
                 bow=.137*clamp((y-front+.37)/.6)-.092*clamp((rear+.35-y)/.56)
@@ -228,10 +238,12 @@ def build_fleet(face, rod, box, finish):
             # Enamel and metal borders meet the painted A and C pillars.
             a_pillar=screen-.117
             c_pillar=tail+(.196 if hatch else .316)
-            post=-.49 if gt else -.158
+            post=-.49 if gt or cooper else -.264 if bmw else -.065 if slavia else -.158
             pillars=[(post-.046,post+.046)]
             if wagon:
                 pillars.append((-1.24,-1.17))
+            elif audi or slavia:
+                pillars.append((-1.276,-1.221) if audi else (-1.108,-1.056))
             cuts = [tail,tail+.043,rear-.032,rear,rear+.032,front-.032,front,front+.032,
                     screen-.046,screen,a_pillar,a_pillar-.022,c_pillar,c_pillar+.024]
             cuts+=steps(tail,rear,8)[1:-1]+steps(rear,front,8)[1:-1]+steps(front,screen,9)[1:-1]
@@ -249,14 +261,18 @@ def build_fleet(face, rod, box, finish):
                     mat=glass
                     if pillar or v<=.099 or v>.90 or y<c_pillar+.024 or y>a_pillar-.022:
                         mat=black
-                    if v<=.032 and sport:
+                    if v<=.032 and (sport or audi or bmw or name=='Show-Mercedes-Benz'):
+                        mat=bright
+                    if audi and v>.90:
                         mat=bright
                     if v> .955 or v<=0 or y<c_pillar or y>a_pillar:
-                        mat=paint
+                        mat=black if v>0 and (cooper or name in ('Show-Maruti Suzuki','Show-Tata')) else paint
                     face([cabin(a,u),cabin(b,u),cabin(b,v),cabin(a,v)][::s],mat)
                 for u,v in zip(ts,ts[1:]):
                     limit=.915 if y>front else .83
-                    mat=paint
+                    mat='ebe6d9:10' if cooper else paint
+                    if name=='Show-Tata' or name=='Show-Hyundai' and rear<y<front:
+                        mat=black
                     if (y<rear or y>front) and v<=limit+.003:
                         mat=glass
                         if y<tail+.043 or y>screen-.046 or rear-.032<y<front+.032 or v>limit-.035:
@@ -278,7 +294,7 @@ def build_fleet(face, rod, box, finish):
 
             # Door press lines curve with the panels. Handles sit on the waist crease.
             jamb=axle-arch-.078
-            for y0 in ([-jamb,jamb] if gt else [-jamb,post,jamb]):
+            for y0 in ([-jamb,jamb] if gt else [post,jamb] if cooper else [-jamb,post,jamb]):
                 def shut(v,adjust):
                     return side(y0+adjust+.023*sin(pi*v),v,.003)
                 sweep_rows(levels[1:],lambda v:[shut(v,-.004),shut(v,.004)],black,s)
@@ -287,16 +303,27 @@ def build_fleet(face, rod, box, finish):
                     rod(side(y,.847,.003),side(y+.159,.847,.003),.016,bright if not gt else carbon,8)
             strip=steps(-jamb,jamb,18)
             sweep_rows(strip,lambda y:[side(y,.126,.003),side(y,.137,.004)],carbon if gt else metal,s)
+            if bmw:
+                # Rear side glass turns back into the C-pillar at the belt line.
+                pts=[cabin(y,v) for y,v in ((-1.32,.034),(-1.414,.29),(-1.389,.58),(-1.329,.915))]
+                for a,b in zip(pts,pts[1:]):
+                    rod(a,b,.011,bright,6)
+                sweep_rows(strip,lambda y:[side(y,.804,.004),side(y,.817,.005)],metal,s)
+            elif audi:
+                sweep_rows(strip,lambda y:[side(y,.089,.008),side(y,.121,.009)],bright,s)
+            elif slavia:
+                sweep_rows(strip,lambda y:[side(y,.301+y*.095,.007),side(y,.323+y*.095,.007)],metal,s)
+                rod(side(.693,.689,.01),side(.818,.697,.011),.024,bright,6)
             if cab:
                 sweep_rows(strip,lambda y:[side(y,.683,.003),side(y,.727,.004)],'e6a220:10',s)
-            if wagon:
+            if wagon or name=='Show-Nissan':
                 pts=[(s*w*.651,y,ceiling(y)+h) for y,h in
                      ((rear,-.047),(rear+.157,.039),((rear+front)/2,.049),(front-.165,.036),(front,-.039))]
                 for a,b in zip(pts,pts[1:]):
                     rod(a,b,.024,metal,8)
             if hatch:
                 pts=[roof(rear+.024,q) for q in steps(0,.924,8)]
-                panel(pts,[(x,y-.154,z+.025) for x,y,z in pts],carbon if suv else paint,-s)
+                panel(pts,[(x,y-.154,z+.025) for x,y,z in pts],carbon if suv or cooper else paint,-s)
                 panel([(x,y-.154,z+.025) for x,y,z in pts],[(x,y-.145,z-.007) for x,y,z in pts],black,-s)
             if gt:
                 # Side outlet tucked behind the front tyre.
@@ -310,7 +337,7 @@ def build_fleet(face, rod, box, finish):
             z0=waist(m)+.097
             rod(cabin(m,.185),(s*(w+.092),m-.092,z0-.028),.024,carbon,9)
             def mirror(d,k):
-                return [(s*(w+.086+.127*k*cos(a)),m+d,z0+.062*k*sin(a)+.018*cos(a))
+                return [(s*(w+(.033 if displays else .086)+(.084 if displays else .127)*k*cos(a)),m+d,z0+.062*k*sin(a)+.018*cos(a))
                         for a in steps(0,tau,18)]
             for (d,k),(f,g),col in zip([(-.141,.82),(-.128,.964),(-.081,1),(-.036,.781)],
                                        [(-.128,.964),(-.081,1),(-.036,.781),(-.008,.235)],
@@ -318,7 +345,7 @@ def build_fleet(face, rod, box, finish):
                 panel(mirror(d,k),mirror(f,g),col,-s)
             face(mirror(-.141,.82)[:-1][::s],metal)
             face(mirror(-.008,.235)[:-1][::-s],paint)
-            rod((s*(w+.163),m-.04,z0+.011),(s*(w+.21),m-.091,z0+.014),.008,'e8bc70:11',6)
+            rod((s*(w+(.06 if displays else .163)),m-.04,z0+.011),(s*(w+(.114 if displays else .21)),m-.091,z0+.014),.008,'e8bc70:11',6)
 
             # Lens relief follows the rolled end panel, including the far corners.
             def band(j, points, material, depth):
@@ -330,6 +357,9 @@ def build_fleet(face, rod, box, finish):
                 sweep_rows(samples,row,material,s*j)
             def line(j, points, height, color, depth):
                 band(j,[(t,v-height*.5,v+height*.5) for t,v in points],color,depth)
+            if displays:
+                fascia(name,s,tip,band,line)
+                continue
             # Front mesh aperture and the two flanking intakes.
             throat = .653 if gt or suv else .49 if mini else .52
             top_edge = .664 if gt or mini else .751
@@ -417,6 +447,9 @@ def build_fleet(face, rod, box, finish):
                     rod(b,(b[0],b[1]-.01,b[2]),.056 if gt else .046,bright,20)
                     rod(b,(b[0],b[1]-.012,b[2]),.049 if gt else .04,black,20)
 
+        if displays:
+            finish(name)
+            continue
         # Small stamped number plates, including the coloured commercial plates.
         for j in (-1,1):
             z=sill+(.19 if j==1 else .322)

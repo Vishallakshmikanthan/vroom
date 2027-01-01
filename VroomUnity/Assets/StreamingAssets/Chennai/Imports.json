@@ -1,0 +1,1330 @@
+{
+ "vehicles": [
+  {
+   "name": "(Rigged)Ford Mustang+Interior",
+   "mesh": "Import-51",
+   "offset": 183899873,
+   "bike": false
+  },
+  {
+   "name": "1935 monaco - trossi da competizione",
+   "mesh": "Import-205",
+   "offset": 643793760,
+   "bike": false
+  },
+  {
+   "name": "1986 Chevrolet M1009",
+   "mesh": "Import-96",
+   "offset": 340782601,
+   "bike": false
+  },
+  {
+   "name": "2004 Chevrolet Lumina SS PL",
+   "mesh": "Import-89",
+   "offset": 316452654,
+   "bike": false
+  },
+  {
+   "name": "2016 Audi R8 (Fully rigged!)",
+   "mesh": "Import-101",
+   "offset": 355667497,
+   "bike": false
+  },
+  {
+   "name": "2017 Audi R8 V10 Plus",
+   "mesh": "Import-118",
+   "offset": 410760531,
+   "bike": false
+  },
+  {
+   "name": "2019 Audi RS Q3 Sportback",
+   "mesh": "Import-64",
+   "offset": 235538159,
+   "bike": false
+  },
+  {
+   "name": "2020 Audi Q3 Sportback",
+   "mesh": "Dealer-Q3",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "2021 Polestar 1 Golden Edition",
+   "mesh": "Import-181",
+   "offset": 603189867,
+   "bike": false
+  },
+  {
+   "name": "80 Ramcharger",
+   "mesh": "Import-124",
+   "offset": 427568180,
+   "bike": false
+  },
+  {
+   "name": "80's Cartoon Car",
+   "mesh": "Import-197",
+   "offset": 630693351,
+   "bike": false
+  },
+  {
+   "name": "80's Cartoon Pick-up",
+   "mesh": "Import-111",
+   "offset": 384204928,
+   "bike": false
+  },
+  {
+   "name": "80's Cartoon wagon Car",
+   "mesh": "Import-195",
+   "offset": 627311085,
+   "bike": false
+  },
+  {
+   "name": "Alfa romeo 8c 2900 spider",
+   "mesh": "Import-138",
+   "offset": 469247577,
+   "bike": false
+  },
+  {
+   "name": "Armor car",
+   "mesh": "Import-192",
+   "offset": 623789515,
+   "bike": false
+  },
+  {
+   "name": "Aston Martin Valour",
+   "mesh": "Import-9",
+   "offset": 40311985,
+   "bike": false
+  },
+  {
+   "name": "Aston Martin Valour - Modified",
+   "mesh": "Import-12",
+   "offset": 52340862,
+   "bike": false
+  },
+  {
+   "name": "Aston martin vantage",
+   "mesh": "Import-169",
+   "offset": 568282802,
+   "bike": false
+  },
+  {
+   "name": "Aud R8 (2008 model)",
+   "mesh": "Import-145",
+   "offset": 498088543,
+   "bike": false
+  },
+  {
+   "name": "Audi A7 55 TFSI",
+   "mesh": "Import-99",
+   "offset": 349077765,
+   "bike": false
+  },
+  {
+   "name": "Audi e-tron GT quattro Black",
+   "mesh": "Dealer-e-tron",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "Audi Etron GT customized",
+   "mesh": "Import-134",
+   "offset": 460737283,
+   "bike": false
+  },
+  {
+   "name": "Audi R8 Coupe 2023",
+   "mesh": "Import-77",
+   "offset": 273882604,
+   "bike": false
+  },
+  {
+   "name": "Audi R8 V10",
+   "mesh": "Import-136",
+   "offset": 465169696,
+   "bike": false
+  },
+  {
+   "name": "Audi R8 V10 Plus 2016",
+   "mesh": "Import-214",
+   "offset": 671891192,
+   "bike": false
+  },
+  {
+   "name": "Audi rs6 avant 2024",
+   "mesh": "Import-94",
+   "offset": 333691504,
+   "bike": false
+  },
+  {
+   "name": "Batmobil",
+   "mesh": "Import-180",
+   "offset": 599808934,
+   "bike": false
+  },
+  {
+   "name": "Batmobile",
+   "mesh": "Import-14",
+   "offset": 56080219,
+   "bike": false
+  },
+  {
+   "name": "Blue car",
+   "mesh": "Import-237",
+   "offset": 701833184,
+   "bike": false
+  },
+  {
+   "name": "Bmw",
+   "mesh": "Import-26",
+   "offset": 96687459,
+   "bike": false
+  },
+  {
+   "name": "Bmw",
+   "mesh": "Import-44",
+   "offset": 163373050,
+   "bike": false
+  },
+  {
+   "name": "Bmw 5-series",
+   "mesh": "Import-141",
+   "offset": 483293047,
+   "bike": false
+  },
+  {
+   "name": "Bmw 507",
+   "mesh": "Import-52",
+   "offset": 188167426,
+   "bike": false
+  },
+  {
+   "name": "BMW E30 Car",
+   "mesh": "Import-25",
+   "offset": 91976998,
+   "bike": false
+  },
+  {
+   "name": "BMW m340i (Modified)",
+   "mesh": "Import-95",
+   "offset": 337386605,
+   "bike": false
+  },
+  {
+   "name": "BMW M4 Competition",
+   "mesh": "Dealer-M4",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "BMW M4 Competition - Modified",
+   "mesh": "Import-23",
+   "offset": 84437268,
+   "bike": false
+  },
+  {
+   "name": "BMW M4 Convertible",
+   "mesh": "Import-151",
+   "offset": 519168801,
+   "bike": false
+  },
+  {
+   "name": "BMW M8 Competition",
+   "mesh": "Dealer-M8",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "BMW M8 Competition Mod",
+   "mesh": "Import-58",
+   "offset": 218308066,
+   "bike": false
+  },
+  {
+   "name": "BMW M8 Competition Off Road",
+   "mesh": "Import-161",
+   "offset": 547006153,
+   "bike": false
+  },
+  {
+   "name": "Brabus G900 rocket edition",
+   "mesh": "Import-24",
+   "offset": 87166680,
+   "bike": false
+  },
+  {
+   "name": "Bugatti Chiron",
+   "mesh": "Import-78",
+   "offset": 277937979,
+   "bike": false
+  },
+  {
+   "name": "Bugatti Tourbillon",
+   "mesh": "Import-11",
+   "offset": 47320625,
+   "bike": false
+  },
+  {
+   "name": "Bugatti Tourbillon Equipe Pur Sang",
+   "mesh": "Import-17",
+   "offset": 69265220,
+   "bike": false
+  },
+  {
+   "name": "Bugatti Vendredi PL",
+   "mesh": "Import-158",
+   "offset": 534001117,
+   "bike": false
+  },
+  {
+   "name": "Buick Regal",
+   "mesh": "Import-207",
+   "offset": 652570381,
+   "bike": false
+  },
+  {
+   "name": "Cadillace Escalade 2022",
+   "mesh": "Import-80",
+   "offset": 282373996,
+   "bike": false
+  },
+  {
+   "name": "Car",
+   "mesh": "Import-106",
+   "offset": 374859390,
+   "bike": false
+  },
+  {
+   "name": "car",
+   "mesh": "Import-109",
+   "offset": 381286348,
+   "bike": false
+  },
+  {
+   "name": "Car",
+   "mesh": "Import-240",
+   "offset": 702834230,
+   "bike": false
+  },
+  {
+   "name": "Car 004 - Pourche 911 3d model",
+   "mesh": "Import-34",
+   "offset": 124762841,
+   "bike": false
+  },
+  {
+   "name": "Car 006 - audi rs6 avant 2020",
+   "mesh": "Import-87",
+   "offset": 310165681,
+   "bike": false
+  },
+  {
+   "name": "Car 007 - Audi RS8 Sport",
+   "mesh": "Import-125",
+   "offset": 431722027,
+   "bike": false
+  },
+  {
+   "name": "Car Ford Model A",
+   "mesh": "Import-194",
+   "offset": 624062199,
+   "bike": false
+  },
+  {
+   "name": "Car Lada",
+   "mesh": "Import-200",
+   "offset": 640404966,
+   "bike": false
+  },
+  {
+   "name": "Car Model",
+   "mesh": "Import-28",
+   "offset": 104115503,
+   "bike": false
+  },
+  {
+   "name": "Car TAXI",
+   "mesh": "Import-235",
+   "offset": 692546677,
+   "bike": false
+  },
+  {
+   "name": "Cartoon Car / toy car",
+   "mesh": "Import-127",
+   "offset": 435795056,
+   "bike": false
+  },
+  {
+   "name": "Cartoon Car Cabriolet",
+   "mesh": "Import-131",
+   "offset": 453840004,
+   "bike": false
+  },
+  {
+   "name": "Cartoon wagon Car",
+   "mesh": "Import-184",
+   "offset": 611544594,
+   "bike": false
+  },
+  {
+   "name": "Caterham Seven 620r 2013",
+   "mesh": "Import-186",
+   "offset": 611995326,
+   "bike": false
+  },
+  {
+   "name": "Chevrolet Camaro (2010)",
+   "mesh": "Import-139",
+   "offset": 473930092,
+   "bike": false
+  },
+  {
+   "name": "Chevrolet Corvette (2014)",
+   "mesh": "Import-159",
+   "offset": 537088333,
+   "bike": false
+  },
+  {
+   "name": "Chevrolet Corvette C8 2025",
+   "mesh": "Import-30",
+   "offset": 111694713,
+   "bike": false
+  },
+  {
+   "name": "Citroen 2CV",
+   "mesh": "Import-69",
+   "offset": 249128949,
+   "bike": false
+  },
+  {
+   "name": "Concept styled pickup truck 2(exterior)",
+   "mesh": "Import-242",
+   "offset": 705358998,
+   "bike": false
+  },
+  {
+   "name": "Concept styled single seat commuter",
+   "mesh": "Import-249",
+   "offset": 715957283,
+   "bike": false
+  },
+  {
+   "name": "Concept styled sports car 1",
+   "mesh": "Import-244",
+   "offset": 708487650,
+   "bike": false
+  },
+  {
+   "name": "Concept Toy Car",
+   "mesh": "Import-245",
+   "offset": 714295786,
+   "bike": false
+  },
+  {
+   "name": "Corvette C7 Stingray",
+   "mesh": "Import-38",
+   "offset": 139604543,
+   "bike": false
+  },
+  {
+   "name": "Damage BMW M3",
+   "mesh": "Import-65",
+   "offset": 239699747,
+   "bike": false
+  },
+  {
+   "name": "DMC Sci-Fi Hover Car",
+   "mesh": "Import-212",
+   "offset": 667157667,
+   "bike": false
+  },
+  {
+   "name": "Dodge challenger Demon Customized",
+   "mesh": "Import-177",
+   "offset": 595262781,
+   "bike": false
+  },
+  {
+   "name": "Enzo Ferrari",
+   "mesh": "Import-48",
+   "offset": 176409150,
+   "bike": false
+  },
+  {
+   "name": "Ferrari 296 GTB GT3 Version PL",
+   "mesh": "Import-43",
+   "offset": 155933326,
+   "bike": false
+  },
+  {
+   "name": "Ferrari 296 GTB PL",
+   "mesh": "Import-39",
+   "offset": 144242603,
+   "bike": false
+  },
+  {
+   "name": "Ferrari 599xx Evolution",
+   "mesh": "Import-21",
+   "offset": 81399720,
+   "bike": false
+  },
+  {
+   "name": "Ferrari 812 superfast",
+   "mesh": "Import-82",
+   "offset": 290448085,
+   "bike": false
+  },
+  {
+   "name": "Ferrari Daytona SP3",
+   "mesh": "Import-10",
+   "offset": 44445696,
+   "bike": false
+  },
+  {
+   "name": "Ferrari Daytona SP3 Mod",
+   "mesh": "Import-4",
+   "offset": 20834623,
+   "bike": false
+  },
+  {
+   "name": "Ferrari Dodici Cilindri",
+   "mesh": "Import-18",
+   "offset": 74132746,
+   "bike": false
+  },
+  {
+   "name": "Ferrari Dodici Cilindri Mod",
+   "mesh": "Import-32",
+   "offset": 120176758,
+   "bike": false
+  },
+  {
+   "name": "Ferrari F40",
+   "mesh": "Import-7",
+   "offset": 32002401,
+   "bike": false
+  },
+  {
+   "name": "Ferrari F40 LM",
+   "mesh": "Import-5",
+   "offset": 23989332,
+   "bike": false
+  },
+  {
+   "name": "Ferrari F8 Toy car",
+   "mesh": "Import-217",
+   "offset": 681900588,
+   "bike": false
+  },
+  {
+   "name": "Ferrari FXX",
+   "mesh": "Import-15",
+   "offset": 61685782,
+   "bike": false
+  },
+  {
+   "name": "Ferrari SF90XX",
+   "mesh": "Import-1",
+   "offset": 14501034,
+   "bike": false
+  },
+  {
+   "name": "Fiat 124 spider",
+   "mesh": "Import-148",
+   "offset": 505985276,
+   "bike": false
+  },
+  {
+   "name": "Fiat 126p \"Maluch\" (Rigicar rig ready)",
+   "mesh": "Import-176",
+   "offset": 592386265,
+   "bike": false
+  },
+  {
+   "name": "flying car prototype",
+   "mesh": "Import-236",
+   "offset": 698241149,
+   "bike": false
+  },
+  {
+   "name": "Ford bronco raptor car",
+   "mesh": "Import-112",
+   "offset": 384955978,
+   "bike": false
+  },
+  {
+   "name": "Ford Model A 1929 - electric dragster.",
+   "mesh": "Import-210",
+   "offset": 660719703,
+   "bike": false
+  },
+  {
+   "name": "Ford Mustang",
+   "mesh": "Import-119",
+   "offset": 415162486,
+   "bike": false
+  },
+  {
+   "name": "Ford Mustang 1968",
+   "mesh": "Import-92",
+   "offset": 327253300,
+   "bike": false
+  },
+  {
+   "name": "Ford Mustang 1968 Cabrio car",
+   "mesh": "Import-102",
+   "offset": 360039430,
+   "bike": false
+  },
+  {
+   "name": "Ford Mustang 2023 car",
+   "mesh": "Import-42",
+   "offset": 152088140,
+   "bike": false
+  },
+  {
+   "name": "Ford Mustang Car 2015",
+   "mesh": "Import-90",
+   "offset": 319874483,
+   "bike": false
+  },
+  {
+   "name": "Ford Mustang GT (ready for rigging)",
+   "mesh": "Import-79",
+   "offset": 280351875,
+   "bike": false
+  },
+  {
+   "name": "Ford Raptor 2020",
+   "mesh": "Import-93",
+   "offset": 329839416,
+   "bike": false
+  },
+  {
+   "name": "Futuristic Time Travel Vehicle",
+   "mesh": "Import-35",
+   "offset": 129391874,
+   "bike": false
+  },
+  {
+   "name": "Gaz 13",
+   "mesh": "Import-88",
+   "offset": 313539894,
+   "bike": false
+  },
+  {
+   "name": "Generic Sport Sedan 2022 PL",
+   "mesh": "Import-83",
+   "offset": 294469108,
+   "bike": false
+  },
+  {
+   "name": "Generic Sportscar  PL",
+   "mesh": "Import-108",
+   "offset": 378066441,
+   "bike": false
+  },
+  {
+   "name": "Generic Work Quad",
+   "mesh": "Import-46",
+   "offset": 169378074,
+   "bike": false
+  },
+  {
+   "name": "Golf Cart",
+   "mesh": "Import-182",
+   "offset": 607536075,
+   "bike": false
+  },
+  {
+   "name": "Hyundai veloster sport car",
+   "mesh": "Dealer-Veloster",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "Hyundai Vision N 74",
+   "mesh": "Import-144",
+   "offset": 495604339,
+   "bike": false
+  },
+  {
+   "name": "Jaguar-X13",
+   "mesh": "Import-114",
+   "offset": 393245174,
+   "bike": false
+  },
+  {
+   "name": "Jeep",
+   "mesh": "Import-120",
+   "offset": 420395702,
+   "bike": false
+  },
+  {
+   "name": "Jotun Midsize Pickup Truck PL",
+   "mesh": "Import-47",
+   "offset": 173038314,
+   "bike": false
+  },
+  {
+   "name": "Kimera EVO37",
+   "mesh": "Import-170",
+   "offset": 572437492,
+   "bike": false
+  },
+  {
+   "name": "Kimera EVO37 - Slight Mod",
+   "mesh": "Import-73",
+   "offset": 260300236,
+   "bike": false
+  },
+  {
+   "name": "Lamborghini Auro PL",
+   "mesh": "Import-54",
+   "offset": 194518058,
+   "bike": false
+  },
+  {
+   "name": "Lamborghini Aventador",
+   "mesh": "Import-91",
+   "offset": 322788052,
+   "bike": false
+  },
+  {
+   "name": "Lamborghini Gallardo (2003)",
+   "mesh": "Import-129",
+   "offset": 445063286,
+   "bike": false
+  },
+  {
+   "name": "Lamborghini Gallardo (2013)",
+   "mesh": "Import-209",
+   "offset": 656402515,
+   "bike": false
+  },
+  {
+   "name": "Lamborghini Revuelto super car",
+   "mesh": "Import-0",
+   "offset": 12082926,
+   "bike": false
+  },
+  {
+   "name": "Lamborghini Terzo Millennio",
+   "mesh": "Import-103",
+   "offset": 362604554,
+   "bike": false
+  },
+  {
+   "name": "LamborghiniAdventador2012",
+   "mesh": "Import-165",
+   "offset": 557340836,
+   "bike": false
+  },
+  {
+   "name": "Lancia Delta Integrale Evo",
+   "mesh": "Import-75",
+   "offset": 266842978,
+   "bike": false
+  },
+  {
+   "name": "Land Rover Defender 1996",
+   "mesh": "Import-174",
+   "offset": 587074587,
+   "bike": false
+  },
+  {
+   "name": "Lexus LFA",
+   "mesh": "Import-3",
+   "offset": 17569567,
+   "bike": false
+  },
+  {
+   "name": "Lexus LFA Modified",
+   "mesh": "Import-8",
+   "offset": 36552810,
+   "bike": false
+  },
+  {
+   "name": "Leyat Helica H2 1921 Sedan.",
+   "mesh": "Import-216",
+   "offset": 677015744,
+   "bike": false
+  },
+  {
+   "name": "Low Poly Car",
+   "mesh": "Import-160",
+   "offset": 542487610,
+   "bike": false
+  },
+  {
+   "name": "Low Poly Car",
+   "mesh": "Import-201",
+   "offset": 642844914,
+   "bike": false
+  },
+  {
+   "name": "Low Poly Car Model",
+   "mesh": "Import-150",
+   "offset": 514679919,
+   "bike": false
+  },
+  {
+   "name": "Low Poly Dodge",
+   "mesh": "Import-241",
+   "offset": 705061122,
+   "bike": false
+  },
+  {
+   "name": "Low Poly JDM Sports Car (Skyline)",
+   "mesh": "Import-85",
+   "offset": 306565120,
+   "bike": false
+  },
+  {
+   "name": "Low poly plymouth car",
+   "mesh": "Import-215",
+   "offset": 676005584,
+   "bike": false
+  },
+  {
+   "name": "Low Poly Vintage American Sedan",
+   "mesh": "Import-168",
+   "offset": 567899667,
+   "bike": false
+  },
+  {
+   "name": "Low-Poly Vintage Race Car",
+   "mesh": "Import-247",
+   "offset": 715646027,
+   "bike": false
+  },
+  {
+   "name": "Lowpoly car",
+   "mesh": "Import-221",
+   "offset": 684421471,
+   "bike": false
+  },
+  {
+   "name": "Lowpoly styalised car",
+   "mesh": "Import-219",
+   "offset": 683293320,
+   "bike": false
+  },
+  {
+   "name": "M1008",
+   "mesh": "Import-84",
+   "offset": 304524344,
+   "bike": false
+  },
+  {
+   "name": "Marketcar tuning",
+   "mesh": "Import-171",
+   "offset": 576079517,
+   "bike": false
+  },
+  {
+   "name": "Mars rover",
+   "mesh": "Import-57",
+   "offset": 213883027,
+   "bike": false
+  },
+  {
+   "name": "Maybach",
+   "mesh": "Import-196",
+   "offset": 628007001,
+   "bike": false
+  },
+  {
+   "name": "Mazda 787b",
+   "mesh": "Import-63",
+   "offset": 233161592,
+   "bike": false
+  },
+  {
+   "name": "Mazda 787b Old Monster",
+   "mesh": "Import-123",
+   "offset": 424425479,
+   "bike": false
+  },
+  {
+   "name": "McLaren 720S (2017)",
+   "mesh": "Import-97",
+   "offset": 343068519,
+   "bike": false
+  },
+  {
+   "name": "Mclaren 720s spider",
+   "mesh": "Import-31",
+   "offset": 115264664,
+   "bike": false
+  },
+  {
+   "name": "Mclaren P1 - car010",
+   "mesh": "Import-36",
+   "offset": 133585097,
+   "bike": false
+  },
+  {
+   "name": "Mercedes amg gt 63",
+   "mesh": "Import-74",
+   "offset": 264013031,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benz AMG GT",
+   "mesh": "Import-53",
+   "offset": 190410490,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benz AMG GT3 Evo",
+   "mesh": "Dealer-AMG",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benz EQS 2021",
+   "mesh": "Import-59",
+   "offset": 221983350,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benz SLR McLaren - 2nd Mod",
+   "mesh": "Import-16",
+   "offset": 65760517,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benz SLS 2011 car",
+   "mesh": "Import-37",
+   "offset": 137064551,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benz W124",
+   "mesh": "Import-33",
+   "offset": 124480320,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benze SLR McLaren - Modded",
+   "mesh": "Import-45",
+   "offset": 165949750,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Benze SLR McLaren 2004",
+   "mesh": "Import-6",
+   "offset": 28478805,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Maybach concept 6",
+   "mesh": "Import-222",
+   "offset": 686064055,
+   "bike": false
+  },
+  {
+   "name": "Mercedes Maybach Vision 6",
+   "mesh": "Import-173",
+   "offset": 582870879,
+   "bike": false
+  },
+  {
+   "name": "Messerschmitt Kabienenroller",
+   "mesh": "Import-143",
+   "offset": 491505738,
+   "bike": false
+  },
+  {
+   "name": "MG T-type - retro sports car",
+   "mesh": "Import-117",
+   "offset": 405217514,
+   "bike": false
+  },
+  {
+   "name": "Mini Sport Car 3d Illustration",
+   "mesh": "Import-250",
+   "offset": 719756074,
+   "bike": false
+  },
+  {
+   "name": "Mitsubishi SUV Concept PL",
+   "mesh": "Import-154",
+   "offset": 527082429,
+   "bike": false
+  },
+  {
+   "name": "Monster Truck Blue",
+   "mesh": "Import-224",
+   "offset": 687639224,
+   "bike": false
+  },
+  {
+   "name": "Monster Truck Orange",
+   "mesh": "Import-220",
+   "offset": 683899525,
+   "bike": false
+  },
+  {
+   "name": "Monster Truck Orange",
+   "mesh": "Import-230",
+   "offset": 691262162,
+   "bike": false
+  },
+  {
+   "name": "Muscle car",
+   "mesh": "Import-162",
+   "offset": 549877547,
+   "bike": false
+  },
+  {
+   "name": "Mustang GT500 Shelby 1967",
+   "mesh": "Import-104",
+   "offset": 366771090,
+   "bike": false
+  },
+  {
+   "name": "Nissan GT-R R35 Wide Body",
+   "mesh": "Import-167",
+   "offset": 564089795,
+   "bike": false
+  },
+  {
+   "name": "Nissan GTR R34",
+   "mesh": "Dealer-R34",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "Nissan GTR R34 - Mod",
+   "mesh": "Import-116",
+   "offset": 401718755,
+   "bike": false
+  },
+  {
+   "name": "NYPD Toyota Camry",
+   "mesh": "Import-142",
+   "offset": 487022944,
+   "bike": false
+  },
+  {
+   "name": "Off-Road 4x4 vehicle mud",
+   "mesh": "Import-56",
+   "offset": 208186837,
+   "bike": false
+  },
+  {
+   "name": "Old Bread Car (RIGGED)",
+   "mesh": "Import-41",
+   "offset": 151728947,
+   "bike": false
+  },
+  {
+   "name": "Pagani Huayra BC",
+   "mesh": "Import-29",
+   "offset": 107921868,
+   "bike": false
+  },
+  {
+   "name": "Pick Up 3D Illustration",
+   "mesh": "Import-231",
+   "offset": 691777498,
+   "bike": false
+  },
+  {
+   "name": "Polestar Synergy Concept + Interior",
+   "mesh": "Import-70",
+   "offset": 251752410,
+   "bike": false
+  },
+  {
+   "name": "Police Car",
+   "mesh": "Import-86",
+   "offset": 306910420,
+   "bike": false
+  },
+  {
+   "name": "Police Car",
+   "mesh": "Import-132",
+   "offset": 454401340,
+   "bike": false
+  },
+  {
+   "name": "Police car apocalypse",
+   "mesh": "Import-122",
+   "offset": 420751235,
+   "bike": false
+  },
+  {
+   "name": "Police Sheriff car",
+   "mesh": "Import-81",
+   "offset": 285441100,
+   "bike": false
+  },
+  {
+   "name": "Porsche 911 992",
+   "mesh": "Import-130",
+   "offset": 449014194,
+   "bike": false
+  },
+  {
+   "name": "Porsche 911 Carrera 4",
+   "mesh": "Import-140",
+   "offset": 478571089,
+   "bike": false
+  },
+  {
+   "name": "Porsche 911 Carrera Car",
+   "mesh": "Import-113",
+   "offset": 389697983,
+   "bike": false
+  },
+  {
+   "name": "Porsche 911 turbo s 992 2021",
+   "mesh": "Import-55",
+   "offset": 204181155,
+   "bike": false
+  },
+  {
+   "name": "Porsche 918 spyder",
+   "mesh": "Import-19",
+   "offset": 76802007,
+   "bike": false
+  },
+  {
+   "name": "Porsche CGT X",
+   "mesh": "Import-115",
+   "offset": 397832615,
+   "bike": false
+  },
+  {
+   "name": "Porsche Macan EV",
+   "mesh": "Import-225",
+   "offset": 688151801,
+   "bike": false
+  },
+  {
+   "name": "Porsche Taycan GTS Sport Turismo",
+   "mesh": "Import-163",
+   "offset": 553382663,
+   "bike": false
+  },
+  {
+   "name": "Rally Toy Car  Race",
+   "mesh": "Import-191",
+   "offset": 622787423,
+   "bike": false
+  },
+  {
+   "name": "Renault 5",
+   "mesh": "Import-213",
+   "offset": 667534795,
+   "bike": false
+  },
+  {
+   "name": "Renault Type B 1899",
+   "mesh": "Import-206",
+   "offset": 648253899,
+   "bike": false
+  },
+  {
+   "name": "Retro-futuristic Mercedes-Benz 540 K",
+   "mesh": "Import-133",
+   "offset": 457716337,
+   "bike": false
+  },
+  {
+   "name": "Rigged Car",
+   "mesh": "Import-243",
+   "offset": 708310986,
+   "bike": false
+  },
+  {
+   "name": "Rolls Royce Cullinan",
+   "mesh": "Import-66",
+   "offset": 241346071,
+   "bike": false
+  },
+  {
+   "name": "Rolls Royce Ghost 2021",
+   "mesh": "Import-71",
+   "offset": 254349310,
+   "bike": false
+  },
+  {
+   "name": "Sci-fi SUV  Power Van",
+   "mesh": "Import-62",
+   "offset": 228136513,
+   "bike": false
+  },
+  {
+   "name": "Sheriff car",
+   "mesh": "Import-105",
+   "offset": 369980547,
+   "bike": false
+  },
+  {
+   "name": "Sports Car (Low Poly) Rigged",
+   "mesh": "Import-239",
+   "offset": 702047192,
+   "bike": false
+  },
+  {
+   "name": "Stylized Tesla Cybertruck",
+   "mesh": "Import-153",
+   "offset": 526345174,
+   "bike": false
+  },
+  {
+   "name": "Subaru 2005 WRX car",
+   "mesh": "Import-76",
+   "offset": 269354601,
+   "bike": false
+  },
+  {
+   "name": "Suzuki Alto - Realistic 3D Car Model",
+   "mesh": "Dealer-Alto",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "Tata Nexon",
+   "mesh": "Dealer-Nexon",
+   "offset": -1,
+   "bike": false
+  },
+  {
+   "name": "Taxi",
+   "mesh": "Import-147",
+   "offset": 502870234,
+   "bike": false
+  },
+  {
+   "name": "Tesla Cybertruck",
+   "mesh": "Import-226",
+   "offset": 690995839,
+   "bike": false
+  },
+  {
+   "name": "Tesla Model 3",
+   "mesh": "Import-198",
+   "offset": 631502829,
+   "bike": false
+  },
+  {
+   "name": "Tesla Model S (2016)",
+   "mesh": "Import-149",
+   "offset": 510346547,
+   "bike": false
+  },
+  {
+   "name": "Tesla Model X",
+   "mesh": "Import-152",
+   "offset": 522355097,
+   "bike": false
+  },
+  {
+   "name": "Tesla Roadster 2020",
+   "mesh": "Import-100",
+   "offset": 353443873,
+   "bike": false
+  },
+  {
+   "name": "Toyota G86",
+   "mesh": "Import-199",
+   "offset": 635266954,
+   "bike": false
+  },
+  {
+   "name": "Toyota GR GT",
+   "mesh": "Import-27",
+   "offset": 99667665,
+   "bike": false
+  },
+  {
+   "name": "Toyota Land Cruiser 200",
+   "mesh": "Import-68",
+   "offset": 244624238,
+   "bike": false
+  },
+  {
+   "name": "Toyota supra (2021)",
+   "mesh": "Import-166",
+   "offset": 560750424,
+   "bike": false
+  },
+  {
+   "name": "Trans Am 20000 WR",
+   "mesh": "Import-157",
+   "offset": 531380065,
+   "bike": false
+  },
+  {
+   "name": "Van",
+   "mesh": "Import-190",
+   "offset": 622306148,
+   "bike": false
+  },
+  {
+   "name": "Van Patriot Skin",
+   "mesh": "Import-188",
+   "offset": 617079425,
+   "bike": false
+  },
+  {
+   "name": "Van Patriot USA",
+   "mesh": "Import-110",
+   "offset": 382224020,
+   "bike": false
+  },
+  {
+   "name": "VAZ 2107 lada",
+   "mesh": "Import-107",
+   "offset": 376045185,
+   "bike": false
+  },
+  {
+   "name": "Vintage Fiat 500",
+   "mesh": "Import-189",
+   "offset": 619366090,
+   "bike": false
+  },
+  {
+   "name": "VolksWagen Beetle",
+   "mesh": "Import-60",
+   "offset": 224424942,
+   "bike": false
+  },
+  {
+   "name": "Volkswagen Kombi",
+   "mesh": "Import-172",
+   "offset": 579911074,
+   "bike": false
+  },
+  {
+   "name": "Volkswagen Kombi 1973 Hippie Version",
+   "mesh": "Import-72",
+   "offset": 257090008,
+   "bike": false
+  },
+  {
+   "name": "Volvo P1800 Restomod PL",
+   "mesh": "Import-128",
+   "offset": 436267640,
+   "bike": false
+  },
+  {
+   "name": "Volvo S90",
+   "mesh": "Import-49",
+   "offset": 180738761,
+   "bike": false
+  },
+  {
+   "name": "VW Beetle wreck",
+   "mesh": "Import-175",
+   "offset": 591174909,
+   "bike": false
+  }
+ ]
+}

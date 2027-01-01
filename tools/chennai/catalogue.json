@@ -1,0 +1,92 @@
+[
+  {
+    "key": "M4",
+    "length": 4.8,
+    "name": "BMW M4 Competition",
+    "author": "Seatla Morake",
+    "license": "cc_zero",
+    "asset": "ade0d0cf-a3ec-4c9c-b242-a7b6abb27a9d",
+    "url": "https://www.blenderkit.com/api/v1/downloads/eb06bb38-8cd1-486f-8b5d-d3fa07fde9f5/",
+    "sha256": "444e719386f17e2350d94a3b9266c5b0e5f5507d37a9fda48b3584f75f2211ba"
+  },
+  {
+    "key": "M8",
+    "length": 4.89,
+    "name": "BMW M8 Competition",
+    "author": "Seatla Morake",
+    "license": "cc_zero",
+    "asset": "b5914359-c013-413d-a50f-1ac808dedd3f",
+    "url": "https://www.blenderkit.com/api/v1/downloads/b3d60671-3516-48f4-8d53-2894d7e38475/",
+    "sha256": "ddf3e94d2e0eefdc6b312a97b7c77f5ac3218c0d7a4d0373c9622b5e68169c24"
+  },
+  {
+    "key": "AMG",
+    "length": 4.74,
+    "name": "Mercedes Benz AMG GT3 Evo",
+    "author": "Seatla Morake",
+    "license": "cc_zero",
+    "asset": "a169eb32-117d-4d53-9215-ff39983d9335",
+    "url": "https://www.blenderkit.com/api/v1/downloads/92974562-edf9-42af-8a5d-018d1bd08332/",
+    "sha256": "7f8dcd94bcfbff2b0dd00e7402454a25656e7cc47509b0e24e7ec4dd12b0a105"
+  },
+  {
+    "key": "e-tron",
+    "length": 4.98,
+    "name": "Audi e-tron GT quattro Black",
+    "author": "Ibrohim Toxirov",
+    "license": "royalty_free",
+    "asset": "c3c28d91-3547-4b7b-9cc3-68d00d7a6993",
+    "url": "https://www.blenderkit.com/api/v1/downloads/2254babb-9d7b-4334-a8fc-aa0e3dfa31d8/",
+    "sha256": "512a9ae525696250ce7bfb7228b1ac282dd0bf40a6b396a569d98d52010fee2a"
+  },
+  {
+    "key": "Q3",
+    "length": 4.48,
+    "name": "2020 Audi Q3 Sportback",
+    "author": "cgi Moon",
+    "license": "royalty_free",
+    "asset": "b6b859bd-dc4b-4700-990e-0a95115cffca",
+    "url": "https://www.blenderkit.com/api/v1/downloads/936e39ef-9236-45fd-bda7-cae5f2af20ac/",
+    "sha256": "6d53d7967d230cfd100c1ffda4d62a301abacb0455beae3f0efe50e2f539fd76"
+  },
+  {
+    "key": "Veloster",
+    "length": 4.22,
+    "name": "Hyundai veloster sport car",
+    "author": "AmJViZ",
+    "license": "royalty_free",
+    "asset": "1dcca4af-6e33-4225-8103-aee2ddf21cb1",
+    "url": "https://www.blenderkit.com/api/v1/downloads/57a5c4b9-d057-441e-9925-3487efb3b216/",
+    "sha256": "520ea40b5f47407bcb14b9c97b892744a313ad70a0cea516ed3ff609af006e71"
+  },
+  {
+    "key": "Nexon",
+    "length": 3.99,
+    "name": "Tata Nexon",
+    "author": "Nicky Reigns",
+    "license": "royalty_free",
+    "asset": "266af5fb-dbd5-40e7-94c6-f780c6158231",
+    "url": "https://www.blenderkit.com/api/v1/downloads/b99e2835-55eb-4b01-a5a7-3b5ef237083e/",
+    "sha256": "3aaceb80c25cb192d15c5b0bb617b5411314b4fe3994eef352d10fe8c3531dce"
+  },
+  {
+    "key": "Alto",
+    "length": 3.61,
+    "name": "Suzuki Alto - Realistic 3D Car Model",
+    "author": "Adeel afzal",
+    "license": "royalty_free",
+    "asset": "81a4efb3-80cc-429b-8d7d-12433d235ccd",
+    "url": "https://www.blenderkit.com/api/v1/downloads/047c04d0-b20d-412c-873c-cc300712e3c8/",
+    "sha256": "3eae17a202e1b95b6de804057e95efc6a1d7567d44a41a17d04c9c3c8806d775"
+  },
+  {
+    "key": "R34",
+    "length": 4.6,
+    "name": "Nissan GTR R34",
+    "author": "Seatla Morake",
+    "license": "royalty_free",
+    "asset": "85270efc-d23c-4810-86b5-1c88c057ca43",
+    "url": "https://www.blenderkit.com/api/v1/downloads/7622f626-16ae-4c0f-abf4-2efe54e317dd/",
+    "sha256": "a5415a4696c76810dba8a1ccebca2b7854e95a760b6189dc058c5f7d22e9c8cf"
+  }
+]

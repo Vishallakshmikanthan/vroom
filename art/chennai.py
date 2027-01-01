@@ -8,79 +8,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.name='Chennai'
 rng=random.Random(19)
-V,F,C=[],[],[]
-iron='46494c';cream='fff1d6';white='faf7ef';red='b64030';brick='9b3929';roof='644e47';ink='262831'
-glass='273d49:6';gold='dca344:11';steel='899392:11';black='14181c';lamp='ffe2a5:4'
-def face(v,c):
-    F.append(tuple(range(len(V),len(V)+len(v))));V.extend(v);C.append(c)
-def loft(a,b,c,caps=True):
-    if caps:face(a[::-1],c);face(b,c)
-    for i in range(len(a)):face([a[i-1],a[i],b[i],b[i-1]],c)
-def box(x,y,z,w,d,h,c,taper=1):
-    def row(k,Z):return [(x+i*w*k/2,y+j*d*k/2,Z) for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))]
-    loft(row(1,z),row(taper,z+h),c)
-def rod(a,b,r,c,n=10,end=None):
-    a,b=Vector(a),Vector(b);w=(b-a).normalized();u=w.orthogonal().normalized();v=w.cross(u)
-    def row(p,R):return [tuple(p+R*(u*cos(i*tau/n)+v*sin(i*tau/n))) for i in range(n)]
-    loft(row(a,r),row(b,r if end==None else end),c)
-def pole(x,y,z,r,h,c,n=12,end=None):rod((x,y,z),(x,y,z+h),r,c,n,end)
-def arch(x,y,z,r,h,c,fill=None,th=.22,rise=1):
-    def p(i,R,Y):return (x+R*cos(pi*i/18),Y,z+h+rise*R*sin(pi*i/18))
-    for i in range(18):
-        def row(k):return [p(k,r,y),p(k,r+th,y),p(k,r+th,y+.32),p(k,r,y+.32)]
-        loft(row(i),row(i+1),c,False)
-        if fill:face([(x,y+.19,z+h),p(i,r,y+.19),p(i+1,r,y+.19)],fill)
-    if fill:
-        box(x,y+.23,z,2*r,.1,h,fill)
-        for j in (-.55,0,.55):box(x+j*r,y+.14,z,.066,.08,h,roof)
-        box(x,y+.14,z+h-.1,2*r,.1,.12,cream)
-    for s in (-1,1):
-        X=x+s*(r+th/2)
-        box(X,y+.14,z,th,.31,h,c)
-        box(X,y+.13,z+h-.18,th+.19,.43,.19,c)
-def label(text,x,y,z,size,c):
-    data=bpy.data.curves.new('Lettering','FONT');data.body=text
-    data.align_x='CENTER';data.align_y='CENTER';data.size=size;data.extrude=.025
-    t=bpy.data.objects.new('letters',data);scene.collection.objects.link(t)
-    t.location=(x,y,z);t.rotation_euler.x=pi/2
-    bpy.context.view_layer.update()
-    obj=t.evaluated_get(bpy.context.evaluated_depsgraph_get());m=obj.to_mesh()
-    for p in m.polygons:face([tuple(t.matrix_world@m.vertices[v].co) for v in p.vertices],c)
-    obj.to_mesh_clear();bpy.data.objects.remove(t,do_unlink=True)
-# Site-specific plan adjustments for the driving and rail corridors.
-plan_fit={'Moore':(1,.91),'Dare':(.8,1),'Ezhilagam':(.69,1),'Books':(.8,1),
-          'PostOffice':(1,.96),'RailHQ':(1,.91),'Royapuram':(1,.96),
-          'FortMuseum':(1,.96),'Secretariat':(.69,.86),'Mylapore':(1,.96)}
-def finish(name):
-    if name in plan_fit:
-        sx,sy=plan_fit[name]
-        V[:]=[(x*sx,y*sy,z) for x,y,z in V]
-    mesh=bpy.data.meshes.new(name);mesh.from_pydata(V,[],F);mesh.update()
-    materials=list(dict.fromkeys(C))
-    for col in materials:
-        key,_,kind=col.partition(':')
-        m=bpy.data.materials.get(col) or bpy.data.materials.new(col)
-        m.diffuse_color=(*[(int(key[i:i+2],16)/255)**2.2 for i in (0,2,4)],1)
-        m['surface']=int(kind or 17);mesh.materials.append(m)
-    mesh.polygons.foreach_set('material_index',[materials.index(k) for k in C])
-    if name in ('Hatch','Compact','Taxi','SUV','Estate','Saloon','Auto','Scooter','Bus','ApexGT','AlloyL','AlloyR'):
-        # Share normals across curved panels, leaving trim and creases sharp.
-        import bmesh
-        bm=bmesh.new()
-        bm.from_mesh(mesh)
-        bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.0001)
-        bm.normal_update()
-        for f in bm.faces:f.smooth=True
-        for e in bm.edges:
-            e.smooth=(e.is_manifold and e.link_faces[0].material_index==e.link_faces[1].material_index
-                      and e.calc_face_angle(pi)<.64)
-        bm.to_mesh(mesh)
-        bm.free()
-        mesh.update()
-    o=bpy.data.objects.new(name,mesh);scene.collection.objects.link(o)
-    o.location.x=((len(scene.objects)-1)%12)*215
-    o.location.y=((len(scene.objects)-1)//12)*215
-    V.clear();F.clear();C.clear()
+exec(compile((here/'chennai_mesh.py').read_text(encoding='utf8'),'chennai_mesh.py','exec'))
 def clock(y,z,r):
     for i,(R,c) in enumerate([(1.16,cream),(1.05,ink),(.99,white)]):rod((0,y,z),(0,y-.08*(i+1),z),r*R,c,48)
     for j in range(12):
@@ -290,40 +218,17 @@ for s in (-1,1):
     rod((-5.5,s*2.5,1),(5.5,s*2.5,1),.05,steel)
 finish('Schmidt')
 
-for family in ("Bus","Train","Suburban"):
-    train=family!="Bus"
-    L=20 if train else 10.8;Y=L/2
-    paint=('854874:10' if family=='Suburban' else '2874b7:10') if train else '962336:10'
+runpy.run_path(str(here/'fleet.py'))['build'](face,rod,box,loft,finish)
+
+for family in ("Train","Suburban"):
+    L=20;Y=L/2
+    paint='854874:10' if family=='Suburban' else '2874b7:10'
     box(0,0,.39,2.46,L-.4,.55,black)
-    if train:
-        box(0,0,.77,2.76,L,1.02,'dedcd6:10' if train else paint)
-        box(0,0,1.78,2.77,L,1.38,glass)
-        box(0,0,3.16,2.77,L,.33,paint,.96)
-        box(0,0,3.49,2.68,L-.1,.16,white,.95)
-    else:
-        # Rounded coach corners and a rolled roof above the destination display.
-        def coach(z,w,d):
-            points=[]
-            for i in range(4):
-                for j in range(6):
-                    a=pi*(i/2+j/10)
-                    points.append((math.copysign(w-.23,cos((i+.5)*pi/2))+.23*cos(a),
-                                   math.copysign(d-.21,sin((i+.5)*pi/2))+.21*sin(a),z))
-            return points
-        prev=None
-        for z,w,d,c in [(.62,1.29,Y-.08,paint),(.81,1.375,Y,paint),(1.79,1.38,Y,paint),
-                        (3.15,1.378,Y,glass),(3.32,1.36,Y-.02,paint),(3.46,1.32,Y-.05,paint),
-                        (3.57,1.216,Y-.139,white),(3.63,1.07,Y-.24,white)]:
-            ring=coach(z,w,d)
-            if prev:loft(prev,ring,c,False)
-            prev=ring
-        face(prev,white)
-        for side in (-1,1):
-            for y in (-Y+2.32,Y-2.32):
-                for i in range(16):
-                    def edge(j):return (side*1.413,y+.59*cos(j*pi/16),.53+.59*sin(j*pi/16))
-                    rod(edge(i),edge(i+1),.041,black,6)
-    if train:box(0,0,3.65,1.95,10,.31,steel)
+    box(0,0,.77,2.76,L,1.02,'dedcd6:10')
+    box(0,0,1.78,2.77,L,1.38,glass)
+    box(0,0,3.16,2.77,L,.33,paint,.96)
+    box(0,0,3.49,2.68,L-.1,.16,white,.95)
+    box(0,0,3.65,1.95,10,.31,steel)
     for s in (-1,1):
         box(0,s*Y,1.02,2.72,.04,.16,cream)
         box(0,s*Y,2.78,1.94,.09,.34,black)
@@ -332,24 +237,20 @@ for family in ("Bus","Train","Suburban"):
             box(x,s*Y,1.16,.43,.09,.27,ink)
             for j in (-.09,.09):rod((x+j,s*Y,1.3),(x+j,s*(Y+.08),1.3),.078,lamp if s>0 else 'd51a0e:7')
         X=s*1.39
-        box(X,0,1.55,.046,L,.22,paint if train else cream)
-        count=16 if train else 10
+        box(X,0,1.55,.046,L,.22,paint)
+        count=16
         for j in range(count+1):
             y=-Y+.065+j*(L-.13)/count
-            box(X,y,1.76,.045,.115,1.43,ink if not train else white)
-        for y in ([-7.4,-2.55,2.55,7.4] if train else [-3.94,3.88]):
-            box(X,y,.88,.093,1.53,2.32,paint if train else ink)
+            box(X,y,1.76,.045,.115,1.43,white)
+        for y in [-7.4,-2.55,2.55,7.4]:
+            box(X,y,.88,.093,1.53,2.32,paint)
             for j in (-.35,.35):box(X+s*.06,y+j,1.67,.04,.58,1.3,glass)
             box(X+s*.06,y,.88,.04,.032,2.35,black)
         for j in (-1,1):
             y=j*(Y-2.32)
-            for k in ([-.85,.85] if train else [0]):
+            for k in [-.85,.85]:
                 for r,i,c in [(.52,0,black),(.31,.04,steel),(.18,.08,ink)]:
                     rod((s*1.13,y+k,.53),(s*(1.44+i),y+k,.53),r,c,24)
-        if not train:
-            rod((X,Y-.3,3),(s*1.65,Y+.15,3),.04,steel)
-            box(s*1.65,Y+.14,2.44,.23,.12,.61,black)
-            box(0,s*Y,.74,.52,.07,.17,'ffc428')
         if family=='Suburban':
             box(X,0,1.04,.057,L,.48,paint)
             for i in range(16):
@@ -357,41 +258,13 @@ for family in ("Bus","Train","Suburban"):
             box(0,Y*s,.83,2.72,.091,1.02,'cc922a')
             for j in (-1,1):
                 rod((j*.49,s*(Y+.043),1.22),(j*.49,s*(Y+.09),1.22),.109,lamp,12)
-        if not train:
-            for h in (.98,1.13):box(X,0,h,.058,L,.056,cream)
-            for j in (-1,1):
-                for k in range(8):
-                    a=tau*k/8
-                    rod((s*1.479,j*(Y-2.32),.53),(s*1.482,j*(Y-2.32)+.236*cos(a),.53+.236*sin(a)),.019,steel,6)
-            for j in range(9):box(s*(1.421),-2.86+j*.714,2.33,.049,.039,.97,iron)
-    if not train:
-        # Framed split windscreen, two wipers, front service door, vents and bumpers.
-        for side in (-1,1):
-            y=side*(Y+.045)
-            box(0,y,.459,2.795,.142,.24,iron,.973)
-            box(0,y+side*.09,.574,2.592,.059,.04,steel)
-            for j in (-1,1):
-                box(j*1.324,y,1.686,.079,.063,1.492,ink)
-                box(j*.976,y+side*.014,.976,.48,.05,.051,cream)
-                box(j*1.281,y+side*.052,1.176,.109,.084,.242,'ef8d26:4')
-                rod((j*.664,y+side*.044,1.814),(j*.444,y+side*.086,2.281),.021,black,7)
-                rod((j*.65,y+side*.09,1.994),(j*.39,y+side*.09,2.44),.017,iron,7)
-                box(j*.93,y+side*.049,.457,.212,.055,.104,ink)
-            box(0,y,1.763,.048,.077,1.18,ink)
-            for h in (1.745,2.61):box(0,y,h,2.715,.092,.062,ink)
-            for j in range(6):box(0,y+side*.024,1.29+j*.071,1.28,.067,.044,ink)
-            for x in (-.51,-.26,0,.26,.51):box(x,y+side*.063,1.275,.019,.026,.43,steel)
-            rod((0,y+side*.07,1.51),(0,y+side*.095,1.51),.106,steel,16)
-            rod((0,y+side*.096,1.51),(0,y+side*.104,1.51),.071,ink,16)
-            box(0,y+side*.07,.739,.586,.049,.171,'fcc431')
-            for j in range(9):box(-.214+j*.053,y+side*.102,.773,.015,.016,.066,black)
     if family=='Suburban':
         for y in (-5,5):
             for s in (-1,1):
                 rod((s*.43,y-.61,3.91),(s*.43,y+.36,4.43),.041,iron,6)
                 rod((s*.43,y+.36,4.43),(s*.43,y-.34,5.02),.041,iron,6)
             box(0,y-.34,5,1.63,.091,.071,iron)
-    label('SOUTHERN RAILWAY' if family=='Suburban' else 'CHENNAI METRO' if train else 'M T C',0,-Y-.075,1.44,.18,white)
+    label('SOUTHERN RAILWAY' if family=='Suburban' else 'CHENNAI METRO',0,-Y-.075,1.44,.18,white)
     finish(family)
 
 exec(compile((here/'chennai_transport.py').read_text(encoding='utf-8-sig'),'chennai_transport.py','exec'))

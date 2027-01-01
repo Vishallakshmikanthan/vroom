@@ -131,61 +131,6 @@ def build_components():
                 a=tau*j/8
                 rod((s*(x+.038),y,r),(s*(x+.038),y+r*.563*cos(a),r+r*.563*sin(a)),.019,chrome,6)
     runpy.run_path(str(here/'coachwork.py'))['build_fleet'](face, rod, box, finish)
-    # Rounded canvas auto with open sides, seats, meter, chrome rails and fenders.
-    yellow='f5ab11:10'
-    def oval(z,x,y,lon):
-        return [(x*math.copysign(abs(cos(a))**.61,cos(a)),y+lon*math.copysign(abs(sin(a))**.61,sin(a)),z) for a in [tau*i/28 for i in range(28)]]
-    for layers,c in [([(.29,.64,-.11,1.08),(.49,.736,-.11,1.117),(.614,.734,-.11,1.12)],yellow),
-                    ([(1.574,.76,-.078,1.28),(1.778,.723,-.083,1.229),(1.88,.651,-.091,1.117),(1.925,.44,-.12,.91)],black),
-                    ([(.578,.619,.833,.462),(.997,.676,.781,.505),(1.122,.647,.795,.452)],yellow)]:
-        for a,b in zip(layers,layers[1:]):loft(oval(*a),oval(*b),c)
-    # Rolled tail and fabric rear curtain taper into the canopy.
-    for a,b,c in [((.51,.702,-1,.214),(.853,.743,-1,.239),yellow),
-                  ((.853,.743,-1,.239),(1.142,.729,-1,.216),yellow),
-                  ((1.142,.729,-1,.216),(1.72,.663,-1,.204),black)]:
-        loft(oval(*a),oval(*b),c,False)
-    box(0,-1.224,1.277,.947,.035,.322,glass)
-    box(0,-.72,.61,1.12,.41,.191,slate)
-    box(0,-.909,.755,1.13,.126,.418,slate)
-    box(0,.237,.611,.526,.389,.26,ink)
-    box(0,.031,.817,.509,.135,.397,black)
-    for s in (-1,1):
-        face([(0,1.257,1.08),(s*.599,1.048,1.08),(s*.543,.942,1.673),(0,1.13,1.673)],glass)
-        for y in (-.87,.011,.961):rod((s*.664,y,.574),(s*.607,y-.022,1.686),.033,chrome,8)
-        rod((s*.66,1.047,1.109),(s*.547,.895,1.723),.058,yellow)
-        rod((s*.645,1.027,1.178),(s*.842,1.035,1.366),.018,steel,6)
-        box(s*.849,1.027,1.324,.093,.067,.162,ink)
-        box(s*.68,-.116,.432,.127,1.48,.068,steel)
-        rod((s*.579,1.182,.938),(s*.59,1.218,.938),.059,'ed7b19:4',12)
-    # Curved front fender, sprung fork, rear wheel guards and bright trim.
-    for y,r,x,width in [(1.025,.269,0,.121),(-.729,.262,-.664,.136),(-.729,.262,.664,.136)]:
-        for i in range(14):
-            def arch_pt(j,s):
-                a=.13*pi+.74*pi*j/14
-                return (x+width*s,y+(r+.047)*cos(a),r+(r+.047)*sin(a))
-            face([arch_pt(i,1),arch_pt(i+1,1),arch_pt(i+1,-1),arch_pt(i,-1)],yellow)
-            for s in (-1,1):
-                rod(arch_pt(i,s),arch_pt(i+1,s),.013,chrome,6)
-        if x==0:
-            for s in (-1,1):rod((s*.107,y,r),(s*.107,.936,.754),.027,steel,8)
-    wheels(.753,-.729,.262)
-    wheels(.094,1.025,.269)
-    rod((0,1.245,.86),(0,1.33,.86),.142,chrome,16)
-    rod((0,1.32,.86),(0,1.36,.86),.108,lamp,16)
-    for j in range(5):box(0,-1.244,.68+.062*j,.531,.038,.021,ink)
-    for s in (-1,1):
-        box(s*.538,-1.187,.694,.108,.067,.22,'b5110a:7')
-        box(s*.538,-1.196,.91,.108,.039,.069,'ff9e30:4')
-    box(0,-1.246,.54,.307,.03,.103,'ffc73b')
-    # Khaki-clad driver, hands reaching the handlebar.
-    box(0,.281,.857,.41,.248,.474,'a37e4d',.84)
-    lathe(0,.269,1.27,[(0,.078),(.086,.124),(.219,.108)],'874a31')
-    lathe(0,.259,1.442,[(0,.12),(.087,.084),(.101,.024)],black)
-    rod((-.341,.726,1.041),(.341,.726,1.041),.024,black)
-    for s in (-1,1):
-        rod((s*.171,.27,1.26),(s*.23,.43,1.032),.069,'a37e4d')
-        rod((s*.23,.43,1.032),(s*.286,.728,1.05),.041,'874a31')
-    finish('Auto')
     # Commuter scooter. Model each wheel, fork, mudguard and seated rider.
     def shell(rows,c,sides=16):
         def oval(row):
