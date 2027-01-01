@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Vroom Chennai | Open-World Driving Game for Android, Windows &amp; WebGL</title>
+<meta name="description" content="Drive through Chennai in Vroom. Watch the gameplay trailer, browse 236 vehicles and 62 landmarks, and download the Android APK, Windows game or WebGL build.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://vishallakshmikanthan.github.io/vroom/">
+<link rel="icon" href="media/logo.webp">
+<link rel="preload" href="media/cover.webp" as="image" fetchpriority="high">
+<link rel="preload" href="media/fonts/Anton.ttf" as="font" type="font/ttf" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vroom Chennai">
+<meta property="og:url" content="https://vishallakshmikanthan.github.io/vroom/">
+<meta property="og:title" content="Vroom Chennai — Drive the city">
+<meta property="og:description" content="Explore 62 landmarks, browse the showroom and get the game for Android, Windows or WebGL.">
+<meta property="og:image" content="https://vishallakshmikanthan.github.io/vroom/media/cover.jpg">
+<meta property="og:image:alt" content="Vroom Chennai cover art showing an orange Revuelto outside Central at sunset">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vroom Chennai | Open-world driving game">
+<meta name="twitter:description" content="A city of 62 landmarks and 47 showrooms. Get the Android, Windows or WebGL build.">
+<meta name="twitter:image" content="https://vishallakshmikanthan.github.io/vroom/media/cover.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"VideoGame","@id":"https://vishallakshmikanthan.github.io/vroom/#game","name":"Vroom Chennai","applicationCategory":"GameApplication","genre":"Open-world driving","description":"Drive, walk and follow a 62-stop tour through a virtual Chennai in India.","image":"https://vishallakshmikanthan.github.io/vroom/media/cover.jpg","url":"https://vishallakshmikanthan.github.io/vroom/","operatingSystem":["Android","Windows","WebGL"],"gamePlatform":["Android ARM64","Windows x64","WebGL 2"],"softwareVersion":"0.9.0","inLanguage":"en","offers":{"@type":"Offer","price":0,"priceCurrency":"INR"},"downloadUrl":"https://github.com/Vishallakshmikanthan/vroom/releases/tag/v0.9.0-chennai","sameAs":"https://github.com/Vishallakshmikanthan/vroom","trailer":{"@id":"https://vishallakshmikanthan.github.io/vroom/#film"}},
+{"@type":"VideoObject","@id":"https://vishallakshmikanthan.github.io/vroom/#film","name":"Vroom Chennai — Full Collection gameplay trailer","description":"In-game footage of Napier Bridge, Chennai Central and all 236 showroom choices.","thumbnailUrl":"https://vishallakshmikanthan.github.io/vroom/media/lambo.webp","duration":"PT46.7S","uploadDate":"2027-01-01T01:53:59Z","contentUrl":"https://vishallakshmikanthan.github.io/vroom/media/trailer.mp4"}]}
+</script>
+<style>
+@font-face{font-family:Anton;src:url(media/fonts/Anton.ttf);font-display:swap}
+@font-face{font-family:Raj;src:url(media/fonts/Rajdhani-Bold.ttf);font-weight:700;font-display:swap}
+:root{--orange:#ff601e;--ink:#0a0a0a;--paper:#f8f6ef;--muted:#b2b1ae;--line:#ffffff30;--edge:max(6.2vw,calc((100vw - 1580px)/2));--head:78px;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--head);background:var(--ink);color:var(--paper)}
+body{font:16px/1.55 Arial,sans-serif;margin:0;overflow-x:clip}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,input{font:inherit}
+button{background:none;border:0;padding:0}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ff9953;outline-offset:4px}
+::selection{background:var(--orange);color:#111}
+img{display:block;width:100%;object-fit:cover}
+h1,h2,h3,p,figure{margin:0}
+svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.sprites{position:absolute;width:0;height:0}
+.skip:not(:focus){clip-path:inset(100%)}
+.skip{position:fixed;z-index:20;left:10px;top:-100px;padding:14px;background:#111}
+.skip:focus{top:10px}
+.label,nav a,.cta,.play,.brand,.mini,.platforms,.textlink,.close,.counter{font:700 16px/1.1 Raj,'Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.065em}
+.row,.brand,.cta,.play,.label,.textlink,.platforms,.platforms span,nav{display:flex;align-items:center}
+.row{justify-content:space-between;gap:24px}
+.site-head{position:fixed;z-index:10;top:0;left:0;right:0;padding:0 var(--edge);background:linear-gradient(#0807069c,transparent);transition:background .35s}
+.site-head.solid,.site-head.open{background:#090909f5;backdrop-filter:blur(18px)}
+.head-inner{height:var(--head);border-bottom:1px solid #ffffff28}
+.brand{gap:10px;font:italic 900 25px/1 Arial,sans-serif;letter-spacing:-.07em;transform:skewX(-5deg)}
+.brand svg{width:46px;height:36px;stroke:none;fill:var(--orange)}
+.brand span{transform:scaleX(1.11);transform-origin:left}
+nav{gap:clamp(20px,3vw,55px);height:100%}
+nav a,.git{font-size:15px;color:#f5f3ee;position:relative;transition:color .2s}
+nav a{display:grid;place-items:center;height:100%}
+nav a:after{content:"";position:absolute;height:2px;bottom:-1px;left:0;right:0;background:var(--orange);transform:scaleX(0);transition:transform .35s}
+nav a.active:after,nav a:hover:after{transform:scaleX(1)}
+nav a.active,nav a:hover,.git:hover{color:white}
+.textlink{gap:10px;width:max-content;padding:7px 0;transition:color .25s}
+.textlink:hover{color:var(--orange)}
+.textlink svg:last-child{width:17px;transition:transform .3s}
+.textlink:hover svg:last-child{transform:translate(3px,-3px)}
+.git svg:first-child{fill:currentColor;stroke:none;width:22px;height:22px}
+#menuToggle{display:none}
+#progress{position:absolute;bottom:0;height:2px;background:var(--orange);width:100%;left:0;transform:scaleX(0);transform-origin:left}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:max(710px,100svh);display:grid;align-items:center;padding:calc(var(--head) + 44px) var(--edge) 122px;background:#090807}
+.back{position:absolute;z-index:-3;inset:0;overflow:hidden}
+.back img{height:100%;object-position:56% 50%;animation:arrive 1.55s cubic-bezier(.2,.7,.12,1) both;will-change:transform}
+@keyframes arrive{from{scale:1.12;filter:brightness(.45)}to{scale:1;filter:brightness(1)}}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#07070788 0%,#08070630 36%,transparent 63%),linear-gradient(0deg,#090909f7,transparent 27%,transparent 80%,#08060455)}
+.hero-copy{width:fit-content;max-width:100%}
+.label{font-size:15px;letter-spacing:.18em;gap:14px}
+.label:before{content:"";width:29px;height:14px;background:repeating-linear-gradient(to right,var(--orange) 0 5px,transparent 5px 10px);transform:skew(-26deg);margin-left:4px}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-weight:400;line-height:1.03;letter-spacing:-.025em}
+h1{font-size:min(14.1vw,26vh,253px);transform:skewX(-10deg);margin:.14em 0 .13em .057em;line-height:1.025;letter-spacing:-.035em}
+h1 span{display:block;width:fit-content;animation:titleIn .9s cubic-bezier(.16,.8,.15,1) both}
+h1 span:last-child{font-size:.805em;letter-spacing:-.022em;color:var(--orange);animation-delay:.095s}
+@keyframes titleIn{from{opacity:.1;transform:translateX(-13%);clip-path:inset(0 100% 0 -10%)}to{opacity:1;transform:none;clip-path:inset(-8% -9% -10% -10%)}}
+.hero-copy p{text-wrap:balance;font-size:clamp(16px,1.25vw,21px);color:#e0dfdb;max-width:26em;text-shadow:0 1px 14px black}
+.actions{display:flex;align-items:center;gap:34px;flex-wrap:wrap;margin-top:32px}
+.cta,.play{gap:12px;justify-content:center;font-size:17px;letter-spacing:.045em}
+.cta{padding:20px 30px;min-height:60px;background:var(--orange);color:#0d0b0a;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%);position:relative;isolation:isolate;transition:transform .26s}
+.cta:before{content:"";position:absolute;inset:0;background:var(--paper);transform:translateX(-105%) skewX(-10deg);transition:transform .38s cubic-bezier(.27,.65,.22,1);z-index:-1}
+.cta:hover:before,.cta:focus-visible:before{transform:translateX(0) skewX(0)}
+.cta:hover{transform:translateY(-3px)}
+.cta svg{stroke-width:2.3}
+.play i,.circle{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff99;transition:.3s}
+.play i svg{fill:currentColor;stroke:none;width:18px;margin-left:2px}
+.play:hover i,.circle:hover{background:var(--orange);color:var(--ink);border-color:var(--orange);transform:scale(1.08)}
+.hero-copy .actions,.hero-copy p,.hero-bottom,.hero-copy>.label{animation:lift .8s ease-out .3s both}
+@keyframes lift{from{opacity:0;transform:translateY(15px)}}
+.hero-bottom{position:absolute;left:var(--edge);right:var(--edge);bottom:38px}
+.platforms{gap:25px;font-size:15px;letter-spacing:.06em;color:#d2d0cb}
+.platforms span{gap:10px}
+.platforms svg{width:20px;height:20px}
+.fill{stroke:none;fill:currentColor}
+.down{display:flex;gap:15px;align-items:center;font-size:13px;letter-spacing:.16em}
+.down svg{color:var(--orange);width:22px;height:25px;animation:dip 2s ease-in-out infinite}
+@keyframes dip{50%{transform:translateY(5px)}}
+.sparks{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.sparks i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:1px;background:#ff9239;box-shadow:0 0 5px #ff5c15;animation:ember var(--time) linear var(--delay) infinite;opacity:0}
+@keyframes ember{0%{transform:translate(70px,20px) rotate(-18deg)}35%{opacity:.85}100%{transform:translate(-110px,-48px) rotate(-24deg);opacity:0}}
+.section{padding:clamp(70px,8vw,145px) var(--edge);border-top:1px solid var(--line)}
+.intro{align-items:flex-end;margin-bottom:40px;flex-wrap:wrap}
+h2{font-size:clamp(52px,7.2vw,126px);transform:skewX(-8deg);margin:17px 0 0 .047em}
+h2 em{font-style:normal;color:var(--orange)}
+.intro p,.copy{color:var(--muted);max-width:450px;line-height:1.65}
+.sub{color:var(--orange);font-size:14px;letter-spacing:.16em}
+#garage{background:radial-gradient(ellipse at 50% 70%,#251a14,transparent 67%),#0d0d0d}
+.fleet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.car,.photo,.thumb{position:relative;overflow:hidden;text-align:left;background:#191919}
+.car{aspect-ratio:1.15}
+.car img,.photo img,.thumb img{height:100%;transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .5s}
+.car img{position:absolute;inset:0;filter:saturate(.85)}
+.car:hover img,.photo:hover img,.thumb:hover img{transform:scale(1.065);filter:saturate(1.15)}
+.car:after,.photo:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 39%,#080605d9 100%)}
+.car>span,.photo>span{position:absolute;left:7%;right:7%;bottom:8%;z-index:1;display:flex;align-items:end;justify-content:space-between;gap:10px}
+.car b,.photo b{font:400 clamp(23px,2.5vw,42px)/1.15 Anton;text-transform:uppercase;transform:skew(-6deg)}
+.car small{display:block;margin-bottom:6px;color:#fff}
+.car .circle,.photo .circle{flex:none}
+.car:hover .circle,.photo:hover .circle{background:var(--orange);color:#111;border-color:var(--orange)}
+.bar{border-top:1px solid var(--line);padding-top:26px;margin-top:32px;flex-wrap:wrap}
+.outline{overflow:hidden;background:transparent;border:1px solid #ffffff69;color:var(--paper);clip-path:none;font-size:15px;min-height:50px;padding:15px 22px}
+.outline:hover,.outline:focus-visible{color:#111}
+#city{background:var(--paper);color:var(--ink)}
+#city .copy{color:#554e49}
+#city .outline{color:#111;border-color:#999}
+#city .outline:before{background:var(--orange)}
+.tour{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(270px,1fr);gap:5vw;align-items:center}
+.tour-view{aspect-ratio:16/9;display:block;position:relative;background:#222;overflow:hidden;width:100%}
+.tour-view img{height:100%}
+.tour-view .circle{position:absolute;right:20px;bottom:20px;background:#111a;color:white}
+.index{font:700 19px Raj;letter-spacing:.12em}
+.index strong{color:#b83808}
+.tour h3{font-size:clamp(34px,3.5vw,65px);margin:15px 0 22px;overflow-wrap:anywhere}
+.tour-buttons{display:flex;align-items:center;gap:12px;margin-top:30px}
+.tour-buttons .circle{border-color:#1c1c1c88;width:50px;height:50px}
+.track{flex:1;height:2px;background:#2223;margin-left:12px}
+.track i{display:block;height:100%;width:1.62%;background:var(--orange);transition:width .4s}
+@keyframes pan{from{clip-path:inset(0 100% 0 0);scale:1.07}to{clip-path:inset(0);scale:1}}
+.change{animation:pan .5s cubic-bezier(.19,.7,.28,1)}
+#gallery{background:#101010}
+.photos{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:repeat(2,clamp(140px,15vw,270px));gap:12px}
+.photo:first-child{grid-row:1/3}
+.photo:last-child{grid-column:2/4}
+.photo b{font-size:clamp(19px,1.7vw,32px)}
+.photo .circle{width:36px;height:36px}
+.photo img{width:100%;position:absolute;inset:0}
+.photo:after{background:linear-gradient(transparent 48%,#000c)}
+#downloads{background:linear-gradient(#0b0909c9,#0a0909 88%),url(media/night.webp) center/cover}
+.platform{padding:28px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:54px 1fr 1.4fr 165px;gap:25px;align-items:center;transition:background .3s}
+.platform:hover{background:#ffffff05}
+.platform>svg{height:35px;width:35px;justify-self:center}
+.platform h3{font-size:clamp(25px,3vw,44px);transform:skew(-6deg)}
+.platform p{font-size:15px;color:#cbcac7}
+.platform .cta{font-size:16px;padding:12px;min-height:48px}
+.platform .mini{color:#aaa;font-size:14px;display:block;margin-top:9px}
+.links{display:flex;column-gap:30px;flex-wrap:wrap;row-gap:8px}
+.links a{border-bottom:1px solid #ffffff66;padding-block:4px}
+footer{border-top:1px solid var(--line);padding:44px var(--edge) 34px}
+footer .row{flex-wrap:wrap}
+footer p{margin-top:28px;color:#969491;font-size:13px}
+footer p a{text-decoration:underline}
+.reveal{transition:translate .72s cubic-bezier(.2,.7,.2,1),opacity .64s}
+.waiting{translate:0 35px;opacity:0}
+
+dialog{color:var(--paper);background:#101010;border:1px solid #393939;padding:0;max-height:93dvh;max-width:96vw;width:min(1180px,94vw);overscroll-behavior:contain}
+dialog[open]{animation:lift .28s both}
+dialog::backdrop{background:#000e;backdrop-filter:blur(7px)}
+html:has(dialog[open]){overflow:hidden}
+.modal-head{padding:18px 24px;position:sticky;background:#101010;z-index:3;top:0;border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:25px}
+.close{display:flex;align-items:center;gap:11px;padding:6px}
+.close:hover{color:var(--orange)}
+#trailer video{background:#000;width:100%;aspect-ratio:16/9;max-height:65dvh;display:block}
+.modal-footer{padding:14px 24px}
+.modal-footer a{color:var(--orange)}
+.filter{padding:12px 24px;display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+input[type=search]{padding:12px 15px;border:1px solid #666;background:#181818;color:white;min-width:140px;flex:1}
+#results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:18px 24px 28px;gap:16px}
+#results p{grid-column:1/-1}
+.thumb{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.thumb img{width:100%;height:auto;aspect-ratio:16/9}
+.thumb span{padding:0 10px;line-height:1.3;overflow-wrap:anywhere}
+.thumb:hover span{color:var(--orange)}
+#viewer{background:#080808}
+#viewer img{width:100%;height:auto;max-height:67dvh;object-fit:contain}
+#viewer .circle{flex-shrink:0}
+#caption{text-align:center;font-size:17px;line-height:1.3}
+#viewer .textlink,#viewer .close{font-size:14px}
+#top{margin-left:12px}
+#motion{display:inline-flex;gap:9px;align-items:center}
+#motion:before{content:'';background:var(--orange);height:8px;width:8px;border-radius:50%}
+#motion[aria-pressed=false]:before{background:grey}
+@media(min-width:1900px){.back img{object-position:center 58%}.hero{max-height:1450px}}
+@media(max-width:1080px){
+ :root{--edge:4.7vw;--head:70px}
+ .hero-copy p{max-width:20em}
+ .back img{object-position:59% center}
+ .car{aspect-ratio:.92}
+ .car .circle{display:none}
+ .platform{grid-template-columns:40px 1fr 1.2fr 150px;gap:18px}
+ .intro p{max-width:365px}
+}
+@media(max-width:880px){
+ .brand{font-size:21px}
+ .brand svg{width:39px}
+ .git{margin-left:auto}
+ #menuToggle{display:block;position:relative;width:32px;height:44px}
+ #menuToggle:before,#menuToggle:after{content:"";position:absolute;right:0;top:17px;height:2px;background:white;width:27px;transition:.3s}
+ #menuToggle:after{top:26px;width:21px}
+ .open #menuToggle:before{transform:translateY(4px) rotate(45deg)}
+ .open #menuToggle:after{transform:translateY(-5px) rotate(-45deg);width:27px}
+ nav{position:absolute;flex-direction:column;align-items:flex-start;left:0;right:0;top:100%;background:#0d0d0d;padding:24px var(--edge) 42px;display:none;height:auto;gap:6px;border-bottom:1px solid var(--line)}
+ nav a{font-size:22px;padding:13px 0}
+ .open nav{display:flex}
+ .intro{gap:20px}
+ .intro p{max-width:520px}
+ .tour{gap:28px;grid-template-columns:1fr}
+ .tour h3{margin:6px 0 16px}
+ .tour-buttons{margin-top:16px}
+ .cta{font-size:16px;padding:16px 20px;min-height:54px}
+ .play{font-size:16px}
+ .actions{gap:22px}
+ #results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .photos{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,24vw)}
+ .photo:first-child,.photo:last-child{grid-area:auto}
+ .photo .circle{display:none}
+ .platform{grid-template-columns:40px 1fr 150px;gap:12px}
+ .platform p{grid-column:2/4;grid-row:2}
+ .platform .cta{grid-column:3;grid-row:1}
+}
+@media(max-aspect-ratio:6/5) and (min-width:701px){
+ .hero{min-height:max(760px,92svh);align-items:start;padding-top:max(15vh,120px)}
+ .back{top:23%;bottom:0}
+ .back img{object-position:94% 60%}
+ .hero:before{background:linear-gradient(#0b0907 23%,transparent 49%,transparent 73%,#080808 97%)}
+ h1{font-size:min(15.5vw,15.8vh)}
+ .hero-copy p{display:none}
+ .hero-copy .actions{position:absolute;right:var(--edge);top:max(17vh,130px);flex-direction:column;align-items:start}
+}
+@media(max-width:700px){
+ :root{--edge:5.5vw;--head:62px}
+ .brand{font-size:20px;gap:6px}
+ .brand svg{width:36px}
+ .git{font-size:14px;gap:7px}
+ .git svg:first-child{width:19px}
+ .head-inner{gap:18px}
+ .hero{min-height:max(660px,100svh);align-items:start;padding-top:max(95px,12svh);padding-bottom:0}
+ .hero-copy{width:100%}
+ .back{top:auto;bottom:16%;height:min(60%,97vw);mask-image:linear-gradient(transparent,#000 19%,#000 85%,transparent)}
+ .back img{object-position:99% center}
+ .hero:before{background:linear-gradient(#090806 27%,#090806db 31%,transparent 49%,transparent 67%,#090909 86%),linear-gradient(120deg,#05050599,transparent 50%)}
+ h1{font-size:min(26vw,13.7svh);margin:.13em 0 0 .11em}
+ .label{font-size:12px;letter-spacing:.16em;gap:9px}
+ .label:before{height:11px;width:26px}
+ .hero-copy p{display:none}
+ .actions{position:absolute;left:var(--edge);right:var(--edge);bottom:10.7%;margin:0;flex-wrap:nowrap;gap:5vw}
+ .hero .cta{font-size:15px;gap:8px;padding:15px 12px;flex:1}
+ .play{gap:9px;font-size:14px}
+ .play i{height:36px;width:36px}
+ .hero-bottom{bottom:4.1%;justify-content:center}
+ .platforms{font-size:13px;gap:20px;letter-spacing:.04em}
+ .platforms span{gap:6px}
+ .platforms svg{width:16px;height:16px}
+ .down{display:none}
+ .intro{margin-bottom:24px}
+ .section{padding-block:60px}
+ .intro p,.copy{font-size:15px}
+ .fleet{grid-template-columns:1fr;gap:14px}
+ .car{aspect-ratio:1.95}
+ .car img{object-position:50% 57%}
+ .car b{font-size:28px}
+ .car>span{left:5%;right:5%}
+ .car .circle{display:grid}
+ .bar{margin-top:23px;gap:18px}
+ h2{font-size:clamp(45px,12vw,72px)}
+ .photos{grid-template-rows:repeat(2,32vw)}
+ .photo b{font-size:17px}
+ .platform{grid-template-columns:27px 1fr 112px;column-gap:12px;padding:22px 0}
+ .platform>svg{width:24px;height:24px}
+ .platform .cta{padding:10px 8px;gap:5px;min-height:44px;font-size:14px}
+ .platform h3{font-size:24px}
+ .platform p{font-size:14px}
+ .modal-head,.modal-footer,.filter{padding:14px;gap:12px}
+ .modal-head h3{font-size:19px}
+ .close{font-size:13px;gap:6px}
+ #viewer .textlink{font-size:12px}
+ #caption{font-size:14px}
+ #results{gap:10px;padding:14px}
+ .thumb span{font-size:13px}
+ .thumb{padding-bottom:10px}
+ .modal-footer .textlink,.modal-footer .mini,.counter{font-size:12px}
+ .modal-footer .circle{width:38px;height:38px}
+ footer .links{column-gap:18px}
+ footer .textlink,footer .mini{font-size:14px}
+}
+@media(max-width:370px){.play{font-size:13px}.hero .cta{font-size:13px;padding:12px 5px;gap:5px;white-space:nowrap}.play i{height:31px;width:31px}.actions{gap:12px}}
+@media(max-height:730px) and (max-width:700px){h1{font-size:min(25vw,100px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+html.quiet{scroll-behavior:auto}
+.quiet *,.quiet *:before,.quiet *:after{animation:none!important;transition:none!important}
+.quiet .waiting{opacity:1;translate:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprites" aria-hidden="true">
+ <symbol id="mark" viewBox="0 0 60 38"><path d="M0 3h25l5 16-9 6-7-17zm24 27L47 2h13L29 37z"/><path d="M8 12h9l2 4zM19 27l25-12-11 13-5-1-3 4z" fill="#fff"/></symbol>
+ <symbol id="gh" viewBox="0 0 24 24"><path d="M12 .65a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.15c-3.24.7-3.92-1.38-3.92-1.38-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.03 1.79 2.73 1.27 3.4.97.1-.75.4-1.26.74-1.55-2.58-.3-5.3-1.3-5.3-5.76 0-1.27.46-2.31 1.21-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.2 1.19A11.2 11.2 0 0 1 12 6.21c.99 0 1.98.13 2.91.39 2.22-1.5 3.2-1.19 3.2-1.19.64 1.6.24 2.78.12 3.08.75.81 1.21 1.85 1.21 3.12 0 4.48-2.72 5.46-5.31 5.75.42.36.79 1.07.79 2.17v3.16c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .65Z"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="left" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M5 3 21 12 5 21Z"/></symbol>
+ <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 2h10v9H1zM13 2h10v9H13zM1 13h10v9H1zM13 13h10v9H13z"/></symbol>
+ <symbol id="android" viewBox="0 0 24 24"><path d="M7 8 4 3m13 5 3-5"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M.4 18a11.6 11.6 0 0 1 23.2 0ZM7 12a1 1 0 1 0 .1 0ZM17 12a1 1 0 1 0 .1 0Z"/></symbol>
+ <symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.2" ry="10"/><path d="M2 12h20"/></symbol>
+</svg>
+<header class="site-head">
+ <div class="row head-inner">
+  <a class="brand" href="#overview" aria-label="Vroom home"><svg aria-hidden="true"><use href="#mark"/></svg><span>VROOM</span></a>
+  <nav id="nav" aria-label="Main"><a class="active" href="#overview">Overview</a><a href="#garage">Garage</a><a href="#city">City tour</a><a href="#gallery">Gallery</a><a href="#downloads">Downloads</a></nav>
+  <a class="textlink git" href="https://github.com/Vishallakshmikanthan/vroom"><svg aria-hidden="true"><use href="#gh"/></svg> GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+  <button id="menuToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"></button>
+ </div>
+ <div id="progress"></div>
+</header>
+<main id="main">
+ <section class="hero" id="overview" aria-labelledby="title">
+  <div class="back"><img src="media/cover.webp" alt="Promotional art of a Revuelto passing Chennai Central at sunset" fetchpriority="high"></div>
+  <div class="sparks" aria-hidden="true"></div>
+  <div class="hero-copy">
+   <div class="label">Open-world driving</div>
+   <h1 id="title"><span>Vroom</span> <span>Chennai</span></h1>
+   <p>From Chennai Central to the coast. Drive it your way.</p>
+   <div class="actions">
+    <a href="#downloads" class="cta"><svg aria-hidden="true"><use href="#download"/></svg> Download game</a>
+    <a href="#trailer" class="play"><i><svg aria-hidden="true"><use href="#play"/></svg></i> Watch trailer</a>
+   </div>
+  </div>
+  <div class="hero-bottom row">
+   <div class="platforms"><span><svg aria-hidden="true"><use href="#windows"/></svg> Windows</span><span><svg aria-hidden="true"><use href="#android"/></svg> Android</span><span><svg aria-hidden="true"><use href="#web"/></svg> WebGL</span></div>
+   <a href="#garage" class="mini down">Scroll to explore <svg aria-hidden="true"><use href="#down"/></svg></a>
+  </div>
+ </section>
+ <section class="section" id="garage" aria-labelledby="garage-title">
+  <div class="intro row reveal">
+   <div><div class="label">01 / Garage</div><h2 id="garage-title">Pick your <em>ride</em></h2></div>
+   <p>Step inside any of 47 showrooms. Take a car out on Anna Salai, or grab a bike and follow the coast. Start with the three cars from the trailer.</p>
+  </div>
+  <div class="fleet reveal">
+   <button class="car" data-car="35"><img src="media/m4side.webp" alt="Blue M4 on Anna Salai" loading="lazy"><span><span><small class="mini">BMW</small><b>M4 Competition</b></span><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+   <button class="car" data-car="22"><img src="media/audi.webp" alt="White R8 on the Inner Ring Road" loading="lazy"><span><span><small class="mini">Audi</small><b>R8 Coupé</b></span><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+   <button class="car" data-car="117"><img src="media/lambo.webp" alt="Orange Revuelto on the road" loading="lazy"><span><span><small class="mini">Lamborghini</small><b>Revuelto</b></span><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+  </div>
+  <div class="bar row"><p class="copy">236 choices on Windows and Android. The smaller browser build includes 72 imports.</p><button class="cta outline" data-browse="cars">Browse all 236 vehicles <svg aria-hidden="true"><use href="#right"/></svg></button></div>
+ </section>
+ <section class="section" id="city" aria-labelledby="city-title">
+  <div class="intro row reveal">
+   <div><div class="label">02 / City tour</div><h2 id="city-title">Explore Chennai</h2></div>
+   <button class="cta outline" data-browse="tour">All 62 landmarks <svg aria-hidden="true"><use href="#right"/></svg></button>
+  </div>
+  <div class="tour reveal">
+   <button class="tour-view" aria-label="Enlarge landmark"><img src="media/tour/Central.webp" alt="MGR Chennai Central in-game" loading="lazy"><span class="circle"><svg aria-hidden="true"><use href="#external"/></svg></span></button>
+   <div>
+    <div class="index"><strong id="current">01</strong> / 62</div>
+    <h3 id="landmark" aria-live="polite">MGR Chennai Central</h3>
+    <p class="copy">In the game, search for this stop on the map and choose <strong>View landmark</strong>. Select <strong>Drive there</strong> to get directions from your car.</p>
+    <div class="tour-buttons"><button class="circle" id="prevStop" aria-label="Previous landmark"><svg aria-hidden="true"><use href="#left"/></svg></button><button class="circle" id="nextStop" aria-label="Next landmark"><svg aria-hidden="true"><use href="#right"/></svg></button><div class="track"><i></i></div></div>
+   </div>
+  </div>
+ </section>
+ <section class="section" id="gallery" aria-labelledby="gallery-title">
+  <div class="intro row reveal">
+   <div><div class="label">03 / In-game gallery</div><h2 id="gallery-title">Street <em>views</em></h2></div>
+   <p>Turn on the rain, watch the city lights come on or leave the car behind. These scenes were captured in the game.</p>
+  </div>
+  <div class="photos reveal">
+   <button class="photo" data-photo="0"><img loading="lazy" src="media/orbit.webp" alt="Napier Bridge in the game"><span><b>Napier Bridge</b><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+   <button class="photo" data-photo="1"><img loading="lazy" src="media/central.webp" alt="Central at sunset in the game"><span><b>Central at sunset</b><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+   <button class="photo" data-photo="2"><img loading="lazy" src="media/night.webp" alt="After dark in the game"><span><b>After dark</b><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+   <button class="photo" data-photo="3"><img loading="lazy" src="media/drive.webp" alt="Touch controls in the game"><span><b>Touch controls</b><i class="circle"><svg aria-hidden="true"><use href="#external"/></svg></i></span></button>
+  </div>
+  <div class="row bar"><a class="textlink" href="https://github.com/Vishallakshmikanthan/vroom#screenshot-archive">Full GitHub archive <svg aria-hidden="true"><use href="#external"/></svg></a><button class="cta outline" data-browse="photos">Explore gallery <svg aria-hidden="true"><use href="#right"/></svg></button></div>
+ </section>
+ <section class="section" id="downloads" aria-labelledby="download-title">
+  <div class="intro row reveal">
+   <div><div class="label">04 / Downloads</div><h2 id="download-title">Get the <em>game</em></h2></div>
+   <a class="textlink" href="https://github.com/Vishallakshmikanthan/vroom/releases">GitHub Releases <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </div>
+  <div class="builds reveal">
+   <div class="platform"><svg aria-hidden="true"><use href="#windows"/></svg><div><h3>Windows</h3><span class="mini">x64 · ZIP · 724 MB</span></div><p>Extract the entire archive and run Chennai.exe. Press M to find a destination or T to start the tour.</p><a class="cta" href="https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai-Windows.zip" aria-label="Download Windows ZIP"><svg aria-hidden="true"><use href="#download"/></svg> Windows</a></div>
+   <div class="platform"><svg aria-hidden="true"><use href="#android"/></svg><div><h3>Android</h3><span class="mini">ARM64 · APK · 1.25 GB</span></div><p>Debug-signed preview for sideloading. Allow 3 GB free. Play in landscape and tap the radar to open the map.</p><a class="cta" href="https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai.apk" aria-label="Download Android APK"><svg aria-hidden="true"><use href="#download"/></svg> APK</a></div>
+   <div class="platform"><svg aria-hidden="true"><use href="#web"/></svg><div><h3>WebGL</h3><span class="mini">WebGL 2 · ZIP · 341 MB</span></div><p>Extract and serve the folder over HTTP for a desktop browser. <a href="https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/Chennai-release.md"><u>Hosting guide</u></a></p><a class="cta" href="https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai-WebGL.zip" aria-label="Download WebGL ZIP"><svg aria-hidden="true"><use href="#download"/></svg> WebGL</a></div>
+  </div>
+  <div class="bar row"><a class="textlink" href="https://github.com/Vishallakshmikanthan/vroom/releases/tag/v0.9.0-chennai">v0.9.0 · Full Collection <svg aria-hidden="true"><use href="#external"/></svg></a><div class="links mini"><a href="https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai.mp4">Trailer MP4 · 1080p</a><a href="https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/SHA256SUMS.txt">SHA-256 checksums</a></div></div>
+ </section>
+</main>
+<footer>
+ <div class="row"><a class="brand" href="#overview"><svg aria-hidden="true"><use href="#mark"/></svg><span>VROOM</span></a><div class="links mini"><a href="https://github.com/Vishallakshmikanthan/vroom#first-drive">Controls</a><a href="https://github.com/Vishallakshmikanthan/vroom#credits">Credits</a><a href="https://github.com/Vishallakshmikanthan/vroom">GitHub</a><button id="motion" aria-pressed="true">Motion on</button></div></div>
+ <p>Vroom Chennai · Independent driving game. Cover artwork is promotional. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+</footer>
+<dialog id="trailer" aria-labelledby="filmTitle">
+ <div class="row modal-head"><h3 id="filmTitle">Gameplay trailer</h3><button class="close">Close <svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+ <video width="1280" height="720" controls playsinline preload="none" poster="media/lambo.webp" aria-label="Vroom Chennai trailer with music and engine sounds" src="media/trailer.mp4"></video>
+ <div class="row modal-footer"><span class="mini">Vroom Chennai · 00:47</span><a class="textlink" href="https://github.com/Vishallakshmikanthan/vroom/releases/download/v0.9.0-chennai/Vroom-Chennai.mp4">1080p MP4 <svg aria-hidden="true"><use href="#download"/></svg></a></div>
+</dialog>
+<dialog id="browse" aria-labelledby="browseTitle">
+ <div class="row modal-head"><h3 id="browseTitle">Gallery</h3><button class="close">Close <svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+ <div class="filter"><input id="search" type="search" placeholder="Search" aria-label="Filter results" autocomplete="off"><span class="counter" role="status"></span></div>
+ <div id="results"></div>
+</dialog>
+<dialog id="viewer" aria-labelledby="caption">
+ <div class="row modal-head"><a id="original" class="textlink" target="_blank" rel="noopener">Open image <svg aria-hidden="true"><use href="#external"/></svg></a><button class="close">Close <svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+ <img alt="" id="detail">
+ <div class="row modal-footer"><button class="circle" id="previous" aria-label="Previous image"><svg aria-hidden="true"><use href="#left"/></svg></button><p id="caption" aria-live="polite"></p><button class="circle" id="next" aria-label="Next image"><svg aria-hidden="true"><use href="#right"/></svg></button></div>
+</dialog>
+<noscript><p>Please enable JavaScript for the interactive tours. <a href="media/trailer.mp4">Play the trailer</a> or <a href="https://github.com/Vishallakshmikanthan/vroom#landmark-tour">browse all images on GitHub</a>.</p></noscript>
+
+<script>
+'use strict';
+const one=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s));
+const header=one('.site-head'), toggle=one('#menuToggle'), links=all('nav a');
+function menu(open){
+  header.classList.toggle('open',open);
+  toggle.setAttribute('aria-expanded',String(open));
+}
+toggle.onclick=()=>menu(!header.classList.contains('open'));
+header.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
+document.addEventListener('click',e=>{if(!header.contains(e.target))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
+
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'), motion=one('#motion');
+let animated=!reduced.matches;
+function setMotion(on){
+  animated=on;
+  document.documentElement.classList.toggle('quiet',!on);
+  motion.setAttribute('aria-pressed',String(on));
+  motion.textContent='Motion '+(on?'on':'off');
+  if(!on)all('.waiting').forEach(e=>e.classList.remove('waiting'));
+  scrollFrame();
+}
+motion.onclick=()=>setMotion(!animated);
+reduced.addEventListener('change',e=>setMotion(!e.matches));
+const sections=links.map(a=>one(a.hash)), cover=one('.back img');
+let pending=false;
+function scrollFrame(){
+  pending=false;
+  const y=scrollY, max=document.documentElement.scrollHeight-innerHeight;
+  const section=y>=max-3?sections.length-1:sections.reduce((n,s,i)=>s.getBoundingClientRect().top<innerHeight*.32?i:n,0);
+  header.classList.toggle('solid',y>48);
+  links.forEach((a,i)=>{
+    a.classList.toggle('active',i===section);
+    if(i===section)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  });
+  one('#progress').style.transform='scaleX('+Math.max(0,y/Math.max(1,max))+')';
+  cover.style.transform=animated&&innerWidth>880?'translateY('+Math.min(y,innerHeight)*.18+'px)':'none';
+}
+function queueFrame(){if(!pending){requestAnimationFrame(scrollFrame);pending=true}}
+addEventListener('scroll',queueFrame,{passive:true});
+addEventListener('resize',queueFrame);
+setMotion(animated);
+if(animated&&'IntersectionObserver' in window){
+  const io=new IntersectionObserver(items=>items.forEach(item=>{
+    if(item.isIntersecting){item.target.classList.remove('waiting');io.unobserve(item.target)}
+  }),{rootMargin:'0px 0px 20px 0px'});
+  all('.reveal').forEach(el=>{
+    if(el.getBoundingClientRect().top>innerHeight){el.classList.add('waiting');io.observe(el)}
+  });
+}
+for(let n=0;n<29;n++){
+  const el=document.createElement('i');
+  el.style.cssText='--x:'+Math.random()*100+'%;--y:'+(Math.random()*38+57)+'%;--size:'+(1+Math.random()*5)+'px;--time:'+(2+Math.random()*4)+'s;--delay:-'+Math.random()*7+'s';
+  one('.sparks').append(el);
+}
+
+const film=one('#trailer'), video=one('video'), viewer=one('#viewer'), browser=one('#browse');
+all('dialog').forEach(d=>{
+  d.querySelector('.close').onclick=()=>d.close();
+  d.addEventListener('click',e=>{
+    const b=d.getBoundingClientRect();
+    if(e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))d.close();
+  });
+});
+function showFilm(){
+  if(!film.open)film.showModal();
+  video.play().catch(()=>{});
+}
+one('.play').onclick=e=>{e.preventDefault();showFilm()};
+film.addEventListener('close',()=>{
+  video.pause();
+  if(location.hash==='#trailer')history.replaceState(null,'',location.pathname+location.search);
+});
+if(location.hash==='#trailer')showFilm();
+addEventListener('hashchange',()=>{if(location.hash==='#trailer')showFilm()});
+
+// Rows use the in-game showroom order and the corresponding numbered capture.
+const cars=[
+  "(Rigged)Ford Mustang+Interior",
+  "1935 monaco - trossi da competizione",
+  "1986 Chevrolet M1009",
+  "2004 Chevrolet Lumina SS PL",
+  "2016 Audi R8 (Fully rigged!)",
+  "2017 Audi R8 V10 Plus",
+  "2019 Audi RS Q3 Sportback",
+  "2020 Audi Q3 Sportback",
+  "2021 Polestar 1 Golden Edition",
+  "80 Ramcharger",
+  "80's Cartoon Car",
+  "80's Cartoon Pick-up",
+  "80's Cartoon wagon Car",
+  "Alfa romeo 8c 2900 spider",
+  "Armor car",
+  "Aston Martin Valour",
+  "Aston Martin Valour - Modified",
+  "Aston martin vantage",
+  "Aud R8 (2008 model)",
+  "Audi A7 55 TFSI",
+  "Audi e-tron GT quattro Black",
+  "Audi Etron GT customized",
+  "Audi R8 Coupe 2023",
+  "Audi R8 V10",
+  "Audi R8 V10 Plus 2016",
+  "Audi rs6 avant 2024",
+  "Batmobil",
+  "Batmobile",
+  "Blue car",
+  "Bmw",
+  "Bmw",
+  "Bmw 5-series",
+  "Bmw 507",
+  "BMW E30 Car",
+  "BMW m340i (Modified)",
+  "BMW M4 Competition",
+  "BMW M4 Competition - Modified",
+  "BMW M4 Convertible",
+  "BMW M8 Competition",
+  "BMW M8 Competition Mod",
+  "BMW M8 Competition Off Road",
+  "Brabus G900 rocket edition",
+  "Bugatti Chiron",
+  "Bugatti Tourbillon",
+  "Bugatti Tourbillon Equipe Pur Sang",
+  "Bugatti Vendredi PL",
+  "Buick Regal",
+  "Cadillace Escalade 2022",
+  "Car",
+  "car",
+  "Car",
+  "Car 004 - Pourche 911 3d model",
+  "Car 006 - audi rs6 avant 2020",
+  "Car 007 - Audi RS8 Sport",
+  "Car Ford Model A",
+  "Car Lada",
+  "Car Model",
+  "Car TAXI",
+  "Cartoon Car / toy car",
+  "Cartoon Car Cabriolet",
+  "Cartoon wagon Car",
+  "Caterham Seven 620r 2013",
+  "Chevrolet Camaro (2010)",
+  "Chevrolet Corvette (2014)",
+  "Chevrolet Corvette C8 2025",
+  "Citroen 2CV",
+  "Concept styled pickup truck 2(exterior)",
+  "Concept styled single seat commuter",
+  "Concept styled sports car 1",
+  "Concept Toy Car",
+  "Corvette C7 Stingray",
+  "Damage BMW M3",
+  "DMC Sci-Fi Hover Car",
+  "Dodge challenger Demon Customized",
+  "Enzo Ferrari",
+  "Ferrari 296 GTB GT3 Version PL",
+  "Ferrari 296 GTB PL",
+  "Ferrari 599xx Evolution",
+  "Ferrari 812 superfast",
+  "Ferrari Daytona SP3",
+  "Ferrari Daytona SP3 Mod",
+  "Ferrari Dodici Cilindri",
+  "Ferrari Dodici Cilindri Mod",
+  "Ferrari F40",
+  "Ferrari F40 LM",
+  "Ferrari F8 Toy car",
+  "Ferrari FXX",
+  "Ferrari SF90XX",
+  "Fiat 124 spider",
+  "Fiat 126p \"Maluch\" (Rigicar rig ready)",
+  "flying car prototype",
+  "Ford bronco raptor car",
+  "Ford Model A 1929 - electric dragster.",
+  "Ford Mustang",
+  "Ford Mustang 1968",
+  "Ford Mustang 1968 Cabrio car",
+  "Ford Mustang 2023 car",
+  "Ford Mustang Car 2015",
+  "Ford Mustang GT (ready for rigging)",
+  "Ford Raptor 2020",
+  "Futuristic Time Travel Vehicle",
+  "Gaz 13",
+  "Generic Sport Sedan 2022 PL",
+  "Generic Sportscar  PL",
+  "Generic Work Quad",
+  "Golf Cart",
+  "Hyundai veloster sport car",
+  "Hyundai Vision N 74",
+  "Jaguar-X13",
+  "Jeep",
+  "Jotun Midsize Pickup Truck PL",
+  "Kimera EVO37",
+  "Kimera EVO37 - Slight Mod",
+  "Lamborghini Auro PL",
+  "Lamborghini Aventador",
+  "Lamborghini Gallardo (2003)",
+  "Lamborghini Gallardo (2013)",
+  "Lamborghini Revuelto super car",
+  "Lamborghini Terzo Millennio",
+  "LamborghiniAdventador2012",
+  "Lancia Delta Integrale Evo",
+  "Land Rover Defender 1996",
+  "Lexus LFA",
+  "Lexus LFA Modified",
+  "Leyat Helica H2 1921 Sedan.",
+  "Low Poly Car",
+  "Low Poly Car",
+  "Low Poly Car Model",
+  "Low Poly Dodge",
+  "Low Poly JDM Sports Car (Skyline)",
+  "Low poly plymouth car",
+  "Low Poly Vintage American Sedan",
+  "Low-Poly Vintage Race Car",
+  "Lowpoly car",
+  "Lowpoly styalised car",
+  "M1008",
+  "Marketcar tuning",
+  "Mars rover",
+  "Maybach",
+  "Mazda 787b",
+  "Mazda 787b Old Monster",
+  "McLaren 720S (2017)",
+  "Mclaren 720s spider",
+  "Mclaren P1 - car010",
+  "Mercedes amg gt 63",
+  "Mercedes Benz AMG GT",
+  "Mercedes Benz AMG GT3 Evo",
+  "Mercedes Benz EQS 2021",
+  "Mercedes Benz SLR McLaren - 2nd Mod",
+  "Mercedes Benz SLS 2011 car",
+  "Mercedes Benz W124",
+  "Mercedes Benze SLR McLaren - Modded",
+  "Mercedes Benze SLR McLaren 2004",
+  "Mercedes Maybach concept 6",
+  "Mercedes Maybach Vision 6",
+  "Messerschmitt Kabienenroller",
+  "MG T-type - retro sports car",
+  "Mini Sport Car 3d Illustration",
+  "Mitsubishi SUV Concept PL",
+  "Monster Truck Blue",
+  "Monster Truck Orange",
+  "Monster Truck Orange",
+  "Muscle car",
+  "Mustang GT500 Shelby 1967",
+  "Nissan GT-R R35 Wide Body",
+  "Nissan GTR R34",
+  "Nissan GTR R34 - Mod",
+  "NYPD Toyota Camry",
+  "Off-Road 4x4 vehicle mud",
+  "Old Bread Car (RIGGED)",
+  "Pagani Huayra BC",
+  "Pick Up 3D Illustration",
+  "Polestar Synergy Concept + Interior",
+  "Police Car",
+  "Police Car",
+  "Police car apocalypse",
+  "Police Sheriff car",
+  "Porsche 911 992",
+  "Porsche 911 Carrera 4",
+  "Porsche 911 Carrera Car",
+  "Porsche 911 turbo s 992 2021",
+  "Porsche 918 spyder",
+  "Porsche CGT X",
+  "Porsche Macan EV",
+  "Porsche Taycan GTS Sport Turismo",
+  "Rally Toy Car  Race",
+  "Renault 5",
+  "Renault Type B 1899",
+  "Retro-futuristic Mercedes-Benz 540 K",
+  "Rigged Car",
+  "Rolls Royce Cullinan",
+  "Rolls Royce Ghost 2021",
+  "Sci-fi SUV  Power Van",
+  "Sheriff car",
+  "Sports Car (Low Poly) Rigged",
+  "Stylized Tesla Cybertruck",
+  "Subaru 2005 WRX car",
+  "Suzuki Alto - Realistic 3D Car Model",
+  "Tata Nexon",
+  "Taxi",
+  "Tesla Cybertruck",
+  "Tesla Model 3",
+  "Tesla Model S (2016)",
+  "Tesla Model X",
+  "Tesla Roadster 2020",
+  "Toyota G86",
+  "Toyota GR GT",
+  "Toyota Land Cruiser 200",
+  "Toyota supra (2021)",
+  "Trans Am 20000 WR",
+  "Van",
+  "Van Patriot Skin",
+  "Van Patriot USA",
+  "VAZ 2107 lada",
+  "Vintage Fiat 500",
+  "VolksWagen Beetle",
+  "Volkswagen Kombi",
+  "Volkswagen Kombi 1973 Hippie Version",
+  "Volvo P1800 Restomod PL",
+  "Volvo S90",
+  "VW Beetle wreck",
+  "BMW 3 Series LWB",
+  "Audi A4",
+  "MINI Cooper S",
+  "Skoda Slavia",
+  "Maruti Suzuki Swift",
+  "Hyundai i20",
+  "Mercedes-Benz C-Class",
+  "Tata Nexon",
+  "Nissan Magnite",
+  "TVS Jupiter",
+  "Royal Enfield Classic 350",
+  "Honda Activa 110",
+  "Yamaha MT-15",
+  "KTM 390 Duke",
+  "BMW Motorrad G 310 R"
+].map((name,i)=>[name,'media/cars/'+String(i).padStart(3,'0')+'.webp']);
+const tour=[
+  ["Central", "MGR Chennai Central"],
+  ["Light", "Chennai Lighthouse"],
+  ["Schmidt", "Karl Schmidt Memorial"],
+  ["Ripon", "Ripon Building"],
+  ["Santhome", "San Thome Cathedral Basilica"],
+  ["Gopuram", "Kapaleeshwarar Temple"],
+  ["Secretariat", "Fort St. George - Secretariat"],
+  ["HighCourt", "Madras High Court"],
+  ["Senate", "Senate House"],
+  ["Kottam", "Valluvar Kottam"],
+  ["AnnaTower", "Anna Nagar Tower"],
+  ["Khalsa", "Chepauk Palace - Khalsa Mahal"],
+  ["Victory", "Victory War Memorial"],
+  ["Labour", "Triumph of Labour"],
+  ["FortMuseum", "Fort Museum"],
+  ["Anna", "Anna Memorial"],
+  ["Armenian", "Armenian Church of the Holy Virgin Mary"],
+  ["MGR", "M.G.R. Memorial"],
+  ["Thyagaraja", "Thyagaraja (Vadivudai Amman) Temple"],
+  ["FortChurch", "St. Mary's Church - Fort St. George"],
+  ["Cathedral", "St. Mary's Co-Cathedral (Armenian Street)"],
+  ["Kalikambal", "Kalikambal Temple"],
+  ["LawCollege", "Madras Law College Old Building"],
+  ["PostOffice", "General Post Office, Rajaji Salai"],
+  ["Dare", "Dare House"],
+  ["Obelisk", "Yale-Hynmers Obelisk"],
+  ["Royapuram", "Royapuram Railway Station"],
+  ["Padi", "Thiruvalithayam (Vallishwarar) Temple"],
+  ["Triplicane", "Parthasarathy Temple"],
+  ["Luz", "Luz Church"],
+  ["Wallajah", "Wallajah Big Mosque"],
+  ["Thousand", "Thousand Lights Mosque"],
+  ["Museum", "Government Museum Egmore - Museum Theatre"],
+  ["Gallery", "National Art Gallery"],
+  ["Books", "Higginbothams Building"],
+  ["Kalaignar", "Kalaignar Memorial"],
+  ["Amma", "Amma Memorial"],
+  ["Gandhi", "Gandhi Statue"],
+  ["IceHouse", "Vivekanandar Illam"],
+  ["Ezhilagam", "Ezhilagam"],
+  ["Chepauk", "M. A. Chidambaram Stadium"],
+  ["Nehru", "Jawaharlal Nehru Stadium"],
+  ["Egmore", "Chennai Egmore Railway Station"],
+  ["Moore", "Moore Market Complex"],
+  ["FineArts", "Government College of Fine Arts"],
+  ["Porur", "Ramanatheswarar Temple"],
+  ["Velveeswarar", "Velveeswarar Temple"],
+  ["Marundeeswarar", "Marundeeswarar Temple"],
+  ["Library", "Anna Centenary Library"],
+  ["Tidel", "TIDEL Park"],
+  ["Guindy", "Anna University (College of Engineering, Guindy)"],
+  ["Masilamani", "Masilamaniswarar Temple"],
+  ["RailHQ", "Southern Railway Headquarters"],
+  ["TankHall", "Mylapore Kapaleeshwarar Temple Tank"],
+  ["Victoria", "Victoria Public Hall"],
+  ["OldLight", "Old Lighthouse at Madras High Court"],
+  ["Humayun", "Chepauk Palace - Humayun Mahal"],
+  ["Mylapore", "Kapaleeshwarar Temple - inner court"],
+  ["TwinTemples", "Chennakesava Perumal and Chenna Mallikeswarar Temples"],
+  ["Kilambakkam", "Kalaignar Centenary Bus Terminus - Kilambakkam"],
+  ["Napier", "Napier Bridge"],
+  ["Independence", "75th Independence Pillar"]
+].map(([model,name])=>[name,'media/tour/'+model+'.webp']);
+const photos=[
+  ["Napier Bridge", "media/orbit.webp"],
+  ["Central at sunset", "media/central.webp"],
+  ["After dark", "media/night.webp"],
+  ["Touch controls", "media/drive.webp"],
+  ["City guide", "media/map.webp"],
+  ["Quick controls", "media/menu.webp"],
+  ["Travel options", "media/place.webp"],
+  ["M4 on the expressway", "media/m4chase.webp"],
+  ["R8 on GST Road", "media/audichase.webp"],
+  ["Revuelto in traffic", "media/chase.webp"],
+  ["Blue hour", "media/start.webp"],
+  ["Apex GT front", "media/shots/campuses--ApexGT-front.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/ApexGT-front.png"],
+  ["Presidency College from the road", "media/shots/campuses--Presidency.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/Presidency.png"],
+  ["Courts and campus roads", "media/shots/campuses--Sairam-aerial.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/Sairam-aerial.png"],
+  ["Sairam dusk", "media/shots/campuses--Sairam-dusk.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/Sairam-dusk.png"],
+  ["The engineering college, reflecting pool and veena sculpture in the Windows build", "media/shots/campuses--Sairam.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/Sairam.png"],
+  ["Institute of Technology entrance and roundabout", "media/shots/campuses--SairamInstitute.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/SairamInstitute.png"],
+  ["VR Chennai", "media/shots/campuses--VR-Chennai.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/campuses/VR-Chennai.png"],
+  ["Adyar rooftops, roads and riverside trees", "media/shots/chennai-aerial-adyar.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-aerial-adyar.png"],
+  ["Rows of commercial buildings in George Town", "media/shots/chennai-aerial-george-town.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-aerial-george-town.png"],
+  ["Elevated transport links and tree cover at Guindy", "media/shots/chennai-aerial-guindy.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-aerial-guindy.png"],
+  ["Across the temple tank towards the Kapaleeshwarar gateway", "media/shots/chennai-aerial-mylapore.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-aerial-mylapore.png"],
+  ["Spiral ramp and viewing platform", "media/shots/chennai-annatower.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-annatower.png"],
+  ["Bakery shelves and shuttered windows upstairs", "media/shots/chennai-bakery.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-bakery.png"],
+  ["Buildings lining the street in Besant Nagar", "media/shots/chennai-besant-nagar.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-besant-nagar.png"],
+  ["The elevated ramps of Kathipara Interchange seen from above", "media/shots/chennai-bridge.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-bridge.png"],
+  ["Besant Nagar bus in Otteri", "media/shots/chennai-bus.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-bus.png"],
+  ["Two cars side by side near an elevated line", "media/shots/chennai-cars.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-cars.png"],
+  ["Central rain", "media/shots/chennai-central-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-central-rain.png"],
+  ["Central sunset", "media/shots/chennai-central-sunset.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-central-sunset.png"],
+  ["Station clock tower and red arched facade", "media/shots/chennai-central.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-central.png"],
+  ["Checkin", "media/shots/chennai-checkin.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-checkin.png"],
+  ["Jars and cups at a coffee counter", "media/shots/chennai-coffee.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-coffee.png"],
+  ["Directions", "media/shots/chennai-directions.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-directions.png"],
+  ["Windows player views of the cinema and restaurant interiors, Ashok Pillar stop, Mount Road Bilal, Pothys, PVR Cinemas, Trends, Pantaloons, Saravana Stores and Max", "media/shots/chennai-directory.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-directory.jpg"],
+  ["Arched station facade", "media/shots/chennai-egmore.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-egmore.png"],
+  ["Approaching the Express Avenue map pin", "media/shots/chennai-express-avenue.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-express-avenue.png"],
+  ["Windows player views of malls, local businesses and apartments", "media/shots/chennai-frontages.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-frontages.jpg"],
+  ["Fruit stall", "media/shots/chennai-fruit-stall.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-fruit-stall.png"],
+  ["Search results, street map and landmark miniatures", "media/shots/chennai-guide.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-guide.png"],
+  ["Guindy hall", "media/shots/chennai-guindy-hall.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-guindy-hall.png"],
+  ["Guindy road", "media/shots/chennai-guindy-road.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-guindy-road.png"],
+  ["White storefront and lettering on Anna Salai", "media/shots/chennai-higginbothams.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-higginbothams.png"],
+  ["Red arcades, central dome and old lighthouse", "media/shots/chennai-highcourt.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-highcourt.png"],
+  ["Stone chariot and elevated walkway", "media/shots/chennai-kottam.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-kottam.png"],
+  ["Lighthouse afternoon", "media/shots/chennai-lighthouse-afternoon.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-lighthouse-afternoon.png"],
+  ["Red and white lighthouse at Marina", "media/shots/chennai-lighthouse.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-lighthouse.png"],
+  ["Mambalam", "media/shots/chennai-mambalam.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-mambalam.png"],
+  ["Driving beside the sand at Marina", "media/shots/chennai-marina.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-marina.png"],
+  ["Metro train on a viaduct", "media/shots/chennai-metro.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-metro.png"],
+  ["Mylapore dusk", "media/shots/chennai-mylapore-dusk.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-mylapore-dusk.png"],
+  ["Gateway, inner court and tank in Mylapore", "media/shots/chennai-mylapore.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-mylapore.png"],
+  ["Route arrows ahead of the car", "media/shots/chennai-navigation.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-navigation.png"],
+  ["Npc fleet", "media/shots/chennai-npc-fleet.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-npc-fleet.png"],
+  ["Pharmacy shelves and folded textiles", "media/shots/chennai-pharmacy.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-pharmacy.png"],
+  ["Places", "media/shots/chennai-places.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-places.jpg"],
+  ["Pondy bazaar rain", "media/shots/chennai-pondy-bazaar-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-pondy-bazaar-rain.png"],
+  ["Pondy", "media/shots/chennai-pondy.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-pondy.png"],
+  ["Purple and white train alongside parallel tracks", "media/shots/chennai-rail.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-rail.png"],
+  ["Station headquarters seen above nearby rooflines", "media/shots/chennai-railhq.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-railhq.png"],
+  ["Clock tower and white arcades", "media/shots/chennai-ripon.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-ripon.png"],
+  ["White spires seen from above", "media/shots/chennai-santhome.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-santhome.png"],
+  ["Satellite", "media/shots/chennai-satellite.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-satellite.png"],
+  ["Memorial on the sand at Elliot’s Beach", "media/shots/chennai-schmidt.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-schmidt.png"],
+  ["Sedan", "media/shots/chennai-sedan.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-sedan.png"],
+  ["Shallows", "media/shots/chennai-shallows.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-shallows.png"],
+  ["Two adjacent shops under a balcony", "media/shots/chennai-shops.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-shops.png"],
+  ["Tambaram dry", "media/shots/chennai-tambaram-dry.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-tambaram-dry.png"],
+  ["Tambaram morning", "media/shots/chennai-tambaram-morning.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-tambaram-morning.png"],
+  ["Tambaram night", "media/shots/chennai-tambaram-night.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-tambaram-night.png"],
+  ["Tambaram rain", "media/shots/chennai-tambaram-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-tambaram-rain.png"],
+  ["The eastern gateway in Mylapore", "media/shots/chennai-temple.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-temple.png"],
+  ["Terminal2", "media/shots/chennai-terminal2.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-terminal2.png"],
+  ["Driving beneath an elevated line", "media/shots/chennai-traffic.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-traffic.png"],
+  ["Drive and spawn choices for Ripon Building", "media/shots/chennai-travel.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-travel.png"],
+  ["Public hall and corner tower", "media/shots/chennai-victoria.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-victoria.png"],
+  ["Third-person pedestrian view beside the cars", "media/shots/chennai-walk.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-walk.png"],
+  ["Bazaar clear · after", "media/shots/chennai-study--after--Bazaar-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Bazaar-clear.png"],
+  ["Bazaar night rain · after", "media/shots/chennai-study--after--Bazaar-night-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Bazaar-night-rain.png"],
+  ["Bazaar rain · after", "media/shots/chennai-study--after--Bazaar-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Bazaar-rain.png"],
+  ["Besant clear · after", "media/shots/chennai-study--after--Besant-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Besant-clear.png"],
+  ["Besant rain · after", "media/shots/chennai-study--after--Besant-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Besant-rain.png"],
+  ["Central clear · after", "media/shots/chennai-study--after--Central-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Central-clear.png"],
+  ["Central rain · after", "media/shots/chennai-study--after--Central-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Central-rain.png"],
+  ["Central sunset · after", "media/shots/chennai-study--after--Central-sunset.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Central-sunset.png"],
+  ["GOCHS clear · after", "media/shots/chennai-study--after--GOCHS-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/GOCHS-clear.png"],
+  ["GOCHS rain · after", "media/shots/chennai-study--after--GOCHS-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/GOCHS-rain.png"],
+  ["Lighthouse clear · after", "media/shots/chennai-study--after--Lighthouse-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Lighthouse-clear.png"],
+  ["Lighthouse rain · after", "media/shots/chennai-study--after--Lighthouse-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Lighthouse-rain.png"],
+  ["Pallavaram clear · after", "media/shots/chennai-study--after--Pallavaram-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Pallavaram-clear.png"],
+  ["Pallavaram rain · after", "media/shots/chennai-study--after--Pallavaram-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Pallavaram-rain.png"],
+  ["Ripon clear · after", "media/shots/chennai-study--after--Ripon-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Ripon-clear.png"],
+  ["Ripon rain · after", "media/shots/chennai-study--after--Ripon-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Ripon-rain.png"],
+  ["San Thome clear · after", "media/shots/chennai-study--after--SanThome-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/SanThome-clear.png"],
+  ["San Thome rain · after", "media/shots/chennai-study--after--SanThome-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/SanThome-rain.png"],
+  ["Schmidt clear · after", "media/shots/chennai-study--after--Schmidt-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Schmidt-clear.png"],
+  ["Schmidt rain · after", "media/shots/chennai-study--after--Schmidt-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Schmidt-rain.png"],
+  ["Station clear · after", "media/shots/chennai-study--after--Station-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Station-clear.png"],
+  ["Station rain · after", "media/shots/chennai-study--after--Station-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Station-rain.png"],
+  ["Tambaram clear · after", "media/shots/chennai-study--after--Tambaram-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Tambaram-clear.png"],
+  ["Tambaram rain · after", "media/shots/chennai-study--after--Tambaram-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/after/Tambaram-rain.png"],
+  ["Bazaar clear · before", "media/shots/chennai-study--before--Bazaar-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Bazaar-clear.png"],
+  ["Bazaar rain · before", "media/shots/chennai-study--before--Bazaar-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Bazaar-rain.png"],
+  ["Besant clear · before", "media/shots/chennai-study--before--Besant-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Besant-clear.png"],
+  ["Besant rain · before", "media/shots/chennai-study--before--Besant-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Besant-rain.png"],
+  ["Central clear · before", "media/shots/chennai-study--before--Central-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Central-clear.png"],
+  ["Central rain · before", "media/shots/chennai-study--before--Central-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Central-rain.png"],
+  ["GOCHS clear · before", "media/shots/chennai-study--before--GOCHS-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/GOCHS-clear.png"],
+  ["GOCHS rain · before", "media/shots/chennai-study--before--GOCHS-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/GOCHS-rain.png"],
+  ["Lighthouse clear · before", "media/shots/chennai-study--before--Lighthouse-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Lighthouse-clear.png"],
+  ["Lighthouse rain · before", "media/shots/chennai-study--before--Lighthouse-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Lighthouse-rain.png"],
+  ["Pallavaram clear · before", "media/shots/chennai-study--before--Pallavaram-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Pallavaram-clear.png"],
+  ["Pallavaram rain · before", "media/shots/chennai-study--before--Pallavaram-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Pallavaram-rain.png"],
+  ["Ripon clear · before", "media/shots/chennai-study--before--Ripon-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Ripon-clear.png"],
+  ["Ripon rain · before", "media/shots/chennai-study--before--Ripon-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Ripon-rain.png"],
+  ["San Thome clear · before", "media/shots/chennai-study--before--SanThome-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/SanThome-clear.png"],
+  ["San Thome rain · before", "media/shots/chennai-study--before--SanThome-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/SanThome-rain.png"],
+  ["Schmidt clear · before", "media/shots/chennai-study--before--Schmidt-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Schmidt-clear.png"],
+  ["Schmidt rain · before", "media/shots/chennai-study--before--Schmidt-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Schmidt-rain.png"],
+  ["Station clear · before", "media/shots/chennai-study--before--Station-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Station-clear.png"],
+  ["Station rain · before", "media/shots/chennai-study--before--Station-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Station-rain.png"],
+  ["Tambaram clear · before", "media/shots/chennai-study--before--Tambaram-clear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Tambaram-clear.png"],
+  ["Tambaram rain · before", "media/shots/chennai-study--before--Tambaram-rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/chennai-study/before/Tambaram-rain.png"],
+  ["Driving view · after", "media/shots/driving--after.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/driving/after.png"],
+  ["Driving view · before", "media/shots/driving--before.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/driving/before.png"],
+  ["Six two-wheelers seen from the right in Blender", "media/shots/fleet--bikes.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/fleet/bikes.png"],
+  ["Nine car exhibits seen from the front in Blender", "media/shots/fleet--cars.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/fleet/cars.png"],
+  ["Rear", "media/shots/fleet--rear.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/fleet/rear.png"],
+  ["Three-wheel auto and MTC bus shown at different scales in Blender", "media/shots/fleet--transit.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/fleet/transit.png"],
+  ["Gandhi with staff on a stone plinth", "media/shots/marina--Gandhi-front.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/marina/Gandhi-front.png"],
+  ["Walking up to the monument", "media/shots/marina--Gandhi-walk.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/marina/Gandhi-walk.png"],
+  ["The column and its lotus, lions and wheel", "media/shots/marina--Independence-front.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/marina/Independence-front.png"],
+  ["Four workers moving a boulder", "media/shots/marina--Labour-front.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/marina/Labour-front.png"],
+  ["Illuminated spans over the Cooum", "media/shots/marina--Napier-night.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/marina/Napier-night.png"],
+  ["The northbound crossing", "media/shots/marina--Napier-north.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/marina/Napier-north.png"],
+  ["Saidapet frontage", "media/shots/streets--Apollo.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Apollo.png"],
+  ["Auto in the player", "media/shots/streets--Auto.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Auto.png"],
+  ["BMW", "media/shots/streets--BMW.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/BMW.png"],
+  ["Bazaar", "media/shots/streets--Bazaar.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Bazaar.png"],
+  ["Bus in the player before the route boards are attached", "media/shots/streets--Bus.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Bus.png"],
+  ["Motorcycle in the sales room", "media/shots/streets--Classic.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Classic.png"],
+  ["Classic350", "media/shots/streets--Classic350.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Classic350.png"],
+  ["Cooum", "media/shots/streets--Cooum.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Cooum.png"],
+  ["Departure Drive", "media/shots/streets--DepartureDrive.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/DepartureDrive.png"],
+  ["Tata Nexon in the showroom", "media/shots/streets--Exhibit.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Exhibit.png"],
+  ["Hyundai", "media/shots/streets--Hyundai.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Hyundai.png"],
+  ["Crotons and ixora", "media/shots/streets--Ixora.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Ixora.png"],
+  ["Window displays in the game", "media/shots/streets--KUN.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/KUN.png"],
+  ["Madras Coffee House", "media/shots/streets--MadrasCoffeeHouse.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/MadrasCoffeeHouse.png"],
+  ["Shallow water and breaking waves on the beach", "media/shots/streets--Marina.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Marina.png"],
+  ["Nexon in rainy traffic", "media/shots/streets--Rain.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Rain.png"],
+  ["Pallavaram street trees and roadside planting", "media/shots/streets--StreetCanopy.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/StreetCanopy.png"],
+  ["Building reflections across a tank", "media/shots/streets--Tank.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Tank.png"],
+  ["Orange Revuelto in traffic during a Tambaram test drive", "media/shots/streets--TrafficRevuelto.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/TrafficRevuelto.png"],
+  ["Office tower glazing", "media/shots/streets--WTC.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/WTC.png"],
+  ["Pedestrians crossing on a red light for traffic", "media/shots/streets--Walk.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/streets/Walk.png"],
+  ["Curved office blocks at Estancia", "media/shots/workplaces--Estancia.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/workplaces/Estancia.png"],
+  ["Garden, trusses and curtain wall", "media/shots/workplaces--Pattabiram.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/workplaces/Pattabiram.png"],
+  ["Siruseri central atrium and paired canopies", "media/shots/workplaces--Siruseri.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/workplaces/Siruseri.png"],
+  ["Copper fins and twin towers", "media/shots/workplaces--WorldTradeCenter.webp", "https://github.com/Vishallakshmikanthan/vroom/blob/main/docs/workplaces/WorldTradeCenter.png"]
+];
+const collections={cars,tour,photos}, titles={cars:'Full collection',tour:'Landmark tour',photos:'Chennai gallery'};
+let viewed=[],cursor=0,stop=0,filtered=[],category='';
+const results=one('#results'),field=one('#search');
+const wrap=(i,n)=>(i+n)%n;
+function updateView(delta){
+  cursor=wrap(cursor+delta,viewed.length);
+  const [title,src,url]=viewed[cursor];
+  one('#caption').textContent=(cursor+1)+' / '+viewed.length+'   —   '+title;
+  one('#detail').src=src;
+  one('#detail').alt=title;
+  one('#original').href=url||src;
+  one('#previous').disabled=one('#next').disabled=viewed.length<2;
+}
+function showView(list,i){
+  viewed=list;cursor=i;updateView(0);viewer.showModal();
+}
+one('#previous').onclick=()=>updateView(-1);
+one('#next').onclick=()=>updateView(1);
+viewer.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();updateView(e.key==='ArrowLeft'?-1:1)}
+});
+function swipe(el,run){
+  let start=null;
+  el.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
+  el.addEventListener('touchend',e=>{
+    if(!start)return;
+    const last=e.changedTouches[0],dx=last.clientX-start.clientX;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(last.clientY-start.clientY)*1.5){if(e.cancelable)e.preventDefault();run(dx<0?1:-1)}
+    start=null;
+  },{passive:false});
+}
+swipe(one('#detail'),updateView);
+all('.car').forEach(el=>el.onclick=()=>showView(cars,+el.dataset.car));
+all('.photo').forEach(el=>el.onclick=()=>showView(photos,+el.dataset.photo));
+function renderList(){
+  const words=field.value.trim().toLowerCase().split(/\s+/);
+  filtered=collections[category].filter(([title])=>words.every(q=>title.toLowerCase().includes(q)));
+  one('.counter').textContent=filtered.length+' / '+collections[category].length;
+  const frag=document.createDocumentFragment();
+  filtered.forEach(([title,src],i)=>{
+    const b=document.createElement('button'),img=new Image(),label=document.createElement('span');
+    img.loading='lazy';img.decoding='async';img.alt='';img.src=src;label.textContent=title;
+    b.className='thumb';b.append(img,label);b.onclick=()=>showView(filtered,i);frag.append(b);
+  });
+  if(!filtered.length){
+    const text=document.createElement('p');text.textContent='No matches. Try another name or clear the search.';frag.append(text);
+  }
+  results.replaceChildren(frag);browser.scrollTop=0;
+}
+field.oninput=renderList;
+all('[data-browse]').forEach(el=>el.onclick=()=>{
+  category=el.dataset.browse;
+  field.value='';field.placeholder={cars:'Search by vehicle or brand',tour:'Search by landmark',photos:'Search the gallery'}[category];
+  one('#browseTitle').textContent=titles[category];renderList();browser.showModal();
+});
+function nextStop(delta){
+  stop=wrap(stop+delta,tour.length);
+  const [name,src]=tour[stop],img=one('.tour-view img');
+  img.classList.remove('change');
+  img.onload=()=>img.classList.add('change');
+  img.src=src;img.alt=name+' in-game';
+  one('#landmark').textContent=name;
+  one('#current').textContent=String(stop+1).padStart(2,'0');
+  one('.track i').style.width=(stop+1)*100/tour.length+'%';
+}
+one('#nextStop').onclick=()=>nextStop(1);
+one('#prevStop').onclick=()=>nextStop(-1);
+one('.tour-view').onclick=()=>showView(tour,stop);
+swipe(one('.tour-view'),nextStop);
+</script>
+</body>
+</html>
