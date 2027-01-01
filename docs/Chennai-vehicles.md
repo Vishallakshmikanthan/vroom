@@ -4,7 +4,7 @@
 
 At any of the [47 dealers](Chennai-showrooms.md), walk up to the centre doors and press **E**, or use **M** and choose **Explore inside**. Walk up to a model and press **F**. To see every vehicle, press **E** inside, then **Tab** for **Full collection**. Type a name, browse with **↑** and **↓**, drag to rotate, then press **Enter**. You start on the street by the branch. **F** lets you step out and get back in. You can have one showroom loan at a time.
 
-The 236 choices include 15 original models and 221 imported variants. Some depict different versions of the same car. All six bikes and scooters have a rider who leans into turns. The 24 main showroom models have individual driving profiles. The other imports use estimates based on category and dimensions. The game synthesises engine or electric motor sounds from drivetrain settings, speed, load and RPM. Acceleration, steering, braking, grip and suspension are tuned for free roaming.
+The 236 choices include 15 original models and 221 imported variants. Some depict different versions of the same car. All six bikes and scooters have a rider who leans into turns. The 24 main showroom models have individual driving profiles. The other imports use estimates based on category and dimensions. The game blends [recorded engine loops](../VroomUnity/Assets/StreamingAssets/EngineCredits.txt) according to speed, throttle, gear and RPM. Acceleration, steering, braking, grip and suspension are tuned for free roaming.
 
 | On the showroom floor | On a rainy street |
 | --- | --- |
