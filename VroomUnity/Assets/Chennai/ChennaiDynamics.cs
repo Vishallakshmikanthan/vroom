@@ -8,7 +8,7 @@ public sealed partial class Chennai {
     Material sprayMaterial;
     void ResetDynamics(){
         springPitch=springRoll=pitchRate=rollRate=crashYaw=fxDelay=sprayDelay=0;
-        carSlide=default;braking=false;
+        carSlide=default;braking=false;ResetPowertrain();
         if(spray)spray.Clear();
     }
     void DriveGrip(float dt,float prior){
@@ -16,10 +16,15 @@ public sealed partial class Chennai {
         float grip=(1-.19f*wetness)*(braking?.86f:1);
         float input=steer*Mathf.Sign(velocity);
         // Speed-sensitive steering with a lateral acceleration ceiling.
-        float turn=input*Min(speed*11,Min(101,Rad2Deg*16.5f*grip/Max(speed,1)));
+        float steeringRate=11*2.805f/Wheelbase;
+        float turn=input*Min(speed*steeringRate,Min(powertrain.bike?125:101,Rad2Deg*powertrain.lateral*grip/Max(speed,1)));
+        // Bikes bank into the turn about the wheel contact line, cars roll out.
+        float lateral=turn*Deg2Rad*velocity;
+        float bank=powertrain.bike?-Clamp(Atan(lateral/9.81f)*Rad2Deg,-42,42):0;
+        BikeLean=Lerp(BikeLean,bank,1-Exp(-8*dt));
         yaw+=turn*dt;
         var right=Forward(yaw+90);
-        carSlide-=right*(turn*Deg2Rad*velocity*dt*(.18f+.26f*wetness));
+        carSlide-=right*(lateral*dt*((powertrain.bike?.10f:.18f)+.26f*wetness));
         float accel=(velocity-prior)/Max(dt,.001f);
         void Spring(ref float angle,ref float rate,float target){
             rate+=(target-angle)*96*dt;
@@ -27,12 +32,12 @@ public sealed partial class Chennai {
             angle=Clamp(angle+rate*dt,-2.6f,2.6f);
         }
         Spring(ref springPitch,ref pitchRate,Clamp(-accel*.082f,-1.15f,1.8f));
-        Spring(ref springRoll,ref rollRate,turn*Deg2Rad*velocity*.11f);
+        Spring(ref springRoll,ref rollRate,powertrain.bike?0:lateral*.11f);
         sprayDelay-=dt;
         if(waterDepth>.045f&&submersion<1&&speed>2&&sprayDelay<=0){
             sprayDelay=.04f;
             for(int s=-1;s<=1;s+=2)
-                Burst(player+right*s*.92f+Forward(yaw)*Mathf.Sign(velocity)*1.38f,right*s,speed,true);
+                Burst(player+right*s*(powertrain.bike?.08f:.92f)+Forward(yaw)*Mathf.Sign(velocity)*Wheelbase*.5f,right*s,speed,true);
         }
     }
     void SetupSpray(){
@@ -70,6 +75,7 @@ public sealed partial class Chennai {
     }
     void ImpactFX(Vector3 point,Vector3 normal,float speed){
         if(speed<1.1f||fxDelay>0)return;
+        ShakePlanting(point,normal,speed);
         fxDelay=.19f;
         float strength=InverseLerp(1,24,speed);
         impactAudio.pitch=1.29f-.49f*strength;
@@ -85,7 +91,7 @@ public sealed partial class Chennai {
         ImpactFX(point,n,closing);
         var f=Forward(yaw);
         var bounce=PlayerMotion+n*(closing*(closing>3?1.14f:1));
-        velocity=Clamp(Vector3.Dot(bounce,f)*.94f,-12,54);
+        velocity=Clamp(Vector3.Dot(bounce,f)*.94f,-ReverseLimit,DriveLimit);
         carSlide=Vector3.ClampMagnitude(bounce-f*velocity,9);
         crashYaw=Clamp(crashYaw+Vector3.Cross(Flat(point-player),n).y*closing*1.8f,-87,87);
         if(closing>2)Incident("Impact   /   Check the road");

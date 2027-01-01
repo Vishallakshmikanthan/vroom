@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -5,6 +6,47 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
+    IEnumerator ReviewWater(string folder){
+        review=true;tour=false;hidden=true;SetCursor();
+        Directory.CreateDirectory(folder);
+        int failures=0;
+        void Check(bool ok,string label){
+            if(ok)return;
+            Debug.LogError("WATER REVIEW FAILED "+label);failures++;
+        }
+        IEnumerator Shot(string label,Vector3 eye,Vector3 focus,float hour){
+            lightHour=hour;ApplyLighting();
+            mode=Mode.Fly;player=eye;
+            var angles=Quaternion.LookRotation(focus-eye).eulerAngles;
+            pitch=DeltaAngle(0,angles.x);yaw=angles.y;
+            Stream(eye,true);
+            // Let all time-sliced cubemap faces update at the new location.
+            for(int i=0;i<18;i++){CameraPose();yield return null;}
+            CaptureReviewFrame(folder,label);
+        }
+        yield return Shot("Marina",V(9328,6280,1.65f),V(9348,6239,-4.6f),8);
+        Check(waterMap&&waveSlopes&&oceanNearby,"coastal soundings");
+        Check(lowDetail||seaWaves&&seaWaves.gameObject.activeSelf,"near swell");
+        yield return Shot("Breakers",V(9335,6280,1.09f),V(9355,6274,-3.9f),7);
+        yield return Shot("Cooum",V(9102,7630,1.43f),V(9162,7603,.69f),9);
+        Check(Depth(V(9102,7630))>1,"Cooum river channel");
+        yield return Shot("NapierDusk",V(9102,7630,1.43f),V(9162,7603,.69f),18.4f);
+        yield return Shot("Tank",V(7396,3690,1.55f),V(7463,3691,-3.6f),10);
+        Check(Depth(V(7448,3698))>1&&!oceanNearby,"inland tank");
+        lightHour=8;ApplyLighting();
+        Arrive(7,true);player=V(7943,-50);yaw=80;velocity=11;
+        Stream(player,true);ResetWater();
+        for(int i=0;i<18;i++){
+            WetDrive(.025f);CameraPose();
+            var eye=player+V(-4.8f,-5.12f,1.69f);
+            cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(player+U*.41f-eye));
+            yield return null;
+        }
+        Check(waterDepth>.1f&&velocity>0&&!stranded&&cityMaterial.GetVector("_ChennaiWake").z>.2f,"shore wake");
+        CaptureReviewFrame(folder,"Wake");
+        Debug.Log($"WATER REVIEW COMPLETE errors={failures} coastal depth={waterDepth:F2} m");
+        Application.Quit(failures==0?0:1);
+    }
     // One 64 x 64 block covers 128 m. Inflate only visited blocks.
     BinaryReader water;
     int waterX,waterZ;
@@ -26,9 +68,9 @@ public sealed partial class Chennai {
             water.BaseStream.Position+=length;
         }
     }
-    float Sounding(int x,int z){
-        int key=(x>>6)+1024*(z>>6);
-        if(!wetBlocks.TryGetValue(key,out long at))return 0;
+    byte[] WaterBlock(int x,int z){
+        int key=x+1024*z;
+        if(!wetBlocks.TryGetValue(key,out long at))return null;
         if(!depthCache.TryGetValue(key,out var block)){
             water.BaseStream.Position=at;
             using var zip=new GZipStream(new MemoryStream(water.ReadBytes(water.ReadUInt16())),CompressionMode.Decompress);
@@ -41,7 +83,11 @@ public sealed partial class Chennai {
             if(depthCache.Count>=128)depthCache.Clear();
             depthCache[key]=block;
         }
-        return block[(z&63)*64+(x&63)]*.1f;
+        return block;
+    }
+    float Sounding(int x,int z){
+        var block=WaterBlock(x>>6,z>>6);
+        return block==null?0:block[(z&63)*64+(x&63)]*.1f;
     }
     float Depth(Vector3 point){
         if(point.y>.48f)return 0;

@@ -22,7 +22,9 @@ public sealed partial class Chennai {
         if(!approaches.TryGetValue(Cell(point),out var entries))return false;
         foreach(var p in entries){
             var local=Quaternion.Euler(0,-p.facing,0)*(point-V(p.fx,p.fz));
-            if(p.record==0){
+            if(IsDealer(p)){
+                if(local.z> -9&&local.z<20&&Abs(local.x)<p.span*.5f+1)return true;
+            }else if(p.record==0){
                 if(Abs(local.z)<2&&Abs(local.x)<p.span*.5f+1)return true;
             }else if(local.z>-.3f&&local.z<(p.group=="Mall"?34:22)&&Abs(local.x)<Min(p.span*.53f,11))return true;
         }
@@ -46,17 +48,22 @@ public sealed partial class Chennai {
         Array.Resize(ref spots,spots.Length+data.places.Length+additionalColleges.Count);
         data.places.CopyTo(spots,firstDestination);
         additionalColleges.CopyTo(spots,firstDestination+data.places.Length);
+        ReadShopfronts();
         foreach(var p in spots){
             BindCollege(p);
+            if(GenericShop(p)){namedShops.Add(p.source);p.span=0;p.record=0;continue;}
             if(p.group=="Mall"&&p.record!=0)malls.Add(p.source,p);
             if(!string.IsNullOrEmpty(p.mall)){
                 namedShops.Add(p.source);
                 if(!mallShops.TryGetValue(p.mall,out var tenants))mallShops[p.mall]=tenants=new();
-                if(!tenants.Exists(t=>t.name==p.name))tenants.Add(p);
+                if(!tenants.Exists(t=>t.name==p.name)){
+                    if(p.logo=="mch")tenants.Insert(0,p);
+                    else tenants.Add(p);
+                }
             }
             if(p.span<=0)continue;
             bool showroom=RegisterRetail(p);
-            if(showroom||p.record==0||!string.IsNullOrEmpty(p.style)||!string.IsNullOrEmpty(p.logo)||p.group is "Mall" or "Industry"){
+            if(showroom||IsDealer(p)||p.record==0||!string.IsNullOrEmpty(p.style)||!string.IsNullOrEmpty(p.logo)||p.group is "Mall" or "Industry"){
                 var cell=Cell(V(p.fx,p.fz));
                 int radius=p.group=="Mall"?2:1;
                 for(int i=-radius;i<=radius;i++)for(int j=-radius;j<=radius;j++){
@@ -68,7 +75,7 @@ public sealed partial class Chennai {
             namedShops.Add(p.source);
             if(p.record!=0){
                 tenancies.Add((p.record,p.edge),p);
-                if(IsBuilding(p)||p.group=="Mall")nonRetail.Add(p.record);
+                if(IsBuilding(p)||IsDealer(p)||p.group=="Mall")nonRetail.Add(p.record);
             }else{
                 var key=Key(V(p.fx,p.fz));
                 if(!roadside.TryGetValue(key,out var list))roadside[key]=list=new();
@@ -85,6 +92,10 @@ public sealed partial class Chennai {
         float distance=p.record==0?7:Clamp(p.span*(large?1.08f:.75f),7,mall?27:17);
         float focus=p.group=="Fuel"?3.45f:p.record==0?1.85f:mall?7.3f:large?4.6f:Min(3.8f,2.4f+p.span*.11f);
         bool showroom=retailSites.TryGetValue(p.record,out var site)&&site.store==p;
+        if(IsDealer(p)){
+            focus=2.12f;
+            distance=Max(8,p.span*.83f);
+        }
         if(showroom){
             focus=site.height*.49f;
             distance=Max(site.height*1.11f,site.half*1.21f,12);
@@ -119,6 +130,7 @@ public sealed partial class Chennai {
     };
     static Space Venue(Place p)=>p.group switch {
         "Cinema"=>Space.Cinema,"Theatre" or "Hall" or "Museum" or "Sports & leisure"=>Space.Hall,
+        "Showroom" when IsDealer(p)=>Space.Dealer,
         "Showroom" or "Mall" or "Commercial complex"=>Space.Arcade,
         "Apartment"=>Space.Home,"Library"=>Space.Library,
         "Restaurant" or "Cafe & food"=>Space.Dining,
@@ -168,6 +180,8 @@ public sealed partial class Chennai {
         float half=place.span*.49f;
         bool mall=place.group=="Mall",special=place.style.Length>0||mall;
         bool cinema=place.group is "Cinema" or "Theatre",food=place.group is "Restaurant" or "Cafe & food";
+        bool coffee=place.logo=="mch"&&half>=3.6f;
+        bool pharmacy=place.group=="Pharmacy";
         int seed=FrontSeed(place);
         if(mall && half>7 && height>6){
             MallEntrance(place,mid,d,n,half,height,seed);
@@ -183,6 +197,8 @@ public sealed partial class Chennai {
             "pvr"=>(0x191822,0xffce46,0xd9a541),
             _ when cinema=>(0x2e1c34,0xffdf81,0xab3840),
             _ when mall=>(0x20303b,0xffecc1,0xd3ae73),
+            _ when coffee=>(0x682418,0xffedd3,0xe5a541),
+            _ when pharmacy&&place.name.StartsWith("Apollo")=>(0x00666b,0xfffdf0,0xe6bd50),
             _ when food=>(diningPaint[seed%diningPaint.Length],0xffefd2,0xd2a452),
             _ when place.group=="Pharmacy"=>(0x146652,0xffffff,0x8aca8c),
             _ when place.group=="Showroom"=>(0xf1eee3,0x142539,0xb8292d),
@@ -195,11 +211,12 @@ public sealed partial class Chennai {
         localDoors.Add(StoreDoor(place));
         Box(mid+n*.09f,width,n*.08f,lintel,C(food?0x653727:0x263c47));
         int bays=Clamp(RoundToInt(half/(1.55f+.17f*(seed%4))),1,10);
-        if(special)bays=Max(3,bays%2==0?bays-1:bays);
+        if(special||coffee||pharmacy&&half>3.5f)bays=Max(3,bays%2==0?bays-1:bays);
+        if(coffee)bays=half>6?5:3;
         float bay=2*half/bays;
         for(int k=0;k<bays;k++){
             var center=mid+d*((k+.5f)*bay-half);
-            if(special&&k==bays/2){
+            if((special||coffee||pharmacy&&bays>=3)&&k==bays/2){
                 for(int s=-1;s<=1;s+=2){
                     var door=center+d*(s*bay*.245f)+n*.24f;
                     Box(door,d*(bay*.238f),n*.05f,lintel,pane);
@@ -207,6 +224,8 @@ public sealed partial class Chennai {
                     Box(door+n*.061f+U*1.55f,d*(bay*.236f),n*.01f,.055f,light);
                 }
                 Box(center+n*.42f,d*(bay*.49f),n*.41f,.082f,C(0xd5caba));
+            }else if(coffee){
+                CoffeeCounter(center,d,n,bay,lintel,k);
             }else if(cinema){
                 Box(center+n*.23f,d*(bay*.46f),n*.055f,lintel,pane);
                 Box(center+n*.31f+U*.32f,d*.76f,n*.045f,2.03f,gold);
@@ -247,7 +266,10 @@ public sealed partial class Chennai {
             "max"=>"max", "pantaloons"=>"Pantaloons", "trends" when place.name=="Reliance Trends"=>"TRENDS",
             "pvr"=>"PVR CINEMAS", _=>place.name.ToUpperInvariant()
         };
-        Fascia(beam+U*(band*.5f)+n*.405f,n,half*1.93f,band*.96f,text,ink,back,true,place.logo);
+        var face=beam+U*(band*.5f)+n*.405f;
+        float inset=pharmacy||coffee?Min(half*.36f,band*1.12f):0;
+        if(inset>0)TradeEmblem(face+d*(inset*.52f-half)+n*.055f,d,n,inset*.92f,pharmacy?3:0);
+        RaisedSign(face+d*(inset*.5f),n,half*1.93f-inset,band*.96f,text,ink,back);
         if(cinema||place.style=="bilal"){
             int bulbs=CeilToInt(half*4);
             for(int i=0;i<bulbs;i++)
@@ -302,13 +324,14 @@ public sealed partial class Chennai {
         if(rise>7&&half>4){
             var crown=upper+U*(rise-2.24f);
             Box(crown,width,n*.43f,2.24f,C(back));
-            Fascia(crown+n*.46f+U*1.12f,n,half*1.91f,2.18f,text,ink,back,true,place.logo);
+            RaisedSign(crown+n*.46f+U*1.12f,n,half*1.91f,2.18f,text,ink,back);
         }
     }
     void DrawStops(Vector2Int key){
         if(!roadside.TryGetValue(key,out var list))return;
         foreach(var p in list){
             var mid=V(p.fx,p.fz);var n=Forward(p.facing);var d=Vector3.Cross(n,U);
+            if(IsDealer(p)){DealerPavilion(p,mid,d,n);continue;}
             if(!p.group.StartsWith("Bus ")){RoadsideSign(p,mid,d,n);continue;}
             bool shelter=p.span>3;
             var w=d*(p.span*.5f);

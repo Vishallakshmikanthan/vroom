@@ -34,8 +34,9 @@ public sealed partial class Chennai {
         bool home=p.group=="Apartment",works=p.group is "Workshop" or "Industry";
         bool glass=p.group is "Commercial complex" or "Office" or "Bank" or "Hotel";
         bool health=p.group is "Hospital" or "Clinic";
-        int trim=health?0x11685e:works?0x405667:paintwork[seed%paintwork.Length];
-        int face=home?palette[(seed/7)%palette.Length]:glass?0x526c7c:works?0xb2b9b7:heritage[seed%heritage.Length];
+        var finish=StreetFinish(Neighbourhood(mid),seed);
+        int trim=health?0x11685e:works?0x405667:finish.trim;
+        int face=glass?0x526c7c:works?0xb2b9b7:finish.wall;
         float half=p.span*.49f;
         var wing=d*half;
         var edge=C(trim);
@@ -98,7 +99,7 @@ public sealed partial class Chennai {
                     }
                 }else{
                     float ratio=glass?.48f:.34f;
-                    Box(bay+n*.13f+U*(level*(glass?.07f:.24f)),d*(unit*ratio),n*.035f,level*(glass?.84f:.58f),pane);
+                    Box(bay+n*.13f+U*(level*(glass?.07f:.24f)),d*(unit*ratio),n*.035f,level*(glass?.84f:.58f),glass?C(0x315468,42):pane);
                     if(!glass)Box(bay+n*.23f+U*(level*.83f),d*(unit*.39f),n*.32f,.088f,edge);
                 }
             }
@@ -110,8 +111,9 @@ public sealed partial class Chennai {
 
     void MallEntrance(Place p,Vector3 mid,Vector3 d,Vector3 n,float half,float height,int seed){
         // Generic fallback for malls without a documented building profile.
-        int colour=palette[seed%palette.Length];
-        int back=paintwork[seed%paintwork.Length];
+        var finish=StreetFinish(Neighbourhood(mid),seed);
+        int colour=finish.wall;
+        int back=finish.trim;
         const int ink=0xfff5de;
         float roof=Min(28,height),lintel=Min(4.2f,roof*.42f);
         int count=2*Clamp(RoundToInt(half/2.9f),2,9);
@@ -151,8 +153,8 @@ public sealed partial class Chennai {
         float signHalf=half*.57f;
         var sign=canopy+n*.81f;
         Box(sign,d*signHalf,n*.15f,signH,C(back));
-        Fascia(sign+n*.18f+U*(signH*.5f),n,signHalf*1.97f,signH*.96f,
-               p.name.ToUpperInvariant(),ink,back,true,p.logo);
+        RaisedSign(sign+n*.18f+U*(signH*.5f),n,signHalf*1.97f,signH*.96f,
+               p.name.ToUpperInvariant(),ink,back);
         if(!mallShops.TryGetValue(p.source,out var shops))return;
         int placed=0;
         foreach(var shop in shops){
@@ -162,7 +164,7 @@ public sealed partial class Chennai {
             if(y+2.2f>roof)break;
             var board=mid+wing*(side*.82f)+n*.71f+U*y;
             Box(board,wing*.145f,n*.085f,2.18f,iron);
-            Fascia(board+n*.105f+U*1.09f,n,half*.28f,2.04f,shop.name,ink,back,true,shop.logo);
+            RaisedSign(board+n*.105f+U*1.09f,n,half*.28f,2.04f,shop.name,ink,back);
             if(++placed==6)break;
         }
     }
@@ -177,14 +179,14 @@ public sealed partial class Chennai {
         float step=2*half/bays;
         int floors=Max(1,RoundToInt(rise/(mall?4.6f:3.32f)));
         float level=rise/floors;
-        var colour=C(mall?back:palette[(seed/3)%palette.Length]);
+        var colour=C(mall?back:StreetFinish(Neighbourhood(mid),seed).wall);
         Box(basePoint,wing,n*.06f,rise,colour);
         for(int i=0;i<bays;i++){
             var foot=basePoint-wing+d*((i+.5f)*step);
             for(int j=0;j<floors;j++){
                 var ledge=foot+U*(j*level);
                 if(mall||seed%3==0)
-                    Box(ledge+U*(level*.09f)+n*.12f,d*(step*.47f),n*.04f,level*.82f,pane);
+                    Box(ledge+U*(level*.09f)+n*.12f,d*(step*.47f),n*.04f,level*.82f,C(0x2c505f,42));
                 else if(level>2.3f)
                     Detail(ledge+n*.08f,n,step-.18f,level,(seed+2*i+j)%12,false);
                 if(!mall&&seed%3==1)
@@ -200,7 +202,7 @@ public sealed partial class Chennai {
             float signH=Min(4.5f,rise*.55f);
             var plate=basePoint+U*(rise-signH-.3f)+n*.68f;
             Box(plate,wing*.74f,n*.16f,signH,C(back));
-            Fascia(plate+U*(signH*.5f)+n*.18f,n,half*1.45f,signH*.94f,p.name.ToUpperInvariant(),0xffedbf,back,true,p.logo);
+            RaisedSign(plate+U*(signH*.5f)+n*.18f,n,half*1.45f,signH*.94f,p.name.ToUpperInvariant(),0xffedbf,back);
         }
     }
 }

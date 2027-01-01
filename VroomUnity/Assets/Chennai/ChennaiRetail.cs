@@ -157,7 +157,7 @@ public sealed partial class Chennai {
         }
         void Banner(float x,float y,float z,float width,float height,string text,int ink,int paint,string logo=null){
             Block(x,y,z,width,height,.22f,paint);
-            city.Fascia(At(x,y+height*.5f,z+.034f),n,width*.99f,height*.97f,text,ink,paint,true,logo);
+            city.RaisedSign(At(x,y+height*.5f,z+.034f),n,width*.99f,height*.97f,text,ink,paint);
         }
         void Glazing(float x,float y,float z,float span,float rise,int bays,int floors,int frame,int tint=glass){
             Panel(x,y,z,span,rise,tint,6);

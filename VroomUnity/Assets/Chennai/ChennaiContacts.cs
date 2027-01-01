@@ -7,7 +7,7 @@ public sealed partial class Chennai {
     float crashYaw,impactTimer;
     int passenger=-1,drop=-1,earned,price;
     bool SafePlace(Vector3 p){
-        return !AtSea(p)&&Depth(p)<.1f&&!Physics.CheckBox(p+U*.93f,V(.98f,2.22f,.75f),Quaternion.Euler(0,yaw,0))
+        return !AtSea(p)&&Depth(p)<.1f&&!Physics.CheckBox(p+U*.93f,V(driveBox.x+.02f,driveBox.y+.1f,.75f),Quaternion.Euler(0,yaw,0))
              && !parked.Exists(t=>owned.Contains(t)&&(t.position-p).sqrMagnitude<24)
              && !buses.Exists(b=>(b.body.position-p).sqrMagnitude<65);
     }
@@ -23,7 +23,7 @@ public sealed partial class Chennai {
         if(SafePlace(best))player=best;
     }
     static float Mass(Fleet b)=>b.route!=null?10900:b.body.name switch {"Scooter"=>195,"Auto"=>515,"SUV"=>1830,_=>1230};
-    static Vector2 Dimensions(Fleet b)=>b.route!=null?new(1.4f,5.43f):b.body.name switch {
+    static Vector2 Dimensions(Fleet b)=>b.vehicleSize.x>0?b.vehicleSize:b.route!=null?new(1.4f,5.43f):b.body.name switch {
         "Scooter"=>new(.39f,.99f),"Auto"=>new(.75f,1.32f),"Hatch"=>new(.89f,1.93f),
         "Compact"=>new(.83f,1.73f),"SUV"=>new(.98f,2.25f),_=>new(.96f,2.19f)};
     // Separating-axis test for two oriented rectangles, with independent deck heights.
@@ -66,7 +66,7 @@ public sealed partial class Chennai {
         if((next-pos).sqrMagnitude>121)return false;
         bool walk=mode==Mode.Walk;
         var f=Forward(yaw);
-        if(!Contact(next,f,walk?new(.31f,.31f):new(.93f,2.09f),pos,v.body.forward,Dimensions(v),out var normal,out var depth))return false;
+        if(!Contact(next,f,walk?new(.31f,.31f):driveBox,pos,v.body.forward,Dimensions(v),out var normal,out var depth))return false;
         if(walk){
             if(v.running>2){avatar.downTime=1.55f;Incident("Vehicle contact   /   Recovering");}
             v.pause=1.75f;v.running=0;
@@ -75,12 +75,12 @@ public sealed partial class Chennai {
         }
         float closing=Vector3.Dot(Flow(v)-PlayerMotion,normal);
         if(closing>0){
-            float inv=1/1450f+1/Mass(v);
+            float inv=1/DriveMass+1/Mass(v);
             float impulse=(closing>3?1.17f:1.02f)*closing/inv;
             var contact=player-normal*(.97f+1.15f*Abs(Vector3.Dot(normal,f)))+U*.53f;
             ImpactFX(contact,normal,closing);
-            var post=PlayerMotion+normal*(impulse/1450f);
-            velocity=Clamp(Vector3.Dot(post,f),-12,54);
+            var post=PlayerMotion+normal*(impulse/DriveMass);
+            velocity=Clamp(Vector3.Dot(post,f),-ReverseLimit,DriveLimit);
             carSlide=Vector3.ClampMagnitude(post-f*velocity,10);
             crashYaw=Clamp(Vector3.Cross(Flat(pos-player),normal).y*closing*1.5f,-108,108);
             Impulse(v,-normal*(impulse/Mass(v)));
@@ -106,11 +106,11 @@ public sealed partial class Chennai {
         foreach(var v in traffic)if(v.active && HitCar(v,next))return true;
         foreach(var b in closeBuses)if(HitCar(b,next))return true;
         if(mode==Mode.Drive){
-            for(int i=0;i<crowd.Count;i++)if(PersonHit(i,next,Forward(yaw),new(.95f,2.11f),PlayerMotion)){
+            for(int i=0;i<crowd.Count;i++)if(PersonHit(i,next,Forward(yaw),driveBox,PlayerMotion)){
                 velocity*=.24f;carSlide*=.14f;Incident("Pedestrian contact   /   Stop and give space");return true;
             }
             foreach(var t in parked){
-                if(!Contact(next,Forward(yaw),new(.96f,2.12f),t.position,t.forward,new(.95f,2.12f),out var n,out _))continue;
+                if(!Contact(next,Forward(yaw),driveBox,t.position,t.forward,ParkedSize(t),out var n,out _))continue;
                 if(Vector3.Dot(next-player,n)>=0)continue;
                 float hit=-Vector3.Dot(PlayerMotion,n);
                 if(hit>1){
@@ -182,6 +182,7 @@ public sealed partial class Chennai {
                 person.root.gameObject.SetActive(false);
                 st.ready=false;continue;
             }
+            if(CrossAtSignal(i,dt))continue;
             if(!st.ready || (st.pos-player).sqrMagnitude>175*175){
                 st.ready=false;person.root.gameObject.SetActive(false);
                 if(footpaths.Count==0)continue;

@@ -142,6 +142,7 @@ public sealed partial class Chennai {
                     if(pt.z>0 && Abs(pt.x)<2.18f&&Abs(pt.y)<2)goal=Min(goal,Max(0,(pt.z-8)*.86f));
                 }
             }
+            ApplyBusSignal(b,ref goal,dt);
             b.running=MoveTowards(b.running,goal,dt*(goal<b.running?5:1.42f));
             if(b.pause>0)b.pause-=dt;
             else if(toStop<.35f){

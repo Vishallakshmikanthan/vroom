@@ -21,6 +21,7 @@ public sealed partial class Chennai {
             var t=parked[i];if(owned.Contains(t))continue;
             parked.RemoveAt(i);Destroy(t.gameObject);
         }
+        int available=0;
         Vector3 along=Forward(yaw),right=Vector3.Cross(U,along);
         for(int j=0;j<12;j++){
             float spacing=7.8f+.58f*(LotSeed(player)%8);
@@ -29,6 +30,10 @@ public sealed partial class Chennai {
             if(p.y>1||OnPromenade(p)||Physics.CheckBox(p+U, V(1.1f,2.56f,.95f),Quaternion.Euler(0,yaw,0))||AtSea(p))continue;
             if(Vector3.Distance(p,spots[0].Pin)<32&&j%2!=0)continue;
             if(parked.Exists(t=>(t.position-p).sqrMagnitude<35))continue;
+            if(available==2){
+                parked.Add(Model("Dealer-Covered",p+U*.035f,yaw));
+                break;
+            }
             var body=Instantiate(sedan);body.SetPositionAndRotation(p+U*.035f,Quaternion.Euler(0,yaw,0));
             body.gameObject.SetActive(true);
             var paint=new MaterialPropertyBlock();
@@ -36,12 +41,13 @@ public sealed partial class Chennai {
             paint.SetVector("_CarState",new Vector4(0,0,0,2));
             body.GetComponent<Renderer>().SetPropertyBlock(paint);
             parked.Add(body);
-            if(parked.FindAll(t=>!owned.Contains(t)).Count>=2)break;
+            available++;
         }
     }
-    static bool Touches(Transform body,Vector3 p,float margin){
+    bool Touches(Transform body,Vector3 p,float margin){
         var local=body.InverseTransformPoint(p);
-        return Abs(local.x)<.94f+margin && Abs(local.z)<2.08f+margin;
+        var size=ParkedSize(body);
+        return Abs(local.x)<size.x+margin && Abs(local.z)<size.y+margin;
     }
     bool ExitCar(){
         if(PlayerMotion.sqrMagnitude>1.21f){Notify("Stop before getting out");return false;}
@@ -49,6 +55,7 @@ public sealed partial class Chennai {
             Vector3 next=car.position+car.right*s;next.y=player.y;
             if(Physics.CheckCapsule(next+U*.38f,next+U*1.48f,.35f)||
                 Physics.Linecast(car.position+U,next+U)||AtSea(next)||Depth(next)>.54f||parked.Exists(t=>Touches(t,next,.35f)))continue;
+            if(drivingExhibit)UpdateShowroomRig(car,0,wheelTravel,false);
             ResetDynamics();player=next;mode=Mode.Walk;walkYaw=yaw=car.eulerAngles.y;pitch=12;pace=velocity=0;
             hint="";hold=0;candidate=null;SetCursor();CameraPose();return true;
         }
@@ -63,7 +70,7 @@ public sealed partial class Chennai {
             range=gap;best=t;
         }
         Consider(car);
-        foreach(var t in parked)Consider(t);
+        foreach(var t in parked)if(t.name!="Dealer-Covered")Consider(t);
         foreach(var npc in traffic)if(npc.body.gameObject.activeSelf && npc.running<1.3f && npc.body.childCount>=4)Consider(npc.body);
         return best;
     }
@@ -87,7 +94,7 @@ public sealed partial class Chennai {
             }
             parked.Remove(t);parked.Add(car);
             foreach(var child in car.GetComponentsInChildren<Transform>())child.gameObject.layer=0;
-            LeaveLights(car);car=t;owned.Add(t);
+            LeaveLights(car);car=t;owned.Add(t);ActivateDrive();
             submersion=0;
             player=t.position-U*.035f;
             ResetWater();

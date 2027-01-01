@@ -73,7 +73,7 @@ public sealed partial class Chennai {
             if(dest.group!="Bus stop"&&!site.overview&&GUI.Button(new Rect(x+345,y+260,128,32),"Walk here")){
                 WalkCollege(selection,site);GUIUtility.ExitGUI();
             }
-        }else if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),entrance==dest?"View street":"View mall")){
+        }else if(entrance.span>0&&GUI.Button(new Rect(x+29,y+260,165,32),IsDealer(dest)?"View showroom":entrance==dest?"View street":"View mall")){
             StreetView(selection);GUIUtility.ExitGUI();
         }
         if(OutdoorStop(dest)&&GUI.Button(new Rect(x+210,y+260,179,32),"Explore on foot")){
@@ -119,6 +119,7 @@ public sealed partial class Chennai {
         for(int i=0;i<pinID;i++){
             var p=spots[i];
             // Retain legacy route IDs but show the entry with street access in search.
+            if(GenericShop(p))continue;
             if(p.source is "r10230998" or "r10230999" or "w102655671")continue;
             if(p.source is "Q56064045" or "Q3493024" or "Q2844086" or "w393560243" or "w198258763" or "w1542982524")continue;
             string terms=p.group switch {
@@ -127,6 +128,12 @@ public sealed partial class Chennai {
                 "Mall"=>" shopping malls", "Cinema" or "Theatre"=>" movies theatres cinemas",
                 "Restaurant" or "Cafe & food"=>" food restaurants", "Shop"=>" shops",_=>""
             };
+            if(IsDealer(p)){
+                terms+=" "+p.dealer+" vehicle dealership dealers "+(SellsCars(p)?"cars":"bikes motorcycles two wheelers");
+                for(int j=0;j<2;j++)terms+=" "+Catalogue(p.dealer,j).label;
+            }
+            if(p.group=="Pharmacy")terms+=" medical store chemist medicines";
+            if(p.logo=="mch")terms+=" coffee shop cafe";
             if(collegeViews.TryGetValue(p.source,out var college))terms+=" campus "+college.terms;
             if(workSites.TryGetValue(p.source,out var office))terms+=" "+office.terms;
             if(employerTerms.TryGetValue(p.source,out var business))terms+=" "+business;
@@ -142,7 +149,7 @@ public sealed partial class Chennai {
         Search();
     }
     string[] searchText;
-    static string NormalizeQuery(string value)=>value.ToLowerInvariant().Replace(".","").Replace("chrompet","chromepet").Replace("tnagar","t nagar");
+    static string NormalizeQuery(string value)=>value.ToLowerInvariant().Replace("š","s").Replace(".","").Replace("chrompet","chromepet").Replace("tnagar","t nagar");
     void Search(){
         found.Clear();scroll=Vector2.zero;
         if(query=="regional workplaces"){
@@ -327,12 +334,13 @@ public sealed partial class Chennai {
     }
     Matrix4x4 baseMatrix;
     void OnGUI(){
-        if(spots==null||hidden&&!map)return;
+        if(spots==null||hidden&&!map&&!dealerBrowsing)return;
         float scale=Min(Screen.width/1280f,Screen.height/720f);
         GUI.matrix=baseMatrix=Matrix4x4.Scale(Vector3.one*scale);
         float w=Screen.width/scale,h=Screen.height/scale;
         if(previewSite!=null){SouthHUD(w);return;}
         if(room){
+            if(DealerUI())return;
             Panel(new Rect(26,25,558,78),dark);
             Text(43,34,530,20,visiting.title,mint,true);
             Text(43,66,530,15,"WASD    Walk       /       Mouse    Look       /       E or Esc    Return outside",paper);

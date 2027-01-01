@@ -11,7 +11,11 @@ public sealed partial class Chennai {
         }
     }
     sealed class StreetDetail {
+        public readonly List<Plant> plants=new();
         public readonly List<Site> sites=new();
+        public readonly List<(Vector3 l,Vector3 r,float height,int seed)> balconies=new();
+        public readonly List<(Vector3 p,Vector3 d,Vector3 n,float h,int trade)> emblems=new();
+        public readonly List<(Vector3 p,Vector3 n,float scale,string text,int ink)> letters=new();
         public readonly List<Span> roads=new();
         public readonly List<Vector3> lamps=new();
         public readonly List<(Vector3 a,Vector3 b,float height,int seed)> terraces=new();
@@ -50,7 +54,11 @@ public sealed partial class Chennai {
         }
         if(selected==null)return;
         selected.built=true;lastCones=Vector3.positiveInfinity;
+        garden=selected.plants;
         BeginBatch();
+        foreach(var e in selected.emblems)TradeEmblem(e.p,e.d,e.n,e.h,e.trade);
+        if(!lowDetail)foreach(var b in selected.balconies)Balcony(b.l,b.r,b.height,b.seed);
+        foreach(var name in selected.letters)CastName(name.p,name.n,name.scale,name.text,name.ink);
         foreach(var (l,r,height,seed) in selected.galleries)DrawVerandah(l,r,height,seed);
         if(!lowDetail)foreach(var t in selected.terraces)Terrace(t.a,t.b,t.height,t.seed);
         Forecourts(selectedKey);
@@ -72,13 +80,19 @@ public sealed partial class Chennai {
                 if(!ClearView(group)&&!ObscuresSign(group)&&!NearCarriageway(group,4.4f)&&!RoadBuffer(group,1.5f)&&Depth(group)<.01f&&
                     !Physics.CheckCapsule(group+U,group+U*5,1.62f)&&!Physics.Linecast(s.p+U,group+U)){
                     Tree(group,7.7f+.18f*(s.seed%17));
-                    Box(group-U*.18f,s.d*.135f,s.n*.135f,3,C(0x604838));
+                    var soil=group+U*.028f;
+                    for(int k=0;k<14;k++){
+                        var a=Forward(k*360f/14);var b=Forward((k+1)*360f/14);
+                        Quad(soil+a*1.11f,soil+b*1.11f,soil+b*1.05f,soil+a*1.05f,cement);
+                        Quad(soil+a*1.11f-U*.23f,soil+b*1.11f-U*.23f,soil+b*1.11f,soil+a*1.11f,cement);
+                        Quad(soil+a*1.051f,soil+b*1.051f,soil+b*.025f,soil+a*.025f,C(0x534528,34));
+                    }
+                    garden.Add(new Plant(PlantKind.Blade,soil,s.seed%360,1.03f));
                 }
             }
             if(type<5){
                 float height=5.6f+s.seed%41*.09f;
                 Tree(s.p,height);
-                Box(s.p-U*.14f,s.d*.106f,s.n*.106f,2.1f,C(0x624c37));
                 Planter(s.p,s.d,s.n,s.seed);
             }
             bool needsLamp=type>=5&&type<8;
@@ -104,6 +118,7 @@ public sealed partial class Chennai {
             }else if(type==8)Seat(s.p,s.d,s.n);
             else if(type>=5)Planter(s.p,s.d,s.n,s.seed);
         }
+        garden=null;
         if(pos.Count==0)return;
         var go=EndBatch("Neighbourhood detail");
         go.transform.SetParent(parent.transform,false);
@@ -175,12 +190,6 @@ public sealed partial class Chennai {
     void Planter(Vector3 p,Vector3 d,Vector3 n,int seed){
         Box(p-U*.19f,d*.85f,n*.39f,.46f,C(seed%2==0?0xa36749:0x9c9485));
         Box(p+U*.27f,d*.794f,n*.34f,.015f,C(0x423c2d));
-        for(int j=0;j<9;j++){
-            var a=p+d*((j%3-1)*.48f)+U*.276f;
-            var leaf=Forward((seed%360)+j*137);
-            var tip=a+leaf*.32f+U*(.32f+.055f*((seed+j)%5));
-            var mid=(a+tip)*.5f+U*.145f;var side=Vector3.Cross(U,leaf)*.13f;
-            Quad(a,mid-side,tip,mid+side,C(j%2==0?0x597139:0x849550));
-        }
+        GardenBorder(p+U*.284f,d,seed);
     }
 }

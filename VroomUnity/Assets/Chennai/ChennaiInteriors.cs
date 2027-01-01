@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
-    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office,Arcade,Cinema,Dining }
+    enum Space { Home,Shop,Metro,Rail,Airport,Hall,Library,Temple,Church,Office,Arcade,Cinema,Dining,Dealer }
     readonly struct Entry {
         public readonly Vector3 at;
         public readonly string title;
@@ -21,7 +21,7 @@ public sealed partial class Chennai {
     bool PlaceEntry(int id,out Entry entry){
         var p=spots[id];entry=default;
         var entrance=Entrance(p);
-        if(entrance.record!=0){
+        if(entrance.record!=0||IsDealer(entrance)){
             entry=entrance==p?StoreDoor(p):new Entry(StoreDoor(entrance).at,p.name,Venue(p),Trade(p),p);
             return true;
         }
@@ -119,6 +119,10 @@ public sealed partial class Chennai {
         var plaster=cinema?C(0x332331):cement;
         if(cinema){tile=C(0x2b2032);accent=C(0x231f2a);}
         if(e.use==Space.Dining)accent=C(0x68412b);
+        if(e.use==Space.Dealer){
+            var finishes=DealerFinish(e.place);
+            accent=C(finishes.back);tile=C(0xe7e5df);plaster=C(0xf3f1eb);
+        }
         var seat=church||temple?oak:accent;
         void Block(float x,float z,float y,float dx,float dz,float dy,Color32 c,bool barrier=false){
             Box(V(x,z,y),E*(dx*.5f),N*(dz*.5f),dy,c);
@@ -191,7 +195,8 @@ public sealed partial class Chennai {
         for(float x=left+.12f;x<w-3;x+=1)Block(x,3.06f,3.06f,.055f,.055f,1.03f,metal);
         Block((left+w-3)/2,3.06f,4.04f,w-3-left,.09f,.09f,metal);
         for(float x=left+1.6f;x<w-1;x+=3)Bench(x,l-1,3.06f);
-        if(!cinema)BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
+        bool anonymous=e.use==Space.Shop&&e.place==null&&e.title==trades[e.trade];
+        if(!cinema&&!anonymous)BoardAt(0,l-.22f,5.2f,Min(10,w*1.75f),e.title);
         if(rail||metro){
             // Ribbed platform piers, ticket windows and illuminated route band.
             for(int j=-1;j<=1;j++){
@@ -287,21 +292,27 @@ public sealed partial class Chennai {
             Block(-1.75f,-.67f,0,2.86f,.8f,1.04f,oak,true);
             Block(-1.75f,-.67f,1.04f,2.94f,.88f,.08f,tile);
             if(small){
-                BoardAt(-.54f,.34f,2.69f,3.3f,e.title);
+                if(anonymous){
+                    Block(-.54f,.4f,2.3f,3.3f,.12f,.78f,accent);
+                    TradeEmblem(V(-.54f,.286f,2.69f),E,-N,.72f,e.trade);
+                }else BoardAt(-.54f,.34f,2.69f,3.3f,e.title);
                 furniture.Add(new Rect(-3.58f,-.57f,4.12f,1.29f));
             }
             else for(int j=0;j<3;j++){
                 Shelves(-5,-3-3*j,16);Shelves(4,-3-3*j,16);
             }
+        }else if(e.use==Space.Dealer){
+            DealerRoom(e.place);
         }else if(e.use==Space.Arcade){
             for(int side=-1;side<=1;side+=2){
                 var centre=V(9.38f*side,-6);
                 Block(centre.x,centre.z,0,.97f,15.58f,3.65f,iron,true);
                 Block(centre.x,centre.z,3.58f,2.46f,15.6f,.25f,accent);
                 Block(8.35f*side,-6,3.49f,.13f,15.45f,.1f,light);
-                for(int j=0;j<3;j++){
+                for(int j=0;j<3;j++)if(Tenant(side,j)==null){
                     int trade=(e.trade+j+(side>0?3:0))%6;
-                    if(Tenant(side,j)==null)Sign(V(side*8.71f,-11+5*j,3.11f),-N*(side*1.95f),Chennai.boards[trade],.39f);
+                    Block(8.8f*side,-11+5*j,2.72f,.22f,4.58f,.78f,accent);
+                    TradeEmblem(V(8.636f*side,-11+5*j,3.11f),-N*side,-E*side,.72f,trade);
                 }
             }
             for(int i=0;i<3;i++){
@@ -335,6 +346,7 @@ public sealed partial class Chennai {
         room=EndBatch(e.title);
         var root=room.transform;
         root.position=U*InteriorY;
+        if(e.use==Space.Dealer)DealerExhibits(root,e.place);
         if(rail||metro){
             Visitor(root,-5.18f,-7,-78);Visitor(root,3.2f,-7.54f,9);
             Visitor(root,3.12f,1.56f,-4);Visitor(root,-2.9f,1.38f,11);
@@ -374,6 +386,7 @@ public sealed partial class Chennai {
     }
     void IndoorView()=>cam.transform.SetPositionAndRotation(feet+U*(InteriorY+1.61f),Quaternion.Euler(tilt,look,0));
     void CloseInterior(){
+        ClearDealerPreview();
         visitors.Clear();
         Destroy(room.GetComponent<MeshFilter>().sharedMesh);room.SetActive(false);Destroy(room);room=null;
         cam.nearClipPlane=nearClip;SetCursor();CameraPose();
@@ -389,6 +402,7 @@ public sealed partial class Chennai {
         feet=next;
     }
     void InteriorInput(Keyboard kb,Mouse mouse){
+        if(DealerInput(kb,mouse))return;
         if(kb.escapeKey.wasPressedThisFrame||kb.eKey.wasPressedThisFrame){CloseInterior();return;}
         foreach(var v in visitors)v.rig.Pose(v.p,v.yaw,0,Time.deltaTime);
         var delta=mouse==null?Vector2.zero:mouse.delta.ReadValue()*.11f;

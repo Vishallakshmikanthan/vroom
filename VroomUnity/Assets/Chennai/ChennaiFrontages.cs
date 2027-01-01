@@ -84,7 +84,6 @@ public sealed partial class Chennai {
         }
         return chosen<0?other:chosen;
     }
-    static readonly int[] heritage={0xf1d389,0xffefcd,0xc99473,0xdabf94,0xb4d3c9,0xe1ab85};
     static readonly int[] paintwork={0x26608c,0x345b54,0x583e34,0x80372b,0x485266};
     // Project only from a known street face. Leave the centre open to the door.
     void Verandah(Vector3 l,Vector3 r,float height,int seed){
@@ -94,7 +93,7 @@ public sealed partial class Chennai {
     void DrawVerandah(Vector3 l,Vector3 r,float height,int seed){
         float width=(r-l).magnitude;
         var d=(r-l)/width;var n=Vector3.Cross(U,d);
-        var trim=C(paintwork[seed%paintwork.Length]);
+        var trim=C(StreetFinish(Neighbourhood((l+r)*.5f),seed).trim);
         float side=seed%2==0?-1:1;
         var center=(l+r)*.5f;
         float span=Min(width*.39f,4.1f);
@@ -115,8 +114,8 @@ public sealed partial class Chennai {
         if(len<4.5f||height<3.05f)return;
         var d=(r-l)/len;var n=Vector3.Cross(U,d);var mid=(l+r)*.5f;
         var half=(r-l)*.5f;var top=mid+U*height;
-        var trim=C(paintwork[seed%paintwork.Length]);
-        if(area==Character.Local&&seed%3!=0)Verandah(l,r,height,seed);
+        var trim=C(StreetFinish(Neighbourhood((l+r)*.5f),seed).trim);
+        if(area==Character.Local&&seed%3!=0&&height<6)Verandah(l,r,height,seed);
         int rhythm=Clamp(RoundToInt(len/(3.1f+.36f*(seed%5))),1,14);
         float module=len/rhythm;
         var milk=C(0xffedca);

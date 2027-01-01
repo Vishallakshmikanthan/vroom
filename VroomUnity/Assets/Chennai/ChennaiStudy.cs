@@ -31,14 +31,14 @@ public sealed partial class Chennai {
                 for(int i=0;i<700;i++)AdvanceWeather(.1f);
                 string view=name+(wet?"-rain":"-clear");
                 // Settle the time-sliced probe and leave readback out of the timing interval.
-                for(int i=0;i<28;i++){CameraPose();cam.Render();yield return null;}
+                for(int i=0;i<28;i++){CameraPose();DrawGreenery();cam.Render();yield return null;}
                 capture(view);
-                for(int i=0;i<12;i++){cam.Render();yield return null;}
+                for(int i=0;i<12;i++){DrawGreenery();cam.Render();yield return null;}
                 const int count=64;
                 var frames=new (double wall,double main,double render,double gpu,long calls,long triangles,long memory)[count];
                 for(int i=0;i<count;i++){
                     double start=Time.realtimeSinceStartupAsDouble;
-                    Transit(.016f);CameraPose();cam.Render();
+                    Transit(.016f);CameraPose();DrawGreenery();cam.Render();
                     FrameTimingManager.CaptureFrameTimings();
                     yield return null;
                     double elapsed=1000*(Time.realtimeSinceStartupAsDouble-start);
@@ -90,7 +90,7 @@ public sealed partial class Chennai {
                 double loading=Time.realtimeSinceStartupAsDouble;
                 Stream(player,false);
                 double cost=Time.realtimeSinceStartupAsDouble-loading;
-                Transit(.02f);CameraPose();cam.Render();
+                Transit(.02f);CameraPose();DrawGreenery();cam.Render();
                 yield return null;
                 if(i>=0)samples[i]=((Time.realtimeSinceStartupAsDouble-start)*1000,cost*1000,live.Count);
             }

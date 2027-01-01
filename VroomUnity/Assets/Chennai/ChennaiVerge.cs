@@ -52,17 +52,10 @@ public sealed partial class Chennai {
         var soil=C(0x685441,34);
         Box(bed-U*.18f,s.d*1.52f,s.n*.51f,.21f,soil);
         Box(bed-s.n*.5f-U*.16f,s.d*1.54f,s.n*.053f,.33f,cement);
-        for(int i=0;i<19;i++){
-            float offset=1.4f*Sin(i*12.91f+s.seed%63);
-            var root=bed+s.d*offset+s.n*(.29f*Cos(i*9.7f))+U*.026f;
-            float h=.19f+.32f*(1-Abs(offset)*.61f)+.12f*(i%4);
-            for(int j=0;j<6;j++){
-                var dir=Forward(i*39+j*137+s.seed%360);
-                var spread=Vector3.Cross(U,dir)*(.035f+.014f*(j%3));
-                var mid=root+dir*.13f+U*h*.75f;
-                var tip=root+dir*(.097f+.067f*j)+U*h*(1.17f-.087f*j);
-                Quad(root,mid-spread,tip,mid+spread,C(j%3==0?0x9caa50:i%3==0?0x426835:0x6e893e));
-            }
+        for(int i=-1;i<=1;i+=2){
+            var root=bed+s.d*(i*.73f)+U*.035f;
+            GardenBorder(root,s.d,s.seed%120+i+3);
+            garden.Add(new Plant(PlantKind.Blade,root,s.seed%360,.69f));
         }
     }
     // Shaded openings and terrace screens are part of the existing near-tile batch.

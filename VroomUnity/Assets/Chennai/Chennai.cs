@@ -20,7 +20,7 @@ public sealed partial class Chennai : MonoBehaviour {
     float originalShadowRange;
     public Texture2D signs;
     [Serializable] public class Place {
-        public string name,group,source,model,area,style,logo,street,mall;
+        public string name,group,source,model,area,style,logo,street,mall,dealer;
         public int record,edge;
         public float fx,fz,facing,span;
         public string Description=>string.IsNullOrEmpty(area)?group:group+"   /   "+area;
@@ -43,6 +43,8 @@ public sealed partial class Chennai : MonoBehaviour {
     static string FileAt(string name)=>Path.Combine(Application.streamingAssetsPath,"Chennai",name);
     void LoadModels(){
         using(var file=File.OpenRead(FileAt("Models.gz")))ReadModels(file);
+        using(var file=File.OpenRead(FileAt("Catalogue.gz")))ReadModels(file);
+        LoadImports();
         // The bundled character pack shares the city's mesh format.
         var pack=Resources.Load<TextAsset>("Customs");
         if(pack){
@@ -103,6 +105,8 @@ public sealed partial class Chennai : MonoBehaviour {
         OpenDistricts();
         spots=guide.places;
         ReadServices();
+        ReadSignals();
+        ReadLetters();
         ReadHubs();
         ReadColleges();
         ReadDestinations();
@@ -131,12 +135,20 @@ public sealed partial class Chennai : MonoBehaviour {
         probe=new GameObject("Chennai reflections").AddComponent<ReflectionProbe>();
         probe.mode=ReflectionProbeMode.Realtime;probe.refreshMode=ReflectionProbeRefreshMode.EveryFrame;
         probe.timeSlicingMode=ReflectionProbeTimeSlicingMode.IndividualFaces;
-        probe.resolution=128;probe.nearClipPlane=.42f;probe.farClipPlane=325;probe.cullingMask=1;
+        probe.resolution=lowDetail?128:256;probe.nearClipPlane=.42f;probe.farClipPlane=385;probe.cullingMask=1;
         foreach(var t in car.GetComponentsInChildren<Transform>())t.gameObject.layer=2;
-        motor=gameObject.AddComponent<AudioSource>();motor.clip=Resources.Load<AudioClip>("motor");
-        motor.loop=true;motor.volume=.12f;motor.Play();
+        SelectPowertrain("ApexGT","Apex GT",false,4.7f);
         SetupCones();SetupCockpit();SetupGuide();StationBuildings();SetupTraffic();Populate();PrepareDriver();Arrive(0);tour=true;SetCursor();
         var args=Environment.GetCommandLineArgs();int at=Array.IndexOf(args,"-chennaiTest");
+        int waterReview=Array.IndexOf(args,"-chennaiWaterReview");
+        if(waterReview>=0&&waterReview+1<args.Length)StartCoroutine(ReviewWater(args[waterReview+1]));
+        int plants=Array.IndexOf(args,"-chennaiPlanting");
+        if(plants>=0&&plants+1<args.Length)StartCoroutine(ReviewPlanting(args[plants+1]));
+        int signals=Array.IndexOf(args,"-chennaiSignals");
+        if(signals>=0&&signals+1<args.Length)StartCoroutine(ReviewSignals(args[signals+1]));
+        int roaming=Array.IndexOf(args,"-chennaiRoaming");
+        if(roaming>=0&&roaming+1<args.Length)StartCoroutine(ReviewRoaming(args[roaming+1]));
+        if(Array.IndexOf(args,"-chennaiRoadMesh")>=0){StartCoroutine(RoadMeshTest());return;}
         if(at>=0 && at+1<args.Length)StartCoroutine(Tour(args[at+1]));
         int exercise=Array.IndexOf(args,"-chennaiRoadTest");
         if(exercise>=0&&exercise+1<args.Length)StartCoroutine(RoadTest(args[exercise+1]));
@@ -157,6 +169,10 @@ public sealed partial class Chennai : MonoBehaviour {
         int shops=Array.IndexOf(args,"-chennaiPlaces");
         if(shops>=0 && shops+1<args.Length)StartCoroutine(LandmarkReview(args[shops+1],places:true));
         int jobs=Array.IndexOf(args,"-chennaiWorkplaces");
+        int checkout=Array.IndexOf(args,"-chennaiCheckout");
+        if(checkout>=0&&checkout+1<args.Length)StartCoroutine(ReviewCheckout(args[checkout+1]));
+        int dealers=Array.IndexOf(args,"-chennaiShowrooms");
+        if(dealers>=0&&dealers+1<args.Length)StartCoroutine(ReviewShowrooms(args[dealers+1]));
         if(jobs>=0&&jobs+1<args.Length)StartCoroutine(ReviewWorkplaces(args[jobs+1]));
         int architecture=Array.IndexOf(args,"-chennaiArchitecture");
         if(architecture>=0&&architecture+1<args.Length)StartCoroutine(LandmarkReview(args[architecture+1],architecture:true));
@@ -164,6 +180,10 @@ public sealed partial class Chennai : MonoBehaviour {
         if(streets>=0 && streets+1<args.Length)StartCoroutine(LandmarkReview(args[streets+1],streets:true));
     }
     void OnDestroy(){
+        if(signalMesh)Destroy(signalMesh);
+        DisposeVegetation();ReleaseWaterMap();ReleaseTrafficPool();
+        ReleasePowertrain();ReleaseShowroomRigs();ReleaseImports();
+        Destroy(clearGlass);Destroy(displayPane);
         if(southModel)Destroy(southModel.GetComponent<MeshFilter>().sharedMesh);
         foreach(var mesh in residentOutfits.Values)Destroy(mesh);
         if(models.TryGetValue("Actor_HeadLocal",out var localHead))Destroy(localHead);
@@ -175,6 +195,11 @@ public sealed partial class Chennai : MonoBehaviour {
     }
     sealed class Fleet {
         public Transform body;
+        public StreetCar variant;
+        public MeshFilter shell;
+        public Renderer finish;
+        public float rolling;
+        public Vector2 vehicleSize;
         public LineRun run;
         public BusRoute route;
         public UnityEngine.UI.Text[] signs;
@@ -194,16 +219,24 @@ public sealed partial class Chennai : MonoBehaviour {
     void SetupTraffic(){
         Coachwork();
         RailSetup();
+        OpenTrafficPool();
         for(int i=0;i<104;i++){
-            var body=NewVehicle(motorPool[i%motorPool.Length]);
-            traffic.Add(new Fleet{body=body,factor=.76f+.042f*(i%8)});
+            var key=motorPool[i%motorPool.Length];
+            var body=NewVehicle(key);
+            var npc=new Fleet{body=body,factor=.76f+.042f*(i%8)};
+            if(key=="Rotate"){
+                npc.shell=body.GetComponent<MeshFilter>();
+                npc.finish=body.GetComponent<Renderer>();
+            }
+            traffic.Add(npc);
         }
     }
     void Transit(float dt){
-        ConesStep(dt);AnimateCity(dt);
+        ConesStep(dt);StepSignals(dt);AnimateCity(dt);
         foreach(var line in railService)line.Step(dt);
         RiderImpacts(dt);
         MotorTraffic(dt);
+        RollTraffic(dt);
     }
     enum Mode { Drive,Walk,Fly }
     Mode mode;
@@ -256,9 +289,10 @@ public sealed partial class Chennai : MonoBehaviour {
         }
         if(mode==Mode.Walk && Depth(player+delta)>.54f)return;
         if(mode==Mode.Drive){
-            var axis=Forward(yaw)*1.31f;
+            float radius=drivingExhibit?Max(.32f,driveBox.x-.035f):.9f;
+            var axis=Forward(yaw)*(drivingExhibit?Max(.12f,driveBox.y-radius):1.31f);
             var centre=player+U*1.02f;
-            if(Physics.CapsuleCast(centre-axis,centre+axis,.9f,delta.normalized,out var hit,delta.magnitude+.016f)){
+            if(Physics.CapsuleCast(centre-axis,centre+axis,radius,delta.normalized,out var hit,delta.magnitude+.016f)){
                 Barrier(hit.point,hit.normal);
                 return;
             }
@@ -344,14 +378,12 @@ public sealed partial class Chennai : MonoBehaviour {
             float prior=velocity;
             braking=(kb?.spaceKey.isPressed==true)||Down(Stop)||f*velocity<0;
             if(mouse!=null && mouse.rightButton.isPressed)orbit+=mouseDelta.x;else orbit=LerpAngle(orbit,0,dt*5);
-            steer=MoveTowards(steer,side,dt*4.6f);
-            velocity=Clamp(velocity+(stranded?0:f)*dt*(f*velocity<0?23:10),-12,54);
-            WetDrive(dt);
-            velocity=MoveTowards(velocity,0,dt*((kb?.spaceKey.isPressed==true)||Down(Stop)?26:(f==0?2:.45f)+velocity*velocity*.0025f));
+            DrivePowertrain(dt,f,side,braking);
             DriveGrip(dt,prior);
             yaw+=crashYaw*dt;crashYaw*=Exp(-4*dt);
             Move((Forward(yaw)*velocity+carSlide)*dt);carSlide*=Exp(-3.5f*dt);
-            roll=Repeat(roll+velocity*dt*(car.name=="ApexGT"?161:171),360);
+            if(drivingExhibit)wheelTravel+=velocity*dt;
+            else roll=Repeat(roll+velocity*dt*(car.name=="ApexGT"?161:171),360);
         }else{
             yaw+=mouseDelta.x;pitch=Clamp(pitch-mouseDelta.y,-84,84);
             float height=mode==Mode.Fly?((kb?.eKey.isPressed==true)?1:0)-((kb?.qKey.isPressed==true)?1:0):0;
@@ -382,23 +414,26 @@ public sealed partial class Chennai : MonoBehaviour {
             float grade=DeckHeight(player+heading,heading)-DeckHeight(player-heading,heading);
             float nose=Min(1.45f,submersion)*.19f;
             car.SetPositionAndRotation(player+U*(.035f-submersion),Quaternion.LookRotation(heading+U*(Clamp(grade*.5f,-.075f,.075f)-nose)));
-            car.rotation*=Quaternion.Euler(springPitch,0,springRoll);
-            foreach(Transform wheel in car){
+            car.rotation*=Quaternion.Euler(springPitch,0,springRoll+BikeLean);
+            if(drivingExhibit)UpdateShowroomRig(car,steer,wheelTravel,true);
+            else foreach(Transform wheel in car){
                 var p=wheel.localPosition;
                 p.y=(car.name=="ApexGT"?.354f:.335f)+Clamp((p.z*springPitch-p.x*springRoll)*Deg2Rad,-.033f,.033f);
                 wheel.localPosition=p;
                 wheel.localRotation=Quaternion.Euler(-springPitch,p.z>0?steer*26:0,-springRoll)*Quaternion.Euler(roll,0,0);
             }
-            Vector3 pivot=player+U*1.36f;
-            Vector3 dir=-Forward(yaw+orbit)*7.1f+U*1.6f;
+            Vector3 pivot=player+U*(drivingBike?1.24f:Max(1.36f,driveRoof*.8f));
+            Vector3 dir=-Forward(yaw+orbit)*(drivingBike?5.25f:Max(7.1f,driveBox.y*3.1f))+U*(drivingBike?1.16f:1.6f);
             if(Physics.SphereCast(pivot,.25f,dir.normalized,out var hit,dir.magnitude))dir=dir.normalized*Max(.4f,hit.distance-.14f);
             cam.transform.position=pivot+dir;
             cam.transform.rotation=Quaternion.Euler(9,yaw+orbit,0);
         }else if(mode==Mode.Walk)WalkingView();
         else cam.transform.SetPositionAndRotation(player,Quaternion.Euler(pitch,yaw,0));
         VehicleLights();LightStreets();
-        motor.pitch=.77f+Abs(velocity)*.044f;motor.volume=mode==Mode.Drive?.13f:0;
-        probe.transform.position=car.position+U*1.6f;
+        // In a street view or workplace orbit the car may be kilometres away.
+        probe.transform.position=mode==Mode.Drive?car.position+U*1.6f:cam.transform.position;
+        cityMaterial.SetVector("_ChennaiProbe",probe.transform.position);
+        UpdateWaterMap(cam.transform.position);
         if(probe.texture)Shader.SetGlobalTexture("_RoadProbe",probe.texture);
         contacts[0]=new(car.position.x,car.position.z,car.forward.x,car.forward.z);
         int count=1;
@@ -423,6 +458,7 @@ public sealed partial class Chennai : MonoBehaviour {
         var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
         cam.targetTexture=targetTexture;
         void Capture(string name){
+            if(!room)DrawGreenery();
             cam.Render();
             var previous=RenderTexture.active;
             RenderTexture.active=targetTexture;
@@ -472,14 +508,15 @@ public sealed partial class Chennai : MonoBehaviour {
         Destroy(image);Destroy(targetTexture);
         Debug.Log(architecture?"CHENNAI ARCHITECTURE COMPLETE":marina?"CHENNAI MARINA COMPLETE":study?"CHENNAI STUDY COMPLETE":weather?"CHENNAI WEATHER COMPLETE":lighting?"CHENNAI LIGHTING COMPLETE":places?"CHENNAI PLACES COMPLETE":streets?"CHENNAI STREETS COMPLETE":neighbourhoods?"CHENNAI DISTRICTS COMPLETE":"CHENNAI LANDMARKS COMPLETE");Application.Quit();
     }
-    void CaptureReviewFrame(string folder,string name){
-        var texture=RenderTexture.GetTemporary(1280,720,24);
+    void CaptureReviewFrame(string folder,string name,int width=1280,int height=720){
+        if(!room)DrawGreenery();
+        var texture=RenderTexture.GetTemporary(width,height,24);
         var previous=RenderTexture.active;
         var targetBefore=cam.targetTexture;
-        var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+        var image=new Texture2D(width,height,TextureFormat.RGB24,false);
         try{
             cam.targetTexture=texture;cam.Render();RenderTexture.active=texture;
-            image.ReadPixels(new Rect(0,0,1280,720),0,0);
+            image.ReadPixels(new Rect(0,0,width,height),0,0);
             File.WriteAllBytes(Path.Combine(folder,name+".png"),image.EncodeToPNG());
         }finally{
             RenderTexture.active=previous;cam.targetTexture=targetBefore;

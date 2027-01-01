@@ -113,7 +113,11 @@ public sealed partial class Chennai {
             Label(new Rect(x,26,91,44),speed.ToString(),35,paper,true);
             Label(new Rect(x,66,91,20),"km/h",13,mint);
             Tile(new Rect(x+93,38,40,41),new Color(.1f,.26f,.29f),7);
-            Label(new Rect(x+93,38,40,41),velocity<-.2f?"R":speed==0?"N":"D"+Min(6,1+speed/32),18,mint,true);
+            if(drivingExhibit){
+                Tile(new Rect(x,99,147,27),dark,7);
+                Label(new Rect(x+3,99,141,27),car.name,Clamp(231/Max(1,car.name.Length),10,15),paper);
+            }
+            Label(new Rect(x+93,38,40,41),velocity<-.2f?"R":speed==0?"N":"D"+DriveGear,18,mint,true);
         }
         for(int i=0;i<8;i++){
             if(!PadVisible(i))continue;
@@ -131,7 +135,7 @@ public sealed partial class Chennai {
             }
             string title=padText[i];
             if(i==Door){
-                title=mode==Mode.Walk?"F  Enter":mode==Mode.Fly?"F  Drive":title;
+                title=mode==Mode.Walk?"F  Enter":mode==Mode.Fly?"F  Drive":drivingBike?"F  Off":title;
                 Line(-10,-1,-4,-12);Line(-4,-12,10,-12);Line(10,-12,10,12);Line(10,12,-10,12);Line(-10,12,-10,-1);
                 Line(-10,-1,10,-1);Line(3,4,6,4);
             }else if(i==Horn){

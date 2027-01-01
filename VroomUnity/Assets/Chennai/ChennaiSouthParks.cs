@@ -110,10 +110,12 @@ public sealed partial class Chennai {
                 SiruseriWings(bounds.center+U*rise);
             }
         }
+        garden=southGarden;
         for(int j=0;southTrees!=null&&j+1<southTrees.Length;j+=2){
             var p=V(southTrees[j],southTrees[j+1]);
             Tree(p,5+LotSeed(p)%6);
         }
+        garden=null;
         var mesh=new Mesh{name="Southern employment parks",indexFormat=IndexFormat.UInt32};
         mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
         southModel=new GameObject(mesh.name);

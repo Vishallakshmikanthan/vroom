@@ -28,22 +28,9 @@ public sealed partial class Chennai {
         count=r.ReadInt32();
         for(int j=0;j<count;j++)coast.Add(Pt());
         MapShore();
-        // A narrow band of animated foam follows the OSM coastline.
-        pos.Clear();colors.Clear();tris.Clear();
-        for(int i=1;i<coast.Count;i++){
-            var a=coast[i-1]-.054f*U;var b=coast[i]-.054f*U;
-            var side=Vector3.Cross(U,(b-a).normalized);
-            Quad(a-side*3,b-side*3,b+side*9,a+side*9,C(0,25));
-            colors[^2]=colors[^1]=C(0xffffff,25);
-        }
-        var foam=new GameObject("Bay of Bengal");
-        var mesh=new Mesh{indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
-        mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
-        foam.AddComponent<MeshFilter>().sharedMesh=mesh;
-        foam.AddComponent<MeshRenderer>().sharedMaterial=cityMaterial;
     }
-    // East-facing beach profile at approximately five metre intervals. Only
-    // mapped sand samples this lookup. Sea collision still uses the full polygon.
+    // East-facing beach profile at approximately five metre intervals.
+    // Sea collision still uses the full polygon.
     Texture2D shoreProfile;
     void MapShore(){
         const int rows=8192;
@@ -63,6 +50,23 @@ public sealed partial class Chennai {
         shoreProfile.SetPixelData(edge,0);shoreProfile.Apply(false,true);
         cityMaterial.SetTexture("_ShoreProfile",shoreProfile);
         cityMaterial.SetVector("_ShoreRange",new Vector4(south,1/(north-south),0,0));
+
+        // Adjacent strips share their cross section exactly, including bends.
+        // Both edges overlap existing surfaces. Skip large jumps at inlets.
+        pos.Clear();colors.Clear();tris.Clear();solid=false;
+        Vector3 Row(int j)=>V(edge[j],Lerp(south,north,(j+.5f)/rows),-.079f);
+        for(int j=1;j<rows;j++){
+            if(edge[j]==0||edge[j-1]==0||Abs(edge[j]-edge[j-1])>14)continue;
+            var a=Row(j-1);var b=Row(j);
+            Quad(a-E*3.4f,b-E*3.4f,b+E*1.65f,a+E*1.65f,C(0x19657c,25));
+        }
+        var swash=new GameObject("Bay of Bengal swash");
+        var mesh=new Mesh{indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
+        mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();
+        swash.AddComponent<MeshFilter>().sharedMesh=mesh;
+        var renderer=swash.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial=cityMaterial;
+        renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
     }
     bool AtSea(Vector3 p){
         if(p.x<5000)return false;

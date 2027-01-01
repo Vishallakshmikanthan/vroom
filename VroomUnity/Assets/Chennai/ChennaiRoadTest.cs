@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,6 +7,59 @@ using UnityEngine.InputSystem.LowLevel;
 using static UnityEngine.Mathf;
 
 public sealed partial class Chennai {
+    // Optional citywide geometry audit, separate from the interactive drive suite.
+    // Rebuild the actual mesh buffers one tile at a time without keeping renderers.
+    IEnumerator RoadMeshTest(){
+        review=true;tour=false;
+        var joins=new Dictionary<Vector3,(Vector3 a,Vector3 b)>();
+        int seams=0,mismatches=0,paths=0,faces=0,folds=0,tiles=0;
+        void End(Vector3 p,int i,float half){
+            if(roadAxes[i]==default)return; // isolated cap, fork or junction fan
+            var a=roadPath[i]-roadAxes[i]*half;var b=roadPath[i]+roadAxes[i]*half;
+            if(!joins.TryGetValue(p,out var old)){joins[p]=(a,b);return;}
+            seams++;
+            // Account for reversed ways and millimetre float precision at the map edge.
+            if(Min((a-old.a).magnitude,(a-old.b).magnitude)>.007f||
+               Min((b-old.a).magnitude,(b-old.b).magnitude)>.007f){
+                if(++mismatches<=5)Debug.LogError($"ROAD seam {p}");
+            }
+        }
+        var trips=new List<Vector3[]>();
+        var scratch=new StreetDetail();
+        var keys=new HashSet<Vector2Int>(index.Keys);keys.UnionWith(deckTiles.Keys);
+        foreach(var key in keys){
+            if(++tiles%128==0)yield return null;
+            currentDetail=scratch;
+            scratch.roads.Clear();scratch.sites.Clear();trips.Clear();surfaced.Clear();
+            pos.Clear();colors.Clear();tris.Clear();walls.Clear();
+            IndexRoads(key);
+            if(index.TryGetValue(key,out var data)){
+                source.BaseStream.Position=data.start;
+                while(source.BaseStream.Position<data.end){
+                    int kind=source.ReadByte();float width=source.ReadSingle();
+                    int n=source.ReadUInt16(),m=source.ReadUInt16();
+                    if(kind<11||kind>13||n<2){source.BaseStream.Position+=8*n+2*m;continue;}
+                    poly.Clear();
+                    for(int i=0;i<n;i++)poly.Add(V(source.ReadSingle(),source.ReadSingle()));
+                    source.BaseStream.Position+=2*m;
+                    Route(kind,width,trips);paths++;
+                    End(poly[0],0,width*.5f+RoadGrowth);
+                    End(poly[^1],roadPath.Count-1,width*.5f+RoadGrowth);
+                }
+            }
+            DrawDecks(key);
+            for(int i=0;i<tris.Count;i+=3){
+                if(colors[tris[i]].a!=26)continue;
+                faces++;
+                var a=pos[tris[i]];var b=pos[tris[i+1]];var c=pos[tris[i+2]];
+                if(!(Vector3.Cross(b-a,c-a).y>=0)&&++folds<=5)Debug.LogError($"ROAD reversed face near {a}");
+            }
+        }
+        bool pass=mismatches==0&&folds==0&&seams>0&&faces>0&&paths>0;
+        Debug.Log($"ROAD MESH COMPLETE {paths} paths, {faces} triangles, {seams} shared joins, {mismatches} seam errors, {folds} reversed");
+        Application.Quit(pass?0:1);
+    }
+
     IEnumerator RoadTest(string folder){
         review=true;tour=false;Directory.CreateDirectory(folder);
         int failed=0;
@@ -13,6 +67,14 @@ public sealed partial class Chennai {
             if(!ok){failed++;Debug.LogError("ROAD TEST FAILED "+name);}
         }
         void Picture(string name)=>CaptureReviewFrame(folder,name);
+        // An isolated right angle with ample tangent length should round off.
+        var corner=V(30000,30000);
+        poly.Clear();poly.Add(corner-N*20);poly.Add(corner);poly.Add(corner+E*20);
+        PrepareRoad(3+RoadGrowth);
+        Check(roadPath.Count>4&&roadPath[0]==poly[0]&&roadPath[^1]==poly[^1],"rounded bend");
+        var sample=new Span{a=corner,b=corner+E*20,half=3+RoadGrowth};
+        Check(RoadOverlap(corner+E-N*7,corner+E+N*7,sample,.2f)&&
+              !RoadOverlap(corner+N*4,corner+N*4+E*12,sample,.2f),"kerb clearance");
         Arrive(432,true);
         var home=player;float heading=yaw;
         var f=Forward(yaw);var r=Forward(yaw+90);

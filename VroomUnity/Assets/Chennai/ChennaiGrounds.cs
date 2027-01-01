@@ -28,14 +28,11 @@ public sealed partial class Chennai {
         if(!grounds.TryGetValue(key,out var features))return;
         foreach(var (p,value,tree) in features){
             if(!tree){Platform(p,value);continue;}
-            if(ClearView(p)||ObscuresSign(p))continue;
-            if(value>10.3f)Model("Palm",p,Repeat(p.x*32,360),sector);
-            else Tree(p,value);
-            solid=true;
-            Box(p,E*.13f,N*.13f,2.3f,C(0x604431));
-            solid=false;
+            if(ClearView(p)||ObscuresSign(p)||BlockedWalk(p,p,.62f))continue;
+            Tree(p,value,value>10.3f);
+            TrunkCollider(p,value);
             // Flush planting beds leave the nearby pavement unobstructed.
-            Box(p-U*.155f,E*1.41f,N*1.41f,.12f,C(0,12));
+            if(!BlockedWalk(p,p,2.18f))Box(p-U*.155f,E*1.41f,N*1.41f,.12f,C(0,12));
         }
     }
 

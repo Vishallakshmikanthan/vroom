@@ -20,7 +20,7 @@ public sealed partial class Chennai {
     [Serializable] class Terminal : AirPath {
         public int number;
         public string source;
-        public float x,z;
+        public float x,z,front;
         public int[] indices;
     }
     [Serializable] class TransportSites {
@@ -117,7 +117,7 @@ public sealed partial class Chennai {
             var d=(b-a).normalized;var n=Vector3.Cross(U,d);
             float h=Roof(a),k=Roof(b);
             solid=true;
-            Quad(a,a+U*h,b+U*k,b,C(gold?0x49717c:0x36515c,6));
+            Quad(a,a+U*h,b+U*k,b,C(gold?0x49717c:0x36515c,42));
             solid=false;
             int bays=Max(1,RoundToInt((b-a).magnitude/3.7f));
             for(int i=0;i<bays;i++){
@@ -155,11 +155,11 @@ public sealed partial class Chennai {
             }
         }
         switch(t.number){
-            case 1: Vault(-109,106,5,79,6);Vault(-133,140,-66,-14,8);break;
-            case 4: Vault(-87,138,3,72,6);Vault(-134,51,-72,-13,5);break;
-            case 2: Vault(-137,33,-78,95,6);Vault(33,147,-78,43,4);break;
+            case 1: Vault(-109,106,5,t.front+3,6);Vault(-133,140,-66,-14,8);break;
+            case 4: Vault(-87,138,3,t.front+3,6);Vault(-134,51,-72,-13,5);break;
+            case 2: Vault(-137,54,-78,t.front+3,6);Vault(54,147,-78,43,4);break;
         }
-        float setback=TerminalFront(t);
+        float setback=t.front;
         for(int i=-5;i<=(gold?1:5);i++){
             var p=centre+along*(i*15)+front*setback;
             Box(p+front*1.13f,along*.42f,front*.42f,16.1f,trim);
@@ -169,17 +169,16 @@ public sealed partial class Chennai {
                 for(int j=-2;j<=2;j++)Box(p+front*.54f+along*(j*1.29f),along*.58f,front*.05f,3.8f,pane);
             }
         }
+        var board=centre+front*(setback+1.91f)+U*(gold?17.5f:13.06f);
+        var title="CHENNAI    /    TERMINAL  "+t.number;
+        float length=0;
+        foreach(char ch in title)length+=castLetters[ch].advance+.035f;
+        float half=length*1.21f;
+        Box(board,along*(half+1.36f),front*.29f,3.55f,C(0x152e42));
+        Box(board-U*.21f,along*(half+1.36f),front*.34f,.21f,trim);
+        CastName(board-along*half+U*.55f+front*.295f,front,2.42f,title,0xfff7e2);
     }
-    static float TerminalFront(Terminal t)=>t.number==1?73:t.number==4?66:92;
     void StationBuildings(){
-        foreach(var t in terminals.Values){
-            var entrance=V(t.x,t.z,11.2f)+Forward(159)*(TerminalFront(t)+2.4f);
-            if(t.number==2)entrance-=Forward(69)*33;
-            var sign=Board(transform,entrance,-21,5.9f,.38f,Color.white);
-            sign.transform.parent.localScale*=10;
-            sign.text="CHENNAI    /    TERMINAL  "+t.number;
-            AddLogo(sign,"aai",true);
-        }
         foreach(var pair in stations){
             var s=pair.Value;var name=spots[pair.Key].name;
             bool metro=s.mode!=0;
