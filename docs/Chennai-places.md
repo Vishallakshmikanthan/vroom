@@ -14,7 +14,7 @@ Try **VR Mall Chennai**, **Express Avenue**, **Phoenix Marketcity Velachery** or
 
 ## What the player loads
 
-The guide has 15,071 searchable entries. The street compiler adds 13,753 places and updates 89 existing entries. Search hides six older references to the same premises while retaining their route IDs.
+The [shop and dealer overlay](Chennai-showrooms.md) adds named walls and dealer displays, and hides generic trade labels from name searches. The counts below describe the base directory of 15,071 entries before this overlay. The street compiler adds 13,753 places and updates 89 existing entries. Search hides six older references to the same premises while retaining their route IDs.
 
 | Selected categories | Mapped entries | Named walls |
 | --- | ---: | ---: |

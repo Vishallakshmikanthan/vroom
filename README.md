@@ -1,5 +1,25 @@
 # Vroom · Chennai
 
+Chennai traffic now draws from **221 imported vehicles** alongside the city's autos, buses, taxis and scooters. Watch for pedestrian signals and stop bars. Press **B** to ask a driver ahead for space. See the [signal and horn guide](docs/Chennai-signals.md) and [coast and street planting](docs/Chennai-streets.md).
+
+| Pedestrian phase | Reflections on the Cooum |
+| --- | --- |
+| ![Pedestrians using a zebra crossing](docs/streets/Walk.png) | ![Napier Bridge](docs/streets/Cooum.png) |
+
+Press **M**, search **BMW Meenambakkam** or **Royal Enfield Jafferkhanpet**, then choose **Explore inside**. Walk up to a stand and press **F** to take the vehicle out on the street. For all 236 choices, press **E** inside any dealer, **Tab** to open **Full collection**, then **Enter** to drive or ride. See the [47 showrooms and nearby shops](docs/Chennai-showrooms.md) and [vehicle guide](docs/Chennai-vehicles.md).
+
+| Inside the Tata showroom | Leaving Royal Enfield |
+| --- | --- |
+| ![Nexon display](docs/streets/Exhibit.png) | ![Test ride outside the showroom](docs/streets/Classic350.png) |
+
+| BMW KUN Exclusive | Madras Coffee House |
+| --- | --- |
+| ![BMW M4 in the Chennai player](docs/streets/BMW.png) | ![Street view of the coffee counter](docs/streets/MadrasCoffeeHouse.png) |
+
+| [Terminal 2 departure drive](docs/Chennai-driving.md) | [Chennai street details](docs/Chennai-showrooms.md) |
+| --- | --- |
+| ![Driving along the airport bridge](docs/streets/DepartureDrive.png) | ![Shopfronts and balconies](docs/streets/Bazaar.png) |
+
 Press **M → Workplaces** to [explore Chennai’s offices, technology parks and industrial areas](docs/Chennai-workplaces.md). Search for **Amazon WTC**, **TIDEL Pattabiram**, **IBM Manapakkam** or **ICF Perambur**. Choose **View workplace** for a 3D flyover or **Companies** for tenants sharing a site. Under **South · 3D**, orbit TCS Siruseri or Zoho Estancia beyond the driving map.
 
 | World Trade Center, Perungudi | TIDEL Park, Pattabiram |
@@ -10,7 +30,7 @@ Press **M**, search for **Sairam** and select **Sri Sairam Engineering College**
 
 ![Sri Sairam Engineering College in the Chennai player](docs/campuses/Sairam.png)
 
-| [Apex GT and six other cars](docs/Chennai-vehicles.md) | [VR Chennai and 19 other shopping destinations](docs/Chennai-retail.md) |
+| [Apex GT and the city fleet](docs/Chennai-vehicles.md) | [VR Chennai and 19 other shopping destinations](docs/Chennai-retail.md) |
 | --- | --- |
 | ![Apex GT at the Sairam entrance](docs/campuses/ApexGT-front.png) | ![VR Chennai frontage](docs/campuses/VR-Chennai.png) |
 
